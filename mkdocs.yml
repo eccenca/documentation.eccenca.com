@@ -347,10 +347,10 @@ plugins:
       cards_layout_options:
         background_color: "#0a66a3"
         color: "#ffffff"
-  # Inert under Zensical: it neither implements nor reports the plugin, so
-  # revision dates are missing from the output. It is kept so the feature
-  # returns automatically once Zensical maps it.
-  # tools/check_zensical_output.py tracks it.
+  # Natively implemented since Zensical 0.1.3. It reads the git history, so a
+  # build needs a full clone (`fetch-depth: "0"` in the workflows): a shallow
+  # one dates every page to the last commit. tools/check_zensical_output.py
+  # requires a date on every content page.
   # https://github.com/timvink/mkdocs-git-revision-date-localized-plugin
   - git-revision-date-localized:
       enable_creation_date: true
