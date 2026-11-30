@@ -11,7 +11,7 @@ nav:
           - introduction/what-is-a-knowledge-graph/index.md
       - Semantic Web basics:
           - introduction/semantic-web-basics/index.md
-      - Corporate Memory at a glance:
+      - eccenca Corporate Memory at a glance:
           - introduction/corporate-memory-at-a-glance/index.md
       - Highlight features:
           - introduction/highlight-features/index.md
@@ -49,6 +49,10 @@ nav:
               - build/query-catalog-tasks/index.md
           - Evaluate Template Operator:
               - build/evaluate-template/index.md
+          - Build a Knowledge Graph with an AI Agent:
+              - build/agentic-knowledge-graph-engineering/index.md
+          - Review the Changes of an AI Agent:
+              - build/review-agent-changes/index.md
           - Link Intrusion Detection Systems to Open-Source INTelligence:
               - build/tutorial-how-to-link-ids-to-osint/index.md
               - Define the interfaces:
@@ -568,8 +572,6 @@ nav:
           - Companion: explore-and-author/companion/index.md
           - AI chat:
               - explore-and-author/companion/chat/index.md
-          - Management:
-              - explore-and-author/companion/management/index.md
           - Build a catalog:
               - explore-and-author/companion/build-a-companion-catalog/index.md
       - Services integrations:
@@ -578,10 +580,17 @@ nav:
           - explore-and-author/link-rules/index.md
           - Tutorial:
               - explore-and-author/link-rules/tutorial/index.md
-      - Application view:
-          - explore-and-author/workspace-configuration/index.md
-      - Platform management:
-          - explore-and-author/platform-management/index.md
+      - Admin:
+          - Access control:
+              - explore-and-author/access-control/index.md
+          - Application view configuration:
+              - explore-and-author/workspace-configuration/index.md
+          - Platform management:
+              - Platform management: explore-and-author/platform-management/index.md
+              - Troubleshoot a failing request:
+                  - explore-and-author/platform-management/troubleshoot-a-failing-request/index.md
+          - Companion management:
+              - explore-and-author/companion/management/index.md
   - Consume:
       - Consume: consume/index.md
       - Consuming Graphs in Power&nbsp;BI:
@@ -648,6 +657,8 @@ nav:
               - deploy-and-configure/configuration/explore/graph-resource-pattern/index.md
           - Graph Insights:
               - deploy-and-configure/configuration/graphinsights/index.md
+          - Marketplace:
+              - deploy-and-configure/configuration/marketplace/index.md
           - Keycloak:
               - Keycloak: deploy-and-configure/configuration/keycloak/index.md
               - Changing Passwords and Keys:
@@ -987,7 +998,7 @@ nav:
       - '2026':
           - v26.3.0:
               - release-notes/2026/corporate-memory-26-3/index.md
-          - v26.2.3:
+          - v26.2.8:
               - release-notes/2026/corporate-memory-26-2/index.md
           - v26.1.3:
               - release-notes/2026/corporate-memory-26-1/index.md

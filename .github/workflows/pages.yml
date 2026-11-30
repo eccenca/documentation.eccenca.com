@@ -23,12 +23,8 @@ concurrency:
 
 jobs:
 
-  deploy:
+  build:
     runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: checkout
@@ -70,29 +66,11 @@ jobs:
       - name: install packages
         run: sudo apt-get install -y libffi-dev libz-dev
 
-      - name: install lychee
-        env:
-          LYCHEE_VERSION: "0.24.2"
-          LYCHEE_ASSET: lychee-x86_64-unknown-linux-gnu
-          LYCHEE_RELEASES: https://github.com/lycheeverse/lychee/releases/download
-        run: |
-          curl -sSfL "${LYCHEE_RELEASES}/lychee-v${LYCHEE_VERSION}/${LYCHEE_ASSET}.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin --strip-components=1 "${LYCHEE_ASSET}/lychee"
-          lychee --version
-
-      - name: load link check cache
-        uses: actions/cache@v4
-        with:
-          path: .lycheecache
-          # A new key per run saves the updated cache; restore-keys picks up the latest one.
-          # lychee itself re-checks entries older than max_cache_age (lychee.toml).
-          key: lychee-${{ github.run_id }}
-          restore-keys: lychee-
-
+      # Every check except the outgoing links: a site outside this repository that
+      # moves or goes down must not hold back a deployment. The Links workflow
+      # (links.yml) checks them every week and opens an issue for a failure.
       - name: check
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: task check
+        run: task check:offline
 
       - name: build
         run: task clean build
@@ -100,9 +78,21 @@ jobs:
       - name: upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
+          # Upload the built site
           path: 'site'
 
+  # A separate job, so that the artifact is listed by the time deploy-pages
+  # looks for it. In the same job it ran 0.4 s after the upload and found no
+  # artifact - and a re-run then failed on two artifacts of the same name.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: deploy to gitHub pages
         id: deployment
         uses: actions/deploy-pages@v4
