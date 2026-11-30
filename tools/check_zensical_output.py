@@ -291,11 +291,35 @@ def check_social_cards(site: Path, pages: list[Path]) -> None:
     )
 
 
-def check_pending(site: Path, pages: list[Path]) -> None:
-    """Features still missing from Zensical - warn only, never fail."""
+def check_revision_dates(site: Path, pages: list[Path]) -> None:
+    """Every content page shows its git revision date (native since Zensical 0.1.3)."""
+    dated = 0
+    missing: list[str] = []
+    for page in pages:
+        body = page.read_text(encoding="utf-8", errors="replace")
+        # Redirect stubs, the 404 page and verbatim .html copies from docs/ have no source date.
+        if REFRESH_RE.search(body) or page == site / "404.html" or (DOCS_DIR / page.relative_to(site)).is_file():
+            continue
+        if 'title="Last update"' in body:
+            dated += 1
+        else:
+            missing.append(page.relative_to(site).as_posix())
+    report(
+        "revision-dates",
+        dated > 0 and not missing,
+        f"last-update on {dated} page(s)"
+        if not missing
+        else f"{len(missing)} page(s) without a revision date, e.g. " + ", ".join(missing[:3]),
+        required=True,
+    )
 
-    revision = sum(1 for p in pages if "Last update" in p.read_text(encoding="utf-8", errors="replace"))
-    report("revision-dates", revision > 0, f"last-update on {revision} pages (backlog #18)", required=False)
+
+def check_pending(site: Path, pages: list[Path]) -> None:
+    """Features still missing from Zensical - warn only, never fail.
+
+    Empty since revision dates turned native in Zensical 0.1.3. Add a
+    `report(..., required=False)` here for the next feature Zensical lacks.
+    """
 
 
 @click.command()
@@ -328,6 +352,7 @@ def check_zensical_output(site_dir: str, config_file: str) -> None:
     check_external_assets(pages)
     check_tag_chip_links(site, pages)
     check_social_cards(site, pages)
+    check_revision_dates(site, pages)
     print()
     check_pending(site, pages)
     print()
