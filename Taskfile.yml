@@ -564,6 +564,11 @@ tasks:
       check stage on any issue. The JUnit report is written to
       dist/md-lint-issues.xml before the failing run, so CI can publish it.
       The cosmetic rules run in check:rumdl:cosmetic.
+    # rumdl is a Poetry dependency. Without `install`, a CI run on a cold venv
+    # cache (any poetry.lock change) fails with "Command not found: rumdl" -
+    # rumdl runs first in check:offline, before any task that installs.
+    deps:
+      - install
     cmds:
       - task: check:rumdl:cosmetic
       - mkdir -p ./dist
@@ -584,6 +589,8 @@ tasks:
       are listed and written to dist/md-lint-cosmetic-issues.xml (JUnit), but
       never fail the check stage. Many of them sit in generated files and
       are fixed in the generator, not in the Markdown.
+    deps:
+      - install
     cmds:
       - mkdir -p ./dist
       - rm -f ./dist/md-lint-cosmetic-issues.xml
