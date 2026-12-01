@@ -169,9 +169,27 @@ async function type(page, text, { delay, after } = {}) {
 }
 
 // Records what fn does: about 3 seconds of stillness before, about 4 seconds on the result after.
+// The screencast takes a frame only when the page repaints: after a change that ends in stillness, such as the
+// last answer in a terminal, the new state would never reach the video. A ticker repaints one practically
+// invisible pixel five times a second, which the pause detection of tighten.py does not count as a change.
 async function record(page, file, fn) {
   const rec = await page.screencast({ path: file, ffmpegPath: env('FFMPEG_PATH', 'ffmpeg') });
-  try { await sleep(3500); await fn(); await sleep(4000); } finally { await rec.stop(); }
+  let on = true;
+  const ticker = (async () => {
+    for (let i = 0; on; i++) {
+      await page.evaluate(i => {
+        let t = document.getElementById('__tick');
+        if (!t) {
+          t = document.createElement('div'); t.id = '__tick';
+          Object.assign(t.style, { position: 'fixed', right: '0', bottom: '0', width: '1px', height: '1px', zIndex: 2147483646, pointerEvents: 'none' });
+          document.documentElement.appendChild(t);
+        }
+        t.style.background = i % 2 ? 'rgba(0,0,0,0.01)' : 'rgba(0,0,0,0.02)';
+      }, i).catch(() => {});
+      await sleep(200);
+    }
+  })();
+  try { await sleep(3500); await fn(); await sleep(4000); } finally { on = false; await ticker; await rec.stop(); }
 }
 
 module.exports = { sleep, env, BASE, open, go, find, glide, click, type, typingDelay, record };
