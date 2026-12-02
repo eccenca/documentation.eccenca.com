@@ -35,6 +35,7 @@ The highlights of this release are:
         In the **Catalog** tab, administrators edit the agents, skills and named models of Companion, which are kept in a catalog graph.
         The **Agent network** tab shows how a request travels from an application view through routing, interactive and task agents back to the user.
         **Tools** lists the tools an agent can call, and **History** searches, exports, backs up and restores the conversations of all users.
+    - Agents, skills and named models have identifiers in lower case letters, digits and single hyphens, such as `domain-expert`, and the MCP tools are named after their server, such as `cmem-explore--resource-read`.
 
 - Explore and cmemc: **Log Retrieval**
     ![26.3: Explore - Logs](26-3-explore-logs.png "26.3: Explore - Logs"){ class="bordered" width="20%" align=right }

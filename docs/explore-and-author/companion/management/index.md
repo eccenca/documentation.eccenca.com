@@ -37,16 +37,21 @@ The module opens with four tabs:
 
 The **Agent network** tab shows every path a request can take, not a single conversation.
 A request travels from an application view through a routing agent to an interactive agent and back to the user.
-Task agents and auxiliary agents are shown below, the graphs that no agent focuses on are shown as **Standalone graphs**.
+Task agents and auxiliary agents are shown below, the graphs that agents focus on are shown under **Focus Graphs**.
 
-![Agent network with application views, routing, interactive, task and auxiliary agents](companion-management-agent-network.png){ class="bordered" }
+![Agent network grouped by kind, with application views, routing, interactive and task agents](companion-management-agent-network.png){ class="bordered" }
 
-Each agent node shows the label, the id and the named model of the agent, for example `domain_expert` with `default`.
+Each agent node shows the label, the identifier and the named model of the agent, for example `domain-expert` with `default`.
 
-- Select **By kind** or **By catalog** to group the nodes by the kind of agent or by the catalog that holds them.
+- Click **Kind** or **Catalog** next to **Group by** to group the nodes by the kind of agent or by the catalog that holds them.
 - Click a node to highlight what it reaches.
     Click **Clear selection** to remove the highlight.
 - Click **Go to the agent definition** on an agent node to open the agent in the **Catalog** tab.
+- Click **Open in explore** on a focus graph to open the graph in **Knowledge Graphs**.
+- Use **Zoom In**, **Zoom Out** and **Fit View** in the lower left corner to change the section shown.
+
+The icon next to **Group by** shows the health of the catalog.
+Click it to open the [Catalog status](#catalog-status).
 
 ## Catalog
 
@@ -59,8 +64,16 @@ The **Catalog** tab holds the entries of the catalog in four tabs:
 
 Each tab lists the entries on the left and shows the selected entry on the right.
 Enter a search term above the list to filter it.
+The **Agents**, **Skills** and **Models** tabs show the entries of one catalog at a time: select the catalog in the selector next to the title of the list.
 
-![Catalogs tab of Companion Management with the base catalog CMEM Base Companion Catalog selected and the additional catalog Procurement Companion in the list](companion-management-catalog.png){ class="bordered" }
+![Catalogs tab of Companion Management with the base catalog CMEM Base Companion Catalog and the additional catalog Procurement Companion](companion-management-catalog.png){ class="bordered" }
+
+### Identifiers
+
+Agents, skills and named models are referenced by their identifier.
+An identifier consists of lower case letters, digits and single hyphens, for example `domain-expert`.
+It neither starts nor ends with a hyphen and has at most 35 characters.
+**Create** stays disabled until the identifier follows these rules.
 
 ### Catalogs
 
@@ -68,7 +81,7 @@ The **Catalog graphs** list shows the base catalog `CMEM Base Companion Catalog`
 The base catalog holds the changes of this installation to the defaults of the installed version.
 The Companion runs the effective catalog, which merges the defaults, the base catalog and the additional catalogs.
 When an entry exists in more than one catalog, the entry of the base catalog applies.
-Without a selection, **How a catalog fits together** explains this merge.
+Without a selection, the tab explains this merge.
 
 The list contains only the catalog graphs that the current user can read.
 The Companion reads the catalog as administrator, so it also uses catalog graphs that are missing from the list.
@@ -76,7 +89,7 @@ The Companion reads the catalog as administrator, so it also uses catalog graphs
 Select a catalog graph to see the following fields:
 
 - **Graph**
-- **Label in the graph**
+- **Label in the graph** and **Comment in the graph**
 - **Imports**
 - **Hash the companion computed**
 - **Entries the companion read**, the number of agents, skills and named models
@@ -90,13 +103,11 @@ It also shows the **Catalog properties**, which apply to every agent:
 - **Additional properties:** further values, available on the `conversation` object in agent templates.
     Click **Add property** to add one.
 
-An additional catalog shows its **Stored JSON** instead.
-
-The following actions apply to the selected catalog graph:
+An additional catalog shows its **Labels** and **Comments**, which can be changed, and its **Stored JSON** instead.
+The following actions apply to it:
 
 - Click **Export** to download the catalog.
-- Click **Import** to load a catalog from a file.
-- Click **Disable** to stop importing an additional catalog into the base catalog.
+- Click **Disable** to stop importing the catalog into the base catalog.
     The Companion no longer uses its agents, skills and named models, and the catalog graph is marked `disabled`.
     Click **Enable** to import it again.
     Both take effect immediately, without **Save changes**.
@@ -111,17 +122,29 @@ The following actions apply to a catalog graph in the list:
     This cannot be undone.
     The base catalog cannot be deleted.
 
-Click **Add a new catalog** in the header to add a catalog graph.
-
 !!! warning
 
     **Remove customizations** deletes the changes stored in the base catalog graph, so the defaults of the installed version apply again.
     Agents, skills and named models changed or added in the base catalog are lost.
     Additional catalogs are kept.
 
+#### Add a catalog
+
+1. Click :eccenca-item-add-artefact: **Add a new catalog** in the header.
+2. Enter the **Graph label**, and select its language next to the field.
+    Click :eccenca-item-add-artefact: below the field to add a label in another language.
+3. Check the **Graph URI**.
+    It is generated from the host name of the deployment and the label, for example `https://cmem.example.com/companion/procurement-companion/` for the label `Procurement Companion`.
+    Change the field to use another graph.
+4. Optionally, add **Comments**.
+5. Optionally, click **Upload an export** under **Entries** to start the catalog with the agents, skills and named models of an exported catalog.
+6. Click **Create**.
+
+The base catalog imports the new catalog right away.
+
 #### Catalog status
 
-Click the status icon next to **Catalog graphs** to open the **Catalog status**.
+Click the status icon next to **Catalog graphs** in the **Catalogs** tab, or next to **Group by** in the **Agent network** tab, to open the **Catalog status**.
 
 ![Catalog status dialog with the health, the base catalog graph and the imported catalog Procurement Companion](companion-management-catalog-status.png){ class="bordered" width="60%" }
 
@@ -138,89 +161,127 @@ Click **Reload catalog** to load the catalog from the graphs again.
 
 ### Agents
 
-The **Agents** tab lists the agents grouped by kind: **Routing agents**, **Interactive agents**, **Task agents** and **Auxiliary agents**.
+The **Agents** tab lists the agents of the selected catalog, grouped by kind: **Routing agents**, **Interactive agents**, **Task agents** and **Auxiliary agents**.
 
-![Agents tab of Companion Management with the Domain Expert agent selected](companion-management-agent.png){ class="bordered" }
+![Agents tab of Companion Management with the agent Domain Expert selected and its sections](companion-management-agent.png){ class="bordered" }
 
 - Select an agent to edit it.
-- Click :eccenca-item-clone: **Clone** to create a copy of an agent with a new identifier, in a catalog of choice.
-- Click :eccenca-item-edit: **Rename** to change the identifier of an agent.
+- Click :eccenca-item-clone: **Clone** to create a copy of an agent with a new identifier.
 - Click :eccenca-item-remove: **Delete** to delete an agent.
-- Click **Add a new agent** in the header to create an agent.
+- Click :eccenca-item-add-artefact: **Add a new agent** in the header to create an agent.
+    Select the **Kind of agent**, enter the **Identifier** and click **Create**.
+    Routing agents, interactive agents and task agents can be created, auxiliary agents cannot.
 
 The kind of an agent is set when the agent is created and cannot be changed afterwards.
 To change the kind, delete the agent and create it again.
 
-An agent has the following fields:
+Above the sections of the agent, **Enabled** switches the agent on and off, and **Try it** tests the agent.
+The sections contain the following fields, depending on the kind of agent:
 
-- **Id:** the identifier of the agent in lowercase letters, digits and underscores, which is changed only with **Rename**
-- **Label**
-- **Description:** used as the description of the handoff or subagent tool through which other agents call it
-- **Model:** the named model the agent runs on, for example `default`
-- **System message:** the instructions of the agent as a Jinja template.
-    The properties of the conversation are available on the `conversation` object.
-    Expand **Preview system message** to see the rendered message.
-- **Application views (optional):** the application views on which the agent is available.
-    Without an entry, the agent is available on every application view.
-- **Available tool patterns (optional):** glob patterns of the tools the agent may use, for example `cmem_explore-*`.
+- **General**
+    - **Id:** the identifier of the agent, see [Identifiers](#identifiers).
+        Change it to rename the agent.
+        The identifier of an auxiliary agent cannot be changed, because the Companion calls it by its identifier.
+    - **Label**
+    - **Description:** used as the description of the handoff or subagent tool through which other agents call the agent
+- **Prompt**
+    - **Model:** the named model the agent runs on, for example `default`
+    - **System message:** the instructions of the agent as a Jinja template.
+        The info button lists the variables the template can read.
+    - **Advanced prompt options**, for interactive agents and task agents:
+        **Own personality**, **Own resources rendering** and **Own output instructions** keep the personality, the resources overview and the output instructions of the catalog out of the system message of this agent.
+    - **Preview system message:** the rendered system message.
+        Click **Add sample property** to add a value for the preview, and **Render preview** to render it.
+- **Agent resources**
+    - **Application views:** the application views on which the agent is available.
+        Without an entry, the agent is available on every application view.
+    - **Focus graphs**, for interactive agents and task agents: the graphs the agent focuses on, selected by their labels.
+        They are rendered into an overview for the system message of the agent.
+- **Tools**
+    - **Available tool patterns:** the tools the agent may use, as a list of filter entries.
+        Click **Add filter entry** to add an entry.
+        An agent without a filter entry gets no tools of the MCP servers.
+- **Agentic Collaboration**
+    - **Task agents**, for interactive agents and auxiliary agents: the task agents this agent may start
+    - **Handoff agents**, for interactive agents: the interactive agents this agent may hand the conversation to
+    - **Handoff agents**, for routing agents: the interactive agents this routing agent may pick.
+        Glob patterns are allowed.
+        Without an entry, the routing agent may pick any interactive agent.
+    - **Priority**, for routing agents: when several routing agents match the application view, the one with the higher priority takes the conversation
+- **Runtime**
+    - **Activity verbs**, for interactive agents: the words shown in the chat while the agent works, for example `Looking up` or `Querying`
+    - **Timeout (seconds)**, for task agents: the time after which the task agent is ended.
+        Time spent waiting for the user does not count.
+        Without a value, the default of the installation applies.
+    - **Input schema (JSON)** and **Output schema (JSON)**, for auxiliary agents
+
+#### Filter entries
+
+A filter entry selects tools by server, by name and by the hints the tools declare about themselves.
+The tools of all entries of an agent are combined.
+
+- **Servers:** the MCP servers of the tools, for example `cmem-explore`, see [Tools](#tools).
+- **Tool names:** glob patterns of the tool names on these servers, for example `resource-*`.
     A pattern without `*` is an exact tool name.
-    The constraints **Read-only**, **Destructive**, **Idempotent** and **Open world** narrow an entry to the tools that declare these hints.
-    Without an entry, the agent uses every tool of the application view.
-- **Activity verbs (optional):** the words shown in the chat while the agent works, for example `Looking up` or `Querying`
-- **Task agents (optional):** the task agents this agent may start
-- **Handoff agents (optional):** the interactive agents this agent may hand the conversation to
-- **Own personality**, **Own output instructions** and **Own resources rendering:** switches that keep the personality, the output instructions and the resources overview of the catalog out of the system message of this agent
-- **Focus graphs (optional):** the graphs the agent focuses on, rendered into an overview for its system message
-- **Disabled:** switches the agent off
+    Without a pattern, the entry takes every tool of the servers.
+- **Constraints:** **Read-only**, **Destructive**, **Idempotent** and **Open world** narrow the entry to the tools that declare these hints.
+    Click a constraint to change it, for example from **Read-only: any** to **Read-only: yes**.
+    Click **Set all constraints to any** to remove the constraints.
 
-Click **Try it** to test the agent.
+Each entry states how many tools it takes, for example **Takes 20 of 88 tools**.
 
 ### Skills
 
-The **Skills** tab lists the skills with their name, for example `/summarize_graph`.
+The **Skills** tab lists the skills of the selected catalog with their name, for example `/summarize-graph`.
 A skill has the following fields:
 
-- **Id:** the identifier of the skill, which is changed only with **Rename**
-- **Name:** the name the user enters after the slash
-- **Description**
+- **Enabled:** switches the skill on and off
+- **Id:** the identifier of the skill, which is also the name the user enters after the slash, see [Identifiers](#identifiers)
+- **Description:** shown next to the skill in the chat.
+    Click :eccenca-item-add-artefact: to add a description, and select its language next to the field.
 - **Prompt:** a Jinja template.
     The text the user enters after the name of the skill is passed to it.
-- **Application views (optional):** the application views on which the skill is available
-- **Scripts (optional):** supplementary JavaScript stored with the skill
-- **Model override (optional):** a named model that replaces the model of the agent.
-    A switch of the model prevents prompt caching, so leave this field empty unless the skill needs a different model.
-- **Disabled:** switches the skill off
+- **Application views:** the application views on which the skill is available.
+    Without an entry, the skill is available on every application view.
 
-Click **Add a new skill** in the header to create a skill.
-The list offers :eccenca-item-clone: **Clone**, :eccenca-item-edit: **Rename** and :eccenca-item-remove: **Delete** as for agents.
+The following actions apply to the skills:
+
+- Click :eccenca-item-add-artefact: **Add a new skill** in the header to create a skill.
+- Click **Import skills** or **Export skills** in the header to import skills into the catalog or to export its skills.
+- Click **Export as SKILL.md** in the list to download one skill.
+- Click :eccenca-item-clone: **Clone** or :eccenca-item-remove: **Delete** in the list as for agents.
 
 ### Models
 
-The **Models** tab lists the named models, for example `fast`, `default` and `expert`.
+The **Models** tab lists the named models of the selected catalog, for example `fast`, `default` and `expert`, with their provider and reasoning effort.
 A named model has the following fields:
 
-- **Name:** the name agents reference, in lowercase letters, digits and underscores
+- **Name:** the identifier that agents reference, see [Identifiers](#identifiers)
 - **Provider:** `configured default` uses the provider and the model of the application configuration
 - **Model**, **Temperature**, **Max tokens**, **Top P** and **Reasoning effort:** the parameters the model runs with
 
 Click **Test model** to test the named model.
-Click **Add a new named model** in the header to create a named model.
+Click :eccenca-item-add-artefact: **Add a new named model** in the header to create a named model.
 
 ### Save changes
 
 Changes to catalogs, agents, skills and named models are collected until they are saved.
-**Save changes** shows the number of unsaved changes, for example **Save changes (2)**.
+**Save changes** shows the number of unsaved changes, for example **Save changes (2)**, and the list marks each changed entry with `changed`.
 
 - Click :eccenca-operation-undo: **Undo** or :eccenca-operation-redo: **Redo** to step through the unsaved changes.
 - Click **Discard changes** to drop all unsaved changes.
 - Click **Save changes** to write the changes into the catalog graph.
+
+An entry with an invalid value is marked with `not valid`, and the changes are not saved until it is corrected.
+The field that is not valid says what is wrong.
 
 As long as the catalog has not been saved, the Companion uses the catalog shipped with Corporate Memory.
 The first save writes the changes into the base catalog graph.
 
 ## Tools
 
-The **Tools** tab lists the tools an agent can call, grouped by MCP server, for example **build** with the prefix `cmem_build-*`.
+The **Tools** tab lists the tools an agent can call, grouped by MCP server, for example **build** with the prefix `cmem-build--*`.
+Besides the servers of the Corporate Memory components, the list contains the tools of the Companion itself (`companion-helper--*`) and the tools that the model provider runs (`provider--*`).
 Each tool shows its description, its arguments and the hints it declares about itself, such as `read`, `write` or `open world`.
 A required argument is marked with `*`.
 

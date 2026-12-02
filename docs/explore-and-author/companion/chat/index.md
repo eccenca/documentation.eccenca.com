@@ -42,7 +42,7 @@ The panel contains:
 1. Enter a question in the **Ask the companion** field.
 2. Optionally, refer to a resource or a skill:
     - Enter `@` followed by the beginning of a label to search for a resource in the open graph, then select the resource from the list.
-    - Enter `/` to list the skills, then select a skill, for example `/summarize_graph`.
+    - Enter `/` to list the skills, then select a skill, for example `/summarize-graph`.
 3. Optionally, click :eccenca-item-upload: **Attach a file** to add one or more files to the message, or drop them on the panel.
     Files larger than the configured limit, 10 MB by default, are not attached.
 4. Click :material-send-variant-outline: **Send the message**, or press ++enter++.
@@ -106,7 +106,7 @@ While the plan runs, the Companion shows the progress of its tasks, for example 
 
 ![Companion answer with Build projects and Marketplace packages](companion-answer.png){ class="bordered" width="60%" }
 
-Each answer names the agent that wrote it and the model that it used, for example `domain_expert · anthropic/claude-sonnet-5`.
+Each answer names the agent that wrote it and the model that it used, for example `domain-expert · gpt-5-mini`.
 The Companion hands a question over to the agent that fits it, so the agent can change within a chat.
 
 An answer can contain the following interactive elements:
