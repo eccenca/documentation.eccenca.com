@@ -40,10 +40,12 @@ The log buffers of Build and Explore are enabled by default.
 
 ## 1 Find the log line
 
+<video src="troubleshoot-find-log-line.webm" poster="troubleshoot-find-log-line.png" title="Opening Platform management from the main navigation, filtering the Logs tab by the level WARN, the source Explore and the message Cancelling query, opening the Log entry of the line and filtering by its request ID" class="bordered" controls loop muted playsinline preload="metadata"></video>
+
 1. Open **Platform management** in the **ADMIN** section of the main navigation, and select the **Logs** tab.
-2. Select `WARN` under **Level**.
+2. Select `WARN` in the **All levels** list.
     The list shows lines at the selected level and above.
-3. Select `Explore` under **Source**.
+3. Select `Explore` in the **All sources** list.
 4. Enter `Cancelling query` in the search field.
     When Explore cancels a query after its timeout, it logs the message `Cancelling query <query ID> in graphdb ..`.
 5. Click the row of the line, for example on its timestamp.
@@ -60,6 +62,8 @@ Only the lines of Explore carry a request ID.
 Click **Copy** to copy the entry as text, for example for a support request.
 
 ## 2 Find the query in the Query Monitor
+
+<video src="troubleshoot-find-query.webm" poster="troubleshoot-find-query.png" title="Searching the Query Monitor for the request ID and opening the Query Details of the query in the state FINISHED_TIMEOUT" class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 1. Select the **Query Monitor** tab.
 2. Enter the request ID in the search field.
@@ -85,6 +89,8 @@ Without a log line, the filters of the **Query Monitor** find a failed or slow q
 - **Slower than (ms)** lists the queries that took longer than the given number of milliseconds.
 
 ## 3 Open the query in the query editor
+
+<video src="troubleshoot-open-in-editor.webm" poster="troubleshoot-open-in-editor.png" title="Opening the timed-out query from the Query Details dialog in a new tab of the query editor" class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 Click :eccenca-application-queries: **Open in Query Editor** in the row of the query or in the **Query Details** dialog.
 
