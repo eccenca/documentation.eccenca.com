@@ -64,7 +64,7 @@ module.exports = {
   setup: openCompanion,
 
   async beforeClip(page, n, first) {
-    if (n === 4) await openCompanion(page);
+    if (n === 4 || n === 6) await openCompanion(page);
     if (first && n > 1 && n < 4) { await tab(page, 'Catalog'); await tab(page, 'Agents'); await selectCatalog(page); }
   },
 
@@ -141,6 +141,8 @@ module.exports = {
     {
       name: 'ask-companion',
       keep: 3, tail: 5,
+      // the answers of the language model vary: record again until both questions went the expected way
+      retries: 3,
       async run(page) {
         answers = [];
         await applicationView(page, 'Product Demo (en)');
@@ -158,7 +160,6 @@ module.exports = {
     {
       name: 'check-history',
       async run(page) {
-        await B.go(page, '/default/companion'); await B.sleep(3500);
         await tab(page, 'History');
         const open = await page.evaluateHandle(() => [...document.querySelectorAll('button')].find(b => b.getClientRects().length && b.innerText.trim() === 'Open'));
         await B.click(page, open.asElement(), { after: 3000 });

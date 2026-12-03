@@ -27,6 +27,8 @@ This tutorial takes control of both, using the module [Companion Management](../
 
 The tutorial ends with a check of which routing agent took a conversation.
 
+Each step starts with a short screen recording of the step.
+
 ## Prerequisites
 
 - The tutorial [Build a Companion catalog](../build-a-companion-catalog/index.md) is completed.
@@ -37,6 +39,8 @@ The tutorial ends with a check of which routing agent took a conversation.
 
 A named model points at a model of a provider and sets the parameters it runs with.
 Agents reference the named model, not the model of the provider.
+
+<video src="companion-routing-create-named-model.webm" poster="companion-routing-create-named-model.png" title="Creating the named model procurement in the catalog Procurement Companion with the configured default model and the reasoning effort low, then testing it with the prompt Say hi." class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 1. Open **Companion management** under **ADMIN** in the main navigation.
 2. Select the **Catalog** tab, then the **Models** tab.
@@ -64,6 +68,8 @@ The dialog shows the **Reply** of the model and the **Latency**.
 
 ## 2 Switch the agents to the named model
 
+<video src="companion-routing-assign-model.webm" poster="companion-routing-assign-model.png" title="Switching the agents Procurement Advisor and Supplier Lookup to the named model procurement and saving the changes" class="bordered" controls loop muted playsinline preload="metadata"></video>
+
 1. Select the **Agents** tab, with `Procurement Companion` still selected in the catalog selector.
 2. Select the agent **Procurement Advisor**.
 3. Select `procurement` in the **Model** field under **Prompt**.
@@ -78,6 +84,8 @@ To give the purchasing team a different model or a different reasoning effort, c
 A routing agent reads the first message of a conversation and hands it to an interactive agent.
 The shipped routing agent `default-router` is available on every application view, may pick any interactive agent and has the priority `0`.
 A routing agent with a higher priority takes the conversations of the application views it is available on.
+
+<video src="companion-routing-create-routing-agent.webm" poster="companion-routing-create-routing-agent.png" title="Creating the routing agent procurement-router with the model fast, the application view product-demo, the handoff agents procurement-advisor and domain-expert and the priority 10" class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 1. Click :eccenca-item-add-artefact: **Add a new agent** in the header, with `Procurement Companion` still selected in the catalog selector.
 2. Select **Routing agents** under **Kind of agent**.
@@ -107,6 +115,8 @@ A routing agent with a higher priority takes the conversations of the applicatio
 
 ## 4 Check the agent network
 
+<video src="companion-routing-agent-network.webm" poster="companion-routing-agent-network.png" title="Selecting the application view product-demo in the agent network, which highlights the routing agents Procurement Router and User Message Router" class="bordered" controls loop muted playsinline preload="metadata"></video>
+
 1. Select the **Agent network** tab.
 2. Click the application view `product-demo` under **Application views**.
 
@@ -114,13 +124,15 @@ The view highlights both routing agents, **Procurement Router** and **User Messa
 The agent network does not show which of them takes a conversation: the priority decides.
 The nodes **Procurement Advisor** and **Supplier Lookup** show the named model `procurement`.
 
-![Agent network with the application view product-demo selected, connected to the routing agents Procurement Router and User Message Router](companion-routing-agent-network.png){ class="bordered" }
+![Agent network with the application view product-demo selected, connected to the routing agents Procurement Router and User Message Router](companion-routing-agent-network-product-demo.png){ class="bordered" }
 
 ## 5 Ask the Companion in the application view
 
 The Companion receives the application view in which the chat is open.
 `procurement-router` is available only on the application view **Product Demo**: in any other application view, `default-router` takes the question.
 Explore keeps the application view that was selected last.
+
+<video src="companion-routing-ask-companion.webm" poster="companion-routing-ask-companion.png" title="Switching to the application view Product Demo in the user menu, then asking about the suppliers of the Resonator Transformer and what a knowledge graph is" class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 1. Click the :eccenca-application-useraccount: user menu in the application header.
 2. Select `Product Demo (en)` in the **Application view** selector at the top of the user menu.
@@ -146,6 +158,8 @@ Explore keeps the application view that was selected last.
     In the application view **Default Application View**, `default-router` takes the same question and may hand it to another agent, such as `knowledge-graph-expert`.
 
 ## 6 Check which routing agent took the conversation
+
+<video src="companion-routing-check-history.webm" poster="companion-routing-check-history.png" title="Opening the newest conversation in the History tab, where the first agent message names procurement-router and its handoff tool" class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 1. Open **Companion management** under **ADMIN** in the main navigation.
 2. Select the **History** tab.
