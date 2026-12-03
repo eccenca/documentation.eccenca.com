@@ -89,6 +89,10 @@ Before committing new clips:
 checked.
 `review-agent-changes/tutorial.js` combines terminal clips of Claude Code with clips in the browser.
 `agentic-knowledge-graph-engineering/tutorial.js` also takes the working files of the agent from the tutorial text.
+`companion-routing/tutorial.js` builds on the catalog of `companion-catalog` and reuses its form helpers.
+Its `reset.sh` runs the first four clips of `companion-catalog` without recording, because the entries of a
+catalog cannot be removed with SPARQL. Its chat clip checks through the API which routing agent took each
+conversation.
 
 ## Terminal clips
 

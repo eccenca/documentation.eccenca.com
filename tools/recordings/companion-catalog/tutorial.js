@@ -264,3 +264,6 @@ module.exports = {
     },
   ],
 };
+
+// shared with the follow-up tutorial companion-routing
+module.exports.helpers = { BTN, TAB, DIALOG, CATALOG, BASE_CATALOG, field, fill, option, multiselect, scrollTo, openCompanion, selectCatalog, save, section, waitAnswer };
