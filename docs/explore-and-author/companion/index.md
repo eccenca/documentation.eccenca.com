@@ -55,9 +55,10 @@ The kind of an agent decides what it may do, and it cannot be changed after the 
 Routing agents
 :   Read the first message of a conversation and hand it to the interactive agent that fits it best.
     Routing agents connect the application views to the Companion and run on a fast model.
+    When several routing agents match an application view, the one with the highest priority takes the conversation.
 
 Interactive agents
-:   Fulfill a role, such as `domain_expert` or `knowledge_graph_expert`, and answer the user.
+:   Fulfill a role, such as `domain-expert` or `knowledge-graph-expert`, and answer the user.
     An interactive agent may hand the conversation over to another interactive agent and may start task agents.
     Each answer in the chat names the agent that wrote it.
 
@@ -78,12 +79,13 @@ An installation can therefore exchange a model without changing the agents.
 
 ### Skills
 
-A skill is a prompt that a user calls by entering a slash and the name of the skill in the chat, for example `/summarize_graph`.
+A skill is a prompt that a user calls by entering a slash and the name of the skill in the chat, for example `/summarize-graph`.
 The text after the name of the skill is passed to the prompt.
 
 ### Catalog
 
 A catalog is a graph that holds the agents, skills, named models and catalog properties of the Companion.
+Agents, skills and named models are referenced by identifiers in lower case letters, digits and hyphens, such as `domain-expert`, see [Identifiers](management/index.md#identifiers).
 The base catalog `CMEM Base Companion Catalog` in the graph `https://ns.eccenca.com/data/companion/` holds the changes of the installation to the defaults of the installed version.
 It imports additional catalog graphs with `owl:imports`.
 The Companion runs on the effective catalog, which merges the defaults, the base catalog and the additional catalogs.
@@ -104,9 +106,9 @@ The tools are provided by the Model Context Protocol (MCP) servers of the Corpor
 
 | Prefix | Tools for |
 | --- | --- |
-| `cmem_explore-` | Graphs, vocabularies, resources, SHACL shapes and validation, queries and the query catalog |
-| `cmem_build-` | Build projects, datasets, transformations, workflows and project resources |
-| `cmem_marketplace-` | Marketplace packages and package manifests |
+| `cmem-explore--` | Graphs, vocabularies, resources, SHACL shapes and validation, queries and the query catalog |
+| `cmem-build--` | Build projects, datasets, transformations, workflows and project resources |
+| `cmem-marketplace--` | Marketplace packages and package manifests |
 
 Each tool declares whether it reads or changes data.
 A tool that declares nothing counts as changing data.

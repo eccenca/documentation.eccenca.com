@@ -3,7 +3,8 @@
 # Uses cmemc with the connection from the environment (CMEM_BASE_URI, OAUTH_*), see ../README.md.
 set -euo pipefail
 
-GRAPH=https://ns.eccenca.com/data/companion/procurement/
+# the graph URI that Companion Management generates from the label Procurement Companion
+GRAPH=${CMEM_BASE_URI%/}/companion/procurement-companion/
 QUERY=$(mktemp)
 trap 'rm -f "$QUERY"' EXIT
 

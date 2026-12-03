@@ -88,6 +88,7 @@ Before committing new clips:
 `companion-catalog/tutorial.js` is a complete example, including forms, multiselects and a chat answer that is
 checked.
 `review-agent-changes/tutorial.js` combines terminal clips of Claude Code with clips in the browser.
+`agentic-knowledge-graph-engineering/tutorial.js` also takes the working files of the agent from the tutorial text.
 
 ## Terminal clips
 
@@ -106,6 +107,10 @@ While ttyd runs, every program on the machine can run commands in that shell thr
 Stop it with Ctrl+C after the recording.
 
 Open the browser with `open({ pointer: false })`: nothing is clicked in a terminal.
+
+A terminal often ends in stillness, for example on the last answer of Claude Code.
+The browser takes a frame only when the page repaints, so `record` repaints one practically invisible pixel
+five times a second; otherwise the clip and its poster would end before the last answer.
 The building blocks prepare the terminal off camera:
 
 - `prepare` moves to a neutral working folder and sets the prompt to `$`, so that no user name, path or branch
@@ -119,6 +124,7 @@ The building blocks prepare the terminal off camera:
     With `allowed`, tools such as the read-only tools of the Build MCP server run without a permission prompt,
     so that the clip shows only the prompts of the tools that change something.
     With `disallowed`, further tools are switched off, for example `AskUserQuestion`.
+    Prompt suggestions are switched off: a suggested next prompt in the input field reads as if it had been typed.
 - `exitClaude` ends Claude Code.
     Closing the browser alone leaves the process running under ttyd.
 

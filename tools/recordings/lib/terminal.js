@@ -75,7 +75,8 @@ async function hideClaudeStartScreen(page) {
 // the command line stays short and no option overrides the Bash restriction.
 async function startClaude(page, { args = '', env = '', allowed = [], disallowed = [] } = {}) {
   const settings = path.join(os.tmpdir(), `claude-recording-${process.pid}.json`);
-  fs.writeFileSync(settings, JSON.stringify({ permissions: { allow: allowed, deny: ['Bash', ...disallowed] } }));
+  // No prompt suggestions: a suggested next prompt in the input field reads as if the viewer had typed it.
+  fs.writeFileSync(settings, JSON.stringify({ promptSuggestionEnabled: false, permissions: { allow: allowed, deny: ['Bash', ...disallowed] } }));
   await enter(page, `${env} claude --permission-mode default --disallowedTools Bash --settings '${settings}' ${args}`.trim(), 2);
   const ready = /\/effort|for shortcuts|Try "/;
   await waitForText(page, /trust this folder|\/effort|for shortcuts|Try "/, { timeout: 60000 });

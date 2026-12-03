@@ -70,6 +70,8 @@ Without these rules, the agent chooses the project ID, the graph, the IRIs and t
 
 ## 3 Give the agent the task
 
+<video src="agentic-knowledge-graph-engineering-agent-builds-project.webm" poster="agentic-knowledge-graph-engineering-agent-builds-project.png" title="Claude Code builds the project Event Calendar from events.csv through the Build MCP server, and the run of the workflow waits for review" class="bordered" controls loop muted playsinline preload="metadata"></video>
+
 1. Start Claude Code in the working folder without its shell tool, so that it reaches Corporate Memory only through the Build MCP server:
 
     ```shell-session
@@ -86,6 +88,7 @@ Without these rules, the agent chooses the project ID, the graph, the IRIs and t
 
 3. Allow each tool call that the agent asks for.
     Claude Code asks before every call that is not allowed in advance, also before calls that only read.
+    In the video, the read-only tools of the Build MCP server are allowed in advance, so the agent asks only before a change.
 
 The agent reads `events.csv`, creates the project **Event Calendar** with the following contents, and checks the transformation with a preview:
 
@@ -102,6 +105,8 @@ The Build MCP server holds the run back as a proposed run, and the agent passes 
 
 ## 4 Review the changes
 
+<video src="agentic-knowledge-graph-engineering-review-changes.webm" poster="agentic-knowledge-graph-engineering-review-changes.png" title="Opening the review from the Changes card of the project Event Calendar and marking all changes as reviewed" class="bordered" controls loop muted playsinline preload="metadata"></video>
+
 Open the link from the agent, or open the project **Event Calendar** and click **Review changes** on the **Changes** card.
 The **Changes** view lists every step of the agent as an unreviewed change, from the uploaded file to the proposed run.
 
@@ -111,6 +116,8 @@ Check the changes, revert the ones that are not wanted, and click **Mark all as 
 The tutorial [Review the changes of an AI agent](../review-agent-changes/index.md) describes the review in detail.
 
 ## 5 Let the agent run the workflow
+
+<video src="agentic-knowledge-graph-engineering-agent-runs-workflow.webm" poster="agentic-knowledge-graph-engineering-agent-runs-workflow.png" title="Claude Code runs the workflow after the review and reports the three events written into the graph" class="bordered" controls loop muted playsinline preload="metadata"></video>
 
 Tell the agent in the same conversation that the review is done, for example:
 
@@ -124,9 +131,13 @@ The Build MCP server does not query graphs, so the agent reports what the execut
 
 ## 6 Check the result in Explore
 
+<video src="agentic-knowledge-graph-engineering-check-in-explore.webm" poster="agentic-knowledge-graph-engineering-check-in-explore.png" title="Selecting the graph https://example.org/event-calendar/ in Explore, the class schema.org_Event and the event E_201" class="bordered" controls loop muted playsinline preload="metadata"></video>
+
 1. Open **Knowledge graphs** under **EXPLORE** in the main navigation.
-2. Select the graph of the Knowledge Graph dataset in the **Graphs** list, here **Event Calendar Knowledge Graph**.
-    The label comes from the dataset that the agent created.
+    If the **Graphs** selection is missing, Explore opens in an application view that hides it, for example one that a package installs.
+    Open the path `/default/explore` of the deployment instead.
+2. Click the graph selection under **Graphs**, select the tab **User**, enter `event-calendar` in the search field, and select the graph `https://example.org/event-calendar/`.
+    The graph shows the label of the Knowledge Graph dataset that the agent created, for example **Event Calendar Knowledge Graph**.
 3. Select the class `schema.org_Event` under **Navigation**.
     The list shows the three events `E_201`, `E_202` and `E_203`.
 4. Click an event to see its properties.
