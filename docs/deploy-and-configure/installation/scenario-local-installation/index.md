@@ -244,6 +244,23 @@ Then change the file `environments/config.env` to use the correct version:
 GRAPHDB_LICENSE=se
 ```
 
+The Marketplace of the orchestration validates a Corporate Memory license at startup and does not start without one.
+With a Corporate Memory license provided by eccenca, copy the license file to `licenses/license.asc`.
+Without a Corporate Memory license, add the following settings to `environments/config.env`:
+
+```shell
+# Do not check a license in the Marketplace
+MARKETPLACE_LICENSE_MODE=ANONYMOUS
+# Do not read a license file
+MARKETPLACE_LICENSE_FILE=
+# Offer no remote Marketplace Servers
+MARKETPLACE_URLS=
+```
+
+The remote Marketplace Servers of the default configuration serve packages to licensed deployments only.
+The empty list leaves the local registry of the deployment as the only source of packages.
+See [Marketplace](../../configuration/marketplace/index.md#license-enforcement) for a description of these settings.
+
 Run the command to clean workspace, pull the images, start the Corporate Memory instance and load initial data:
 
 ```shell
