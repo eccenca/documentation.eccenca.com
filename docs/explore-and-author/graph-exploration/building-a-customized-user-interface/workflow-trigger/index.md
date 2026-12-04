@@ -18,7 +18,7 @@ To specify the Build (DataIntegration) workflow which should be executed via the
 Workflow Trigger can be defined and used in any active [Shape Catalog](../index.md) (active means, it is imported from the main Shape Catalog).
 A workflow trigger resource references a data integration workflow by URI.
 
-![](./create_new_workflow_trigger.png)
+![Create a new Workflow Trigger form with the Label, Workflow, Refresh View and Send Resource Reference fields](./create_new_workflow_trigger.png)
 
 To define a workflow trigger the following information is needed:
 
@@ -32,11 +32,11 @@ To define a workflow trigger the following information is needed:
 
 A `shui:WidgetIntegration` resource needs to be created from the previously defined workflow trigger.
 
-![](create_new_widget_integration.png)
+![Widget Integration form with a workflow trigger selected as Widget](create_new_widget_integration.png)
 
 Once the widget is created, it can be attached to a Node Shape by using a special-purpose non-validating [Widget property](../node-shapes/index.md#widgets).
 
-![](adding_widget_to_node.png){ width="62%" }
+![SHACL Node Shape form with a widget integration under Widgets](adding_widget_to_node.png){ width="62%" }
 
 ## Payload Structure
 

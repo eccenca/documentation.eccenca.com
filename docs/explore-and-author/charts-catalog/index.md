@@ -20,7 +20,7 @@ Select the graph that contains the queries you want to use to get started.
 You will see the charts that are already defined.
 Select any to edit or add a new chart with **Create chart**.
 
-![](Chart-graph-selection.png){ class="bordered" }
+![Charts module with the charts catalog selection and the Create chart button](Chart-graph-selection.png){ class="bordered" }
 
 ### Charts Management
 
