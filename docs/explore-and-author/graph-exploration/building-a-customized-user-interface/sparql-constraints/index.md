@@ -70,7 +70,7 @@ WHERE {
 }
 ```
 
-Note that the projection variables of SPARQL Constraint queries need to be named according to the [SHACL Specificaton](https://www.w3.org/TR/shacl/#sparql-constraints-example) (`$this`, `?path`, `?value`).
+Note that the projection variables of SPARQL Constraint queries need to be named according to the [SHACL Specification](https://www.w3.org/TR/shacl/#sparql-constraints-example) (`$this`, `?path`, `?value`).
 After you clicked on **Create** you should see your new resource in a list.
 
 ![New SPARQL Constraint](new-sparql-constraint.png){ class="bordered" }
@@ -94,7 +94,7 @@ Before you create your new Node Shape (and new Property Shape) your screen shoul
 
 ### Validate Data
 
-Now we can validate the shape by creating a Person with a label which contains the term `eccenca`.
+To test the shape, create a Person with a label that contains the term `eccenca`.
 
 - Go to **:eccenca-application-explore: [Knowledge graphs](../../../graph-exploration/index.md)** and create a **New Knowledge Graph**.
     - Name: `My Data`
@@ -102,14 +102,16 @@ Now we can validate the shape by creating a Person with a label which contains t
 - Select **Person** in the Navigation component, then use the **Create a new "Person"** button in the top right corner to create a new resource.
     - Name: `The term eccenca is not allowed`
 
-To validate a single resource, click the :material-play: validation button.
-You will see a screen like this:
+To validate the resource, select **:eccenca-item-start: Start Validation** in the **Data Validation** control.
+The control shows **Validation completed** and the number of errors:
 
 ![Invalid Resource](invalid-resource.png){ class="bordered" }
 
-When you open the validation report, you will see a error message such as: **The value does not conform to SPARQL constraint**.
+Select **:eccenca-artefact-report: Validation Report** to open the list of results.
+Without a message defined in the constraint, the result for the SPARQL constraint reads `Does not satisfy constraint:`, followed by the query.
+For the dialog and its search and severity filter, see [Validating a resource](../../index.md#validating-a-resource).
 
-In addition to manual validation of a single resource, you have the following other options:
+Besides validating a single resource, the following options validate a whole graph:
 
 - use the [Validation Knowledge Graph task](../../../../build/reference/customtask/cmem_plugin_validation-validate-ValidateGraph.md) in a workflow
 - use the cmemc command [graph validation execute](../../../../automate/cmemc-command-line-interface/command-reference/graph/validation/index.md#graph-validation-execute)

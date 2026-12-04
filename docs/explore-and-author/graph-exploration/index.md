@@ -142,6 +142,45 @@ The details of the shaped view depends on the configuration.
 
 ![](graphoverview.png){ class="bordered" }
 
+##### Validating a resource
+
+The **Data Validation** control next to the shape selection checks the resource against the SHACL shapes that apply to it.
+Before the first check, it shows **Not validated, yet**.
+
+To validate the resource, select **:eccenca-item-start: Start Validation**.
+The control then shows **Validation completed** and the number of errors and warnings.
+Results with the severity Info are not part of this count.
+
+The Resource tab marks every field that has a result:
+
+- An icon next to the field label and next to the affected value shows the severity.
+- Hover over an icon to show the message.
+- A field without a value is added to the view when a result refers to it, for example a value that is missing.
+
+![The Resource tab of an employee after validation, with results on the Name, Email, Manager and Phone fields](resource-validation-completed.png){ class="bordered" }
+
+To see all results in one list, select **:eccenca-artefact-report: Validation Report**.
+The **Validation Report** dialog shows one card per result.
+Each card contains:
+
+- the message — hover over a shortened message to show it in full,
+- the severity: **VIOLATION**, **WARNING** or **INFO**,
+- the shape that produced the result, a property shape or a node shape.
+  Select it to open the shape in a new browser tab.
+
+![The Validation Report dialog with five results of different severity](validation-report.png){ class="bordered" width="50%" }
+
+To narrow the list, use the controls above the cards:
+
+- Enter a term in **Search by message, resource or source**.
+  The search matches the message, the label and IRI of the resource, and the label and IRI of the shape.
+- Select a severity from the list that shows **All severities**.
+  Each entry shows the number of results with this severity.
+  To show all results again, select **Show all severities**, the cross next to the selected severity.
+
+Search and severity apply together.
+When no result matches, the dialog shows **No results to show.**
+
 #### Properties
 
 The Properties tab shows all properties and objects of the selected resource independently from a shape selection.
