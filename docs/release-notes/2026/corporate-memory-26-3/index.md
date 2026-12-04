@@ -214,6 +214,9 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
             This also applies to WebSocket connections and to requests that were already running.
         - Requests that send a bearer token use exactly this token for identity, permissions and the access to Explore, instead of mixing it with cached session credentials.
         - A bearer token sent by a logged-in browser no longer switches that login session over to the user of the token.
+        - The browser login uses PKCE (Proof Key for Code Exchange) with the `S256` method, see [PKCE for the browser login](../../../deploy-and-configure/configuration/dataintegration/index.md#pkce-for-the-browser-login).
+            Authorization servers that reject the PKCE parameters need `oauth.pkce.enabled = false`.
+        - The well-known default client secret `secret` was removed, see the [Migration Notes](#eccenca-dataintegration).
     - **Project access control:**
         - If setting up the access control groups of a newly created, cloned or imported project fails, the project is removed again instead of remaining accessible to everyone.
         - Projects created or cloned through older APIs receive initial access control groups instead of being accessible to everyone.
@@ -552,6 +555,9 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 
 - **OAuth configuration:** Startup fails if OAuth is enabled but `user.manager.web.plugin` is not set to `oauthUserManager`.
     Installations that enable OAuth without that setting have to add it.
+- **OAuth client secret:** DataIntegration no longer ships the default client secret `secret`.
+    Installations whose authorization server expects this secret have to set `oauth.clientSecret` explicitly.
+    A public client, such as the client `cmem` of the shipped Keycloak realm, needs no secret.
 - **Send email operator:** For SSL/TLS connections, the certificate of the SMTP server has to match the configured host name.
     Sending to a server whose certificate does not match fails with a certificate error after the upgrade.
     Either configure the host name the certificate was issued for, or disable the new advanced parameter **Verify server host name** of the operator.

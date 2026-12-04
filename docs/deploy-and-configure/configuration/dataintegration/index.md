@@ -14,7 +14,7 @@ The entire list of available configuration parameters can be found in the `data
 
 Authorization in eccenca Build (DataIntegration) is based on OAuth.
 Typically, the eccenca Explore backend (DataPlatform) is used as an OAuth endpoint, but external endpoints can be used as well.
-The Authorization Code Grant workflow is used for retrieving the OAuth token.
+The Authorization Code Grant workflow is used for retrieving the OAuth token, secured with PKCE (see [PKCE for the browser login](#pkce-for-the-browser-login)).
 The default configuration is the following:
 
 ``` conf linenums="1"
@@ -55,11 +55,54 @@ oauth.tokenUrl = "http://localhost:9090/oauth/token"
 # Optional parameter for specifying an alternative OAuth client ID.
 oauth.clientId = ${OAUTH_CLIENT_ID}
 
-# Optional parameter for specifying an alternative OAuth client secret.
-oauth.clientSecret = "secret"
+# Client secret for a confidential OAuth client. No default is provided.
+# oauth.clientSecret = ${?DI_OAUTH_CLIENT_SECRET}
+
+# Send S256 PKCE parameters on browser login. Disable only for providers that reject them.
+oauth.pkce.enabled = true
 
 # Additional request parameters to append to all OAuth authentication requests.
 # oauth.requestParameters = "&resource=value"
+```
+
+### Client secret
+
+Set `oauth.clientSecret` only when the OAuth client of Build is a confidential client in the authorization server.
+The client `cmem` of the Keycloak realm shipped with eccenca Corporate Memory is a public client and needs no secret.
+
+Without a client secret, Build logs a warning at startup:
+
+```text
+OAuth is enabled and oauth.clientSecret is not set or is blank. Configure a client secret if the authorization server requires one.
+```
+
+For a public client, no action is required.
+
+!!! note "Changed in 26.3"
+
+    Build no longer ships the default client secret `secret`.
+    An installation whose authorization server expects this secret has to set `oauth.clientSecret` explicitly.
+
+### PKCE for the browser login
+
+Build secures the browser login with Proof Key for Code Exchange (PKCE), using the `S256` method.
+The PKCE parameters are sent by default.
+Authorization servers without PKCE support ignore them, so the login continues to work.
+
+If an authorization server rejects the parameters, disable PKCE in the Build configuration:
+
+``` conf
+oauth.pkce.enabled = false
+```
+
+Restart Build, then start a new login.
+
+The Build instance that starts a login keeps the PKCE verifier of that login for 10 minutes.
+With several Build instances, route the login callback of the browser to the instance that started the login.
+A login that is completed on another instance, or after more than 10 minutes, fails with the following message:
+
+```text
+This OAuth login has expired or was already used. Start a new login.
 ```
 
 ## Explore Configuration
@@ -77,8 +120,9 @@ In order to activate OAuth using the eccenca Explore (DataPlatform), the followi
 eccencaDataPlatform.url = "http://localhost:9090"
 eccencaDataPlatform.oauth = true
 oauth.clientId = ${OAUTH_CLIENT_ID}
-oauth.clientSecret = "secret"
 ```
+
+Add `oauth.clientSecret` only for a confidential client, see [Client secret](#client-secret).
 
 ### Super User
 
