@@ -574,6 +574,8 @@ nav:
               - explore-and-author/companion/chat/index.md
           - Build a catalog:
               - explore-and-author/companion/build-a-companion-catalog/index.md
+          - Routing and models:
+              - explore-and-author/companion/routing-and-named-models/index.md
       - Services integrations:
           - explore-and-author/embedding-services-via-the-integrations-module/index.md
       - Link rules:
