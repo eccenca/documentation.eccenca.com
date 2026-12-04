@@ -1,46 +1,26 @@
-"""Test what the PDF tells assistive technology: the window title, and icons as artifacts (CMEM-8491)"""
+"""Test what the PDF tells assistive technology: PDF/UA, text every font can show, and icons as artifacts (CMEM-8491)"""
 import shutil
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 import pytest
-from pypdf import PdfReader, PdfWriter
-from pypdf.generic import NameObject
+from bs4 import BeautifulSoup, Comment
 
-from tools.build_pdf import display_document_title
+from tools.build_pdf import drop_control_characters
 
 FILTER = Path(__file__).parent.parent / "tools" / "pdf" / "filter.lua"
 ICON = '<img src="data:image/svg+xml;base64,PHN2Zy8+" class="icon" alt="">'
 
 
-def blank_pdf(path: Path, preferences: dict | None = None) -> bytes:
-    writer = PdfWriter()
-    writer.add_blank_page(width=200, height=200)
-    writer.add_metadata({"/Title": "The documentation"})
-    if preferences is not None:
-        writer.create_viewer_preferences()
-        for key, value in preferences.items():
-            writer.root_object["/ViewerPreferences"][NameObject(key)] = value
-    writer.write(path)
-    return path.read_bytes()
-
-
-def test_the_viewer_shows_the_document_title(tmp_path):
-    pdf = tmp_path / "book.pdf"
-    blank_pdf(pdf)
-    display_document_title(pdf)
-    assert PdfReader(pdf).trailer["/Root"]["/ViewerPreferences"]["/DisplayDocTitle"] == True  # noqa: E712 - a pypdf BooleanObject, not a bool
-
-
-def test_the_title_goes_in_as_an_incremental_update(tmp_path):
-    pdf = tmp_path / "book.pdf"
-    original = blank_pdf(pdf, {"/Direction": NameObject("/L2R")})
-    display_document_title(pdf)
-    assert pdf.read_bytes().startswith(original)
-    preferences = PdfReader(pdf).trailer["/Root"]["/ViewerPreferences"]
-    assert preferences["/Direction"] == "/L2R"
-    assert preferences["/DisplayDocTitle"] == True  # noqa: E712 - a pypdf BooleanObject, not a bool
-    assert not list(tmp_path.glob("*.title.pdf"))
+def test_control_characters_are_dropped_from_the_text():
+    # The cmemc reference carries click's no-rewrap marker, a backspace, which no font can display.
+    doc = BeautifulSoup("<pre><code>\x08\n[example.org]\tkey</code></pre><!-- \x08 -->", "html.parser")
+    stats = Counter()
+    drop_control_characters(doc, stats)
+    assert doc.code.string == "\n[example.org]\tkey"
+    assert isinstance(doc.contents[-1], Comment)
+    assert stats["control characters dropped"] == 2
 
 
 def typst(html: str) -> str:

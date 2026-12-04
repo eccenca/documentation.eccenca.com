@@ -104,7 +104,7 @@ Page 2, verso, no page furniture. Contents:
 - online edition: `https://documentation.eccenca.com/26.2/`, named as the complete reference for what
   the print edition shortens (§5)
 - colophon: typeset with Typst from the Markdown sources; fonts Roboto, Roboto Mono, Noto Color
-  Emoji, DejaVu
+  Emoji, DejaVu, Noto Sans
 - no ISBN (D3)
 
 #### Authors

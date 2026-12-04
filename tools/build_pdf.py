@@ -41,8 +41,6 @@ import markdown
 import yaml
 from bs4 import BeautifulSoup, NavigableString, Tag
 from PIL import Image
-from pypdf import PdfWriter
-from pypdf.generic import BooleanObject, DictionaryObject, NameObject
 
 from tools.pdf_authors import load_imprint_names
 from tools.pdf_normalize import ensure_profile, gray_path, gray_preview, normalize as normalize_pdf, normalized_path
@@ -1648,6 +1646,27 @@ def rasterize_transparent_svgs(
         stats["SVG images with transparency rendered as PNG"] += 1
 
 
+# Both editions are PDF/UA-1 (CMEM-8491): Typst then refuses an image without alt text
+# and a character no font has, and it marks the PDF as PDF/UA and has viewers show the
+# document title instead of the file name. `typst eval` does not take the option.
+PDF_STANDARD = ("--pdf-standard", "ua-1")
+
+# C0 controls and DEL, without tab, line feed and carriage return: no font has a glyph for them.
+CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def drop_control_characters(doc: BeautifulSoup, stats: Counter) -> None:
+    """Remove control characters from the text, which would print as a missing glyph.
+
+    The cmemc reference carries click's no-rewrap marker, a backspace, in its
+    examples. In PDF/UA mode Typst refuses a character no font can display.
+    """
+    for string in doc.find_all(string=CONTROL_CHARACTERS):
+        cleaned, count = CONTROL_CHARACTERS.subn("", string)
+        string.replace_with(type(string)(cleaned))  # a comment stays a comment
+        stats["control characters dropped"] += count
+
+
 def normalize(
     doc: BeautifulSoup,
     site_dir: Path,
@@ -1661,6 +1680,7 @@ def normalize(
     """
     stats: Counter = Counter()
     warnings: list[str] = []
+    drop_control_characters(doc, stats)
     flatten_code_blocks(doc, stats)
     admonitions(doc, stats)
     pair_tabs(doc, stats)
@@ -1745,25 +1765,6 @@ def unpadded_pages(compile_command: list[str], typ_path: Path) -> int:
     print(f"typst eval took {time.monotonic() - started:.0f}s: {pages} pages before padding")
     return pages
 
-
-def display_document_title(pdf: Path) -> None:
-    """Make PDF viewers show the document title instead of the file name.
-
-    Typst writes the title into the document information and the XMP metadata, but
-    sets `/DisplayDocTitle` only in PDF/UA mode, so a viewer's title bar shows
-    `documentation-eccenca-com-26-3.pdf`. The flag goes in as an incremental update:
-    the bytes Typst wrote stay as they are, tags included, and only the catalog and
-    its viewer preferences are appended.
-    """
-    writer = PdfWriter(pdf, incremental=True)
-    catalog = writer.root_object
-    preferences = catalog.get("/ViewerPreferences")
-    preferences = preferences.get_object() if preferences is not None else DictionaryObject()
-    preferences[NameObject("/DisplayDocTitle")] = BooleanObject(True)
-    catalog[NameObject("/ViewerPreferences")] = preferences
-    updated = pdf.with_suffix(".title.pdf")
-    writer.write(updated)
-    updated.replace(pdf)
 
 @click.command()
 @click.option(
@@ -1955,10 +1956,7 @@ def build_pdf(
     if print_edition and unpadded_pages(command, typ_path) % 2:
         # A printed book has an even page count; the style adds a blank last page.
         command += ["--input", "pad=true"]
-    run(command + [str(typ_path), str(out)], "typst")
-    # The print edition goes through Ghostscript, and a printed book has no title bar.
-    if not print_edition:
-        display_document_title(out)
+    run(command + [*PDF_STANDARD, str(typ_path), str(out)], "typst")
 
     print(f"PDF written to {out} ({out.stat().st_size // 1024} KB)")
 
