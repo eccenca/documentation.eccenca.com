@@ -91,7 +91,7 @@ We will not use the guid id or Web address of the rule in its IRI because rules 
 
 This new transformer are building the following RDF model for your use case:
 
-![](23-1-rdf-model-rule.png)
+![RDF model of a rule, built by the transformer in the steps below](23-1-rdf-model-rule.png)
 
 1. Create a new project to build the knowledge graph of "Rules Hayabusa Sigma"
 
@@ -117,7 +117,7 @@ This new transformer are building the following RDF model for your use case:
 
     - IRI: concatenation of "<http://example.com/rule/>" with the result of this regular expression `^.*?([^\/]*)$` on the rule path
 
-    ![](23-1-iri-rule.png)
+    ![Value formula that concatenates http://example.com/rule/ with the filename extracted from rulePath](23-1-iri-rule.png)
 
     - property `ctis:filename` with the result of this regular expression `^.*?([^\/]*)$` on the value path `rulePath`
     - property `rdfs:label` with the value path `title`
@@ -127,14 +127,14 @@ This new transformer are building the following RDF model for your use case:
         - Filter by regex: `^attack\.t\d+$`
         - Regex replace `attack\.t` by `T`
 
-    ![](23-1-formula-mitreid.png)
+    ![Value formula that filters the tags with Filter by regex and turns them into a Mitre ID with Regex replace](23-1-formula-mitreid.png)
 
     - property `rdfs:isDefinedBy` on the value path `rulePath` is building with this formula to link the rules to their Web addresses.
         - Add two "Regex replace"
             - replace `\./hayabusa-rules/` by `https://github.com/Yamato-Security/hayabusa-rules/blob/main/`
             - replace `\./sigma/` by `https://github.com/SigmaHQ/sigma/blob/master/`
 
-    ![](23-1-rules-isdefinedby.png){ width="95%" }
+    ![Value formula with two Regex replace operators that turn rulePath into the Web address of the rule](23-1-rules-isdefinedby.png){ width="95%" }
 
     So the rulepath `./sigma/rules/windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml` becomes the link `https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml` and `./hayabusa-rules/hayabusa/sysmon/Sysmon_15_Info_ADS-Created.yml`becomes `https://github.com/Yamato-Security/hayabusa-rules/blob/main/hayabusa/sysmon/Sysmon_11_Med_FileCreated_RuleAlert.yml`
 
@@ -146,16 +146,16 @@ This new transformer are building the following RDF model for your use case:
     !!! Success
 
         Your example of rule exists now in your knowledge graph:
-        ![](23-1-success-extract-rule2.png)
-        ![](23-1-success-extract-rule.png)
+        ![Properties of the example rule in Rules Hayabusa Sigma](23-1-success-extract-rule2.png)
+        ![Turtle view of the example rule in Rules Hayabusa Sigma](23-1-success-extract-rule.png)
 
 6. Make the workflow "Import rules" with one input
 
-    ![](23-1-success-workflow.png)
+    ![Import rules workflow from Rule example (JSON) through SIGMA Hayabusa rule to Rules Hayabusa Sigma](23-1-success-workflow.png)
 
     And do not forget to allow the replacement of JSON dataset because it allows to replace this specific JSON by all other rules during the execution of this worflow.
 
-    ![](23-1-workflow-allow-replacement.png){ width="65%" }
+    ![Config menu of the JSON dataset with Allow replacement (input) selected](23-1-workflow-allow-replacement.png){ width="65%" }
 
     <video src="add-workflow.webm" poster="add-workflow.png" title="Creating the workflow Import rules, linking the JSON dataset through the transformation to the knowledge graph, allowing the replacement of the JSON dataset and executing it" controls loop muted playsinline preload="metadata"></video>
 

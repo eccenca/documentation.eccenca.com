@@ -5,6 +5,7 @@ import click
 from tools.build_navigation import build_navigation
 from tools.build_pdf import build_pdf
 from tools.check_zensical_output import check_zensical_output
+from tools.image_alt import image_alt
 from tools.image_widths import image_widths
 from tools.localize_bundle_assets import localize_bundle_assets
 from tools.pdf_authors import pdf_authors
@@ -23,6 +24,7 @@ def cli():
 cli.add_command(build_navigation)
 cli.add_command(build_pdf)
 cli.add_command(check_zensical_output)
+cli.add_command(image_alt)
 cli.add_command(image_widths)
 cli.add_command(localize_bundle_assets)
 cli.add_command(pdf_authors)

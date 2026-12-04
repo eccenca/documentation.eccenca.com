@@ -26,7 +26,7 @@ The tutorial consists of the following steps, which are described in detail belo
 
 This tutorial uses the following example ontology:
 
-![](diagram_product_expert.excalidraw.svg)
+![Diagram of the example ontology](diagram_product_expert.excalidraw.svg)
 
 Two classes are related through an `expertIn` object property.
 
@@ -46,11 +46,11 @@ To create a new ontology graph:
 
 1. In Corporate Memory, click **Knowledge graphs** under **EXPLORE** in the navigation on the left side of the page.
 
-    ![](explore-kgs.png){ class="bordered" width="29%" }
+    ![Knowledge graphs under EXPLORE in the navigation](explore-kgs.png){ class="bordered" width="29%" }
 
 2. In the **Graphs** drop-down menu, click the **(+)** button and select **New Ontology (owl:Ontology)**.
 
-    ![](adding-new-graph.png){ class="bordered" width="50%" } ![](create-ontology-graph.png){ class="bordered" width="50%" }
+    ![Graphs drop-down menu with the Add new graph button](adding-new-graph.png){ class="bordered" width="50%" } ![Add new graph dialog with New Ontology (owl:Ontology)](create-ontology-graph.png){ class="bordered" width="50%" }
 
 3. Define a **Name** and a **Graph URI** for the ontology. In this example, use:
     -   Label: `Custom Dprod`
@@ -62,11 +62,11 @@ To create a new ontology graph:
 
 1. In Corporate Memory, click **Business Knowledge Editor** under **EXPLORE** in the navigation on the left side of the page.
 
-    ![](explore-bke.png){ class="bordered" width="29%" }
+    ![Business knowledge editor under EXPLORE in the navigation](explore-bke.png){ class="bordered" width="29%" }
 
 2. Select the target graph using the drop-down menu.
 
-    ![](bke-select-graph.png){ class="bordered" width="50%" }
+    ![Select a graph to explore drop-down menu with the new ontology graph](bke-select-graph.png){ class="bordered" width="50%" }
 
 3. Create a new empty visualization.
 
@@ -82,7 +82,7 @@ New elements can be created from the entries listed in **Classes** on the left s
 
 1. Drag and drop **Class** from the bottom left list into the canvas.
 
-    ![](classes.png){ class="bordered" width="28%" }
+    ![Classes list with Class, owl:DatatypeProperty and owl:ObjectProperty](classes.png){ class="bordered" width="28%" }
 
     !!! info
 
@@ -90,11 +90,11 @@ New elements can be created from the entries listed in **Classes** on the left s
 
 2. Click the newly created **Untitled (Class)** in the canvas to bring up a form on the right side.
 
-    ![](untitled-class.png){ class="bordered" width="50%" }
+    ![Untitled (Class) on the canvas with its form on the right](untitled-class.png){ class="bordered" width="50%" }
 
 3. Fill out the required fields and any optional fields you want to define for the class.
 
-    ![](expert-class.png){ class="bordered" width="50%" }
+    ![Class form with Label and Definition filled in](expert-class.png){ class="bordered" width="50%" }
 
 ---
 
@@ -110,15 +110,15 @@ New elements can be created from the entries listed in **Classes** on the left s
 
 3. Fill out the required fields and any optional fields you want to define for the object property.
 
-    ![](expert-in-form.png){ class="bordered" width="50%" }
+    ![Object property form with Label, Preferred label and Definition filled in](expert-in-form.png){ class="bordered" width="50%" }
 
 4. Click and hold the connector dot at the right edge of the class to begin drawing an arrow, then connect it to the connector dot at the left edge of the object property.
 
-   ![](pointer-click-hold.png){ class="bordered" width="50%" }
+   ![Arrow drawn from the class connector dot to the object property](pointer-click-hold.png){ class="bordered" width="50%" }
 
 5. In the edge type selection window that appears, select **In Domain Of**.
 
-    ![](edge-type.png){ class="bordered" width="50%" }
+    ![Select edge type window with In Domain Of](edge-type.png){ class="bordered" width="50%" }
 
     !!! info
 
@@ -126,15 +126,15 @@ New elements can be created from the entries listed in **Classes** on the left s
 
 6. Click the right-side edge of the object property and select **Range**. This adds **New Class** on the right side.
 
-    ![](range-created-new-class.png){ class="bordered" width="50%" }
+    ![Range of the object property with New Class under Linked Resources](range-created-new-class.png){ class="bordered" width="50%" }
 
 7. Drag and drop **New Class** into the canvas.
 
-    ![](drag-drop-new-class.png){ class="bordered" width="49%" }
+    ![New Class dragged onto the canvas](drag-drop-new-class.png){ class="bordered" width="49%" }
 
 8. Click the newly created class to open its form, then fill out the required fields and any optional fields you want to define.
 
-    ![](form-product.png){ class="bordered" width="50%" }
+    ![New class linked as Range of the object property, with its form filled in](form-product.png){ class="bordered" width="50%" }
 
 !!! success
 
@@ -156,20 +156,20 @@ Datatype properties can be added to the canvas in the same way as object propert
 
 3. Fill out the required fields and any optional fields you want to define for the data property.
 
-   ![](form-property.png){ class="bordered" width="50%" }
+   ![Data property form with Label, Preferred label and Definition filled in](form-property.png){ class="bordered" width="50%" }
 
 4. Click and hold the connector dot at the right edge of the class to begin drawing an arrow, then connect it to the connector dot at the left edge of the data property.
 
 5. In the edge type selection window that appears, select **In Domain Of**.
 
-   ![](linking-datatype-property.png){ class="bordered" width="50%" }
+   ![Data property linked to the class with an In Domain Of edge](linking-datatype-property.png){ class="bordered" width="50%" }
 
 !!! warning
 
     At the time of writing, it is not possible to set a datatype range such as a language-tagged string, float, or date directly in Business Knowledge Editor.
     Save your changes, then complete the datatype definition by using the SHACL shapes approach.
 
-    ![](datatype-range-not-supported.png){ class="bordered" width="30%" }
+    ![Datatype selected under Used properties, with nothing to add under Linked Resources](datatype-range-not-supported.png){ class="bordered" width="30%" }
 
 ## 6 Saving the changes
 
@@ -181,7 +181,7 @@ Save the changes as a named visualization so you can edit your classes and prope
 
 3. Enter a name for the visualization.
 
-    ![](save-changes.png){ width="76%" }
+    ![Save changes dialog with the Graph and Name fields](save-changes.png){ width="76%" }
 
 4. Click **Save**.
 

@@ -77,7 +77,7 @@ Each domain dataset is saved in GitHub:
     !!! Success
 
         Now, you can see these JSON datasets in Corporate Memory:
-        ![](23-1-import-JSON-result.png){ width="80%" }
+        ![Three JSON datasets in the project](23-1-import-JSON-result.png){ width="80%" }
 
 ### Create named graphs
 
@@ -118,7 +118,7 @@ Create one RDF dataset for each Mitre dataset:
     !!! Success
 
         Now, you can see these RDF datasets in Corporate Memory:
-        ![](23-1-create-RDF-dataset-result.png){ width="80%" }
+        ![Three Knowledge Graph datasets in the project](23-1-create-RDF-dataset-result.png){ width="80%" }
 
     !!! Tip
 
@@ -236,7 +236,7 @@ Create one RDF dataset for each Mitre dataset:
 
         During the development of a transformer, you can test your transformation and check all the steps.
 
-        ![](23-1-see-steps-during-a-transformation.png)
+        ![Transform evaluation with each step that builds the URI and type of the root object](23-1-see-steps-during-a-transformation.png)
 
 5. Link the sub-objects to their root:
 
@@ -285,7 +285,7 @@ Create one RDF dataset for each Mitre dataset:
     !!! Success
 
         When you test your transformer, you can see the future instances in your knowledge graph:
-        ![](23-1-success-transformer.png)
+        ![Transform evaluation of the STIX 2.1 transformer with the type, label and description of each object](23-1-success-transformer.png)
 
 7. At the end of the last step, we saw the dataset uses the syntax of Markdown to define a Web link. In the interface of SPLUNK, we need to use the HTML syntax. Modify the formula for the description with the operator "regex replace".
 
@@ -296,7 +296,7 @@ Create one RDF dataset for each Mitre dataset:
 
     !!! Success
         In the "value formula editor", you can immediatly check the result of your formula.
-        ![](23-1-regex-replace.png)
+        ![Value formula editor with the description converted to HTML links by the Regex replace operator](23-1-regex-replace.png)
 
     !!! Tip
 
@@ -326,13 +326,13 @@ Create one RDF dataset for each Mitre dataset:
 
         Sometimes, several urls are not correct. You can use the component "Fix URI" to fix the classic problems.
 
-        ![](23-2-fix-url.png)
+        ![Value formula editor with a Fix URI operator after the source path](23-2-fix-url.png)
 
     !!! Warning
 
         When you make a transformer on a dataset, you see quickly the limit of data. For example with Mitre, several references are a set of citations without URL.
 
-        ![](23-1-warning-bad-uri.png)
+        ![Transform execution with validation issues for references without a URL](23-1-warning-bad-uri.png)
 
         For example references with this description: `(Citation: Palo Alto menuPass Feb 2017)(Citation: DOJ APT10 Dec 2018)(Citation: District Court of NY APT10 Indictment December 2018)`
 
@@ -394,17 +394,17 @@ Create one RDF dataset for each Mitre dataset:
 
     * In the transformer STIX, add the property rdfs:label (type string) to object `ctia:Reference`.
 
-    ![](rdf-model-course-of-action.png)
+    ![RDF model of a course-of-action object with the rdfs:label of each reference highlighted, explained in the text above](rdf-model-course-of-action.png)
 
     * Customize the value of label, like in this RDF model: (try to do this rule alone before to look at this possible response)
 
-    ![](23-1-extract-rdfslabel.png)
+    ![Value formula that builds the rdfs:label of a reference from its url, external_id and source_name](23-1-extract-rdfslabel.png)
 
     !!! Success
 
         You can test the result when you search the Mitre ID via the explorer of knowledge graph "MA Entreprise":
 
-        ![](23-1-success-extract-rdfslabel.png){ width="55%" }
+        ![Search for a Mitre ID in MA Entreprise (knowledge graph) that finds one label per concept](23-1-success-extract-rdfslabel.png){ width="55%" }
 
 ### Create a workflow
 
@@ -426,7 +426,7 @@ You have now a STIX transformer. We are building here a workflow to apply this t
 
         At the end, the workflow looks like that:
 
-        ![](23-1-success-worflow.png)
+        ![Executed workflow with each JSON dataset linked through the STIX 2.1 transformer to its knowledge graph](23-1-success-worflow.png)
 
 ### Create a global named graph
 
@@ -494,7 +494,7 @@ We are showing the "SPARQL tasks", another important feature available in Corpor
 
     !!! Success
 
-        ![](23-1-workflow-import.png)
+        ![Workflow with an Import graph task for each knowledge graph writing to MITRE ATT&CK® (knowledge graph)](23-1-workflow-import.png)
 
         In the Turtle view of RDF dataset "MITRE ATT&CK®", you can see the triples inserted by your SPARQL query.
 
@@ -697,7 +697,7 @@ The datasets of Mitre are updated regularly. You may want to update them automat
 
         You can see the result in the shell but also via the "Activities Board". It's useful to follow the errors of your workflows, if you execute a script via a Linux Cron, for example.
 
-        ![](23-1-success-cmemc-activity.png)
+        ![Activities view with the successful execution of MITRE ATT&CK® workflow](23-1-success-cmemc-activity.png)
 
     !!! Tip
 
@@ -747,14 +747,14 @@ After this tutorial, you want probably to navigate in your new knowledge graph b
 4. Split the workflow in two workflows:
 
     * "Transform all STIX data to RDF" to calculate the inferences after RDF triples
-           ![](23-1-ex-workflow-STIX.png)
+           ![Transform all STIX data to RDF workflow that writes the relationships of each graph to STIX inferences](23-1-ex-workflow-STIX.png)
 
     * "Assemble the global knowledge graph", it will import all the graphs of projects
-           ![](23-1-ex-workflow-gen.png)
+           ![Assemble the global knowledge graph workflow that imports all graphs into MITRE ATT&CK® (knowledge graph)](23-1-ex-workflow-gen.png)
 
 5. Create a new workflow "MITRE ATT&CK® workflow" where you will insert the other workflows, like that:
 
-    ![](23-1-ex-workflow-global.png){ width="75%" }
+    ![MITRE ATT&CK® workflow that runs the two workflows one after the other](23-1-ex-workflow-global.png){ width="75%" }
 
     !!! Success
 

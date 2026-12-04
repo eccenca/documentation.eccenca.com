@@ -80,7 +80,7 @@ In order to write the received messages to a dataset, the option **Messages Data
 
 To execute the Kafka Consumer it needs to be placed inside a Workflow. The messages will be written to the dataset, which can then be used as a source for [further processing](../lift-data-from-json-and-xml-sources/index.md).
 
-![](demo-wf-1.png){ class="bordered" }<!-- 24.1 -->
+![Workflow with a Kafka Consumer connected to a CSV dataset](demo-wf-1.png){ class="bordered" }<!-- 24.1 -->
 
 ### Messages as Entities
 
@@ -94,15 +94,15 @@ In the "message streaming mode" (**Messages Dataset** is not set) the received m
 
 Connect the output of Kafka Consumer inside a Workflow to a tabular dataset (e.g. a [CSV Dataset](../reference/dataset/csv.md)) or directly to a transformation task.
 
-![](demo-wf-2.png){ class="bordered" }<!-- 24.1 -->
+![Workflow with a Kafka Consumer as its only operator](demo-wf-2.png){ class="bordered" }<!-- 24.1 -->
 
 The message content is captured as plain text. In order to process complex message content, the `content` path needs to be parsed with operators such as [Parse JSON](../reference/customtask/JsonParserOperator.md) or [Parse XML](../reference/customtask/XmlParserOperator.md) to process the message content in a transformation.
 
-![](demo-wf-3.png){ class="bordered" }<!-- 24.1 -->
+![Workflow that parses the message content with Parse JSON before the transformation](demo-wf-3.png){ class="bordered" }<!-- 24.1 -->
 
 Any modifications to the message set, such as filtering, can be done prior to parsing the content. One could for example remove duplicates (according to the message key) from the messages by using the [Distinct-by task](../reference/customtask/DistinctBy.md).
 
-![](demo-wf-4.png){ class="bordered" }<!-- 24.1 -->
+![Workflow with a Distinct by task before parsing the message content](demo-wf-4.png){ class="bordered" }<!-- 24.1 -->
 
 ## Sample Project
 

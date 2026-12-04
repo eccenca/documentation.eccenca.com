@@ -37,31 +37,31 @@ The following material is used in this tutorial, you should download the files a
 
 - Login to Snowflake enter the **username** and **password**, then click on **Sign in**.
 
-    ![image](snowflake-login.png){ width="50%" class="bordered" }
+    ![Sign in to Snowflake form with the Username and Password fields](snowflake-login.png){ width="50%" class="bordered" }
 
 - Click on **Database** on the left side of the page.
 
-    ![image](snowflake-click_on_database.png){ class="bordered" }
+    ![Snowflake navigation with Databases selected under Data](snowflake-click_on_database.png){ class="bordered" }
 
 - Click on **+Database** on the right side of the page.
 
-    ![image](snowflake-add-database.png){ class="bordered" }
+    ![Databases view with the + Database button](snowflake-add-database.png){ class="bordered" }
 
 - Type the database name **Product**, then click on **Create**.
 
-    ![image](snowflake-product-name-database.png){ width="50%" class="bordered" }
+    ![New Database dialog with the name product](snowflake-product-name-database.png){ width="50%" class="bordered" }
 
 - Click on database **product**, then click on **+Schema** on the right side of the page.
 
-    ![image](snowflake-dd-schema.png){ class="bordered" }
+    ![PRODUCT database with the + Schema button](snowflake-dd-schema.png){ class="bordered" }
 
 - Type the schema name **products_vocabulary** and click on **Create**.
 
-    ![image](snowflake-schema-name.png){ width="50%" class="bordered" }
+    ![New Schema dialog with the name products_vocabulary](snowflake-schema-name.png){ width="50%" class="bordered" }
 
 - Click on scheme **products_vocabulary** on the left side of the page then click on **Create** on the right side of the page, then click on **Table**, then select then **Standard**.
 
-    ![image](snowflake-click-on-standard.png){ class="bordered" }
+    ![Create menu of the PRODUCTS_VOCABULARY schema with Table and Standard](snowflake-click-on-standard.png){ class="bordered" }
 
 - Click on schema name **products_vocabulary** on the left side of the page and type the  **sql query** for creating a table in the center, then click on **Run** on the right side of the page.
 
@@ -82,7 +82,7 @@ The following material is used in this tutorial, you should download the files a
 
 - Type or copy the **SQL** query for creating a database in the table that is created, then click on **Run**.
 
-    ![image](snowflake-sql-for-table.png){ class="bordered" }
+    ![Create Securable Object editor with the CREATE TABLE query](snowflake-sql-for-table.png){ class="bordered" }
 
 In the **Worksheets** view (you might need to create a new worksheet), select the **product** database, the **products_vocabulary** schema and finally the **product** table.
 Here you can populate some test data with the following SQL query:
@@ -1093,47 +1093,47 @@ Here you can populate some test data with the following SQL query:
     ,('X716-6172862','Coil Resonator',74,36,16,8,'Baldwin.Guenther@company.org','3,20 EUR') ;
     ```
 
-![image](snowflake-sql-query-data.png){ class="bordered" }
+![Worksheet with the INSERT query for the product table](snowflake-sql-query-data.png){ class="bordered" }
 
 !!! success "Step Result"
 
     The database has been populated as shown below.
 
-    ![image](snowflake-table-created.png){ class="bordered" }
+    ![Worksheet result with the number of rows inserted](snowflake-table-created.png){ class="bordered" }
 
 ## 2. Create a project in eccenca Corporate Memory
 
 - Click on **Create** on the right side of the page.
 
-    ![image](snowflake-create-project.png){ class="bordered" }
+    ![Build view with the Create button](snowflake-create-project.png){ class="bordered" }
 
 - Click on Project, then click on **Add**.
 
-    ![image](snowflake-add-project.png){ class="bordered" }
+    ![Create new item dialog with the Project item type](snowflake-add-project.png){ class="bordered" }
 
 - Type the project name **product** in the title field, then click on **Create**.
 
-    ![image](snowflake-project-name.png){ class="bordered" }
+    ![Create new item of type Project dialog with the Title field](snowflake-project-name.png){ class="bordered" }
 
 - Click on **Create** on the right side of the page.
 
-    ![image](snowflake-create.png){ class="bordered" }
+    ![Project view with the Create button](snowflake-create.png){ class="bordered" }
 
 - Click on **Snowflake SQL endpoint**, then click on **Add**.
 
-    ![image](snowflake-jdbc.png){ class="bordered" }
+    ![Create new item dialog with Snowflake SQL endpoint selected](snowflake-jdbc.png){ class="bordered" }
 
 - Type the name **Product table (JDBC)** in the label field.
 
 - In the **CONNECTION** section populate the required details.
 
-    ![image](snowflake-connection.png){ class="bordered" }
+    ![CONNECTION section of the Snowflake SQL endpoint form](snowflake-connection.png){ class="bordered" }
 
     -   Replace `<orgname>` and `<account_name>` in the **Account URL hostname** field.
         `kiaouyb-fe21477.snowflakecomputing.com` is the URL for the snowflake account you want to connect to.
         The number `WTXSZXM-FS77078` is the organization and account number you will get from Snowflake as shown below.
 
-        ![image](snowflake-organization-number.png){ class="bordered" }
+        ![Snowflake account menu with the organization and account number](snowflake-organization-number.png){ class="bordered" }
 
     -   Type your **User** and **Password**.
 
@@ -1147,15 +1147,15 @@ Here you can populate some test data with the following SQL query:
     SELECT * from product
     ```
 
-    ![image](snowflake-query-source.png){ class="bordered" }
+    ![READ section with the source query SELECT * from product](snowflake-query-source.png){ class="bordered" }
 
 - Select the **Query strategy** as **Execute the given source query. No paging or virtual query**.
 
-    ![image](snowflake-query-strategy.png){ class="bordered" }
+    ![Query strategy list with Execute the given source query selected](snowflake-query-strategy.png){ class="bordered" }
 
 - Select the **Write strategy** as **An exception will be thrown, if the table already exists.**
 
-    ![image](snowflake-write-stategy.png){ class="bordered" }
+    ![Write strategy list with the option that throws an exception if the table already exists](snowflake-write-stategy.png){ class="bordered" }
 
 - Then click on **Create**.
 
@@ -1163,76 +1163,76 @@ Here you can populate some test data with the following SQL query:
 
     JDBC endpoint is created and data is transferred from Snowflake to eccenca Corporate Memory.
 
-    ![image](snowflake-jdbc-created.png){ class="bordered" }
+    ![Product table (JDBC) dataset with the data preview from Snowflake](snowflake-jdbc-created.png){ class="bordered" }
 
 ## 3. Create a transformation to build mapping rules
 
 - Click on **Create** on the right side of the page.
 
-    ![image](snowflake-click-on-create.png){ class="bordered" }
+    ![Project with the Product table (JDBC) dataset and the Create button](snowflake-click-on-create.png){ class="bordered" }
 
 - Click on **Transform** on the left side of the page, then on **Transform** in the centre of the page, then click on **Add**.
 
-    ![image](snowflake-transformation.png){ class="bordered" }
+    ![Create new item dialog with the Transform item type](snowflake-transformation.png){ class="bordered" }
 
 - Type the name **product** in the **Label** field, in the **INPUT TASK Dataset** select **Product Table (JDBC)** and in the **Type** field select **table**.
 
-    ![image](snowflake-trans-connect.png){ class="bordered" }
+    ![Create new item of type Transform dialog with Product Table (JDBC) as input dataset](snowflake-trans-connect.png){ class="bordered" }
 
-    ![image](snowflake-type-table.png){ class="bordered" }
+    ![INPUT TASK section with the type table](snowflake-type-table.png){ class="bordered" }
 
 - In the **Output** dataset field select **product graph**, then click on **Create** .
 
-    ![image](snowflake-output-gp.png){ class="bordered" }
+    ![Output dataset field with product graph selected](snowflake-output-gp.png){ class="bordered" }
 
 - Click on **Mapping**, then click on **Edit**.
 
-    ![image](snowflake-click-on-mapping.png){ class="bordered" }
+    ![Mapping editor with the Edit button of the mapping](snowflake-click-on-mapping.png){ class="bordered" }
 
 - For  the target entity select  **Product (pv:Product)**.
 
-    ![image](snowflake-target-entity.png){ class="bordered" }
+    ![Target entity type list with Product (pv:Product)](snowflake-target-entity.png){ class="bordered" }
 
 - Click on **create custom pattern**.
 
-    ![image](snowflake-custom-pattern.png){ class="bordered" }
+    ![URI pattern field with the Create custom pattern button](snowflake-custom-pattern.png){ class="bordered" }
 
 - Type the URI pattern as `<http://id.company.org/product/jdbc>`.
     You can use either company.org or company.com as per your requirement.
     Then type the label name as **product** and then click on **save**.
 
-    ![image](snowflake-uri-pattern.png){ class="bordered" }
+    ![URI pattern field with the custom pattern](snowflake-uri-pattern.png){ class="bordered" }
 
 - Click on **+Icon**, then select the **Add value mapping**.
 
-    ![image](snowflake-add-value.png){ class="bordered" }
+    ![Mapping menu with Add value mapping](snowflake-add-value.png){ class="bordered" }
 
 - Select the **target property** according to transformation requirements, for example name, id, etc., then select the **value path** according to the target property as the product name, product id etc.
     This step will help in mapping the data from the source to the target property.
 
-    ![image](snowflake-target-property.png){ class="bordered" width="91%" }
+    ![Add value mapping form with the Target property and Value path fields](snowflake-target-property.png){ class="bordered" width="91%" }
 
 - Type the label name **product name**, then click on **Save**.
 
-    ![image](snowflake-trans-label.png){ class="bordered" }
+    ![Value mapping form with the label product name and the Save button](snowflake-trans-label.png){ class="bordered" }
 
     !!! success "Step Result"
 
         Mapping rule is created successfully.
 
-        ![image](snowflake-mapping-rule.png){ class="bordered" }
+        ![Mapping rules list with the new product name rule](snowflake-mapping-rule.png){ class="bordered" }
 
     !!! note
 
         We have the suggestion option as well; click on the **+Icon** and select the **Suggestion mapping**.
 
-        ![image](snowflake-suggestions.png){ class="bordered" }
+        ![Mapping menu with Suggest mappings](snowflake-suggestions.png){ class="bordered" }
 
     !!! success "Step Result"
 
         Suggestion appears as below can select as per the requirement.
 
-        ![image](snowflake-suggestion-result.png){ class="bordered" width="91%" }
+        ![Mapping suggestions with source columns, target properties and mapping types](snowflake-suggestion-result.png){ class="bordered" width="91%" }
 
     !!! note
 
@@ -1240,28 +1240,28 @@ Here you can populate some test data with the following SQL query:
 
 - **Tick** the box to select the suggestions to be added, then click on **Add**.
 
-![image](snowflake-tick.png){ class="bordered" width="93%" }
+![Mapping suggestions with all rows selected](snowflake-tick.png){ class="bordered" width="93%" }
 
 ## 4. Create a knowledge graph
 
 - Click on **Create** on the right side of the page.
 
-    ![image](snowflake-trans-result.png){ class="bordered" }
+    ![Project with the product graph and Product Table (JDBC) datasets](snowflake-trans-result.png){ class="bordered" }
 
 - Select **Knowledge Graph**, then click on **Add**.
 
-    ![image](snowflake-kg-graph.png){ class="bordered" }
+    ![Create new item dialog with Knowledge Graph selected](snowflake-kg-graph.png){ class="bordered" }
 
 - Select the **target project** from the drop down menu as **product**.
 
-    ![image](snowflake-graph-target.png){ class="bordered" }
+    ![Select target project list with the project product](snowflake-graph-target.png){ class="bordered" }
 
 - Type  **product graph** in the label field, then enter the **graph URI** in the Graph field, then click on **Create**.
 
-    ![image](snowflake-graph-uri.png){ class="bordered" }
+    ![Create new item of type Knowledge Graph dialog with the label product graph and the Graph field](snowflake-graph-uri.png){ class="bordered" }
 
 !!! success "Step Result"
 
     Graph is created successfully.
 
-    ![image](snowflake-easynav-graph.png){ class="bordered" }
+    ![Knowledge graph with products, their prices and product managers](snowflake-easynav-graph.png){ class="bordered" }

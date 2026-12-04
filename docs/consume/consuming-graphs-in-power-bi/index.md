@@ -65,7 +65,7 @@ Use the Power-BI-Connector to login with your Corporate Memory Instance:
 
 - Open Power BI Desktop
 - Click `Edit Queries → New Source` (or directly Get `Data`)
-[<img src="22-1-2-Get-Data.png" width="20%"/>](22-1-2-Get-Data.png){ .off-glb }
+[<img src="22-1-2-Get-Data.png" width="20%" alt="Get data button in Power BI Desktop"/>](22-1-2-Get-Data.png){ .off-glb }
 - In the dialog search for eccenca `Corporate Memory`, which is listed in the `Database` category
 ![Database-Category](22-1-2-Database-Category.png)
 - Select the connector and click `Connect`
@@ -116,7 +116,7 @@ With the eccenca Corporate Memory Power-BI-Connector you can load data from SELE
 
     === "Without placeholders"
 
-        - `SELECT` queries that use no placeholders are shown with a table icon (e.g. [<img src="22-1-3-Graph-List.png" width="20%"/>](22-1-3-Graph-List.png){ .off-glb })
+        - `SELECT` queries that use no placeholders are shown with a table icon (e.g. [<img src="22-1-3-Graph-List.png" width="20%" alt="Query without placeholders marked with a table icon"/>](22-1-3-Graph-List.png){ .off-glb })
         - When selected a preview will be loaded.
         - Check the one(s) you want to load and click `OK`.
         - The tables will be added to your list of `queries` and to the `fields` inventory in Power BI
@@ -125,13 +125,13 @@ With the eccenca Corporate Memory Power-BI-Connector you can load data from SELE
 
     === "With placeholders"
 
-        - SELECT queries that take placeholder arguments are shown with a function icon. (e.g. [<img src="22-1-3-regex-button.png" width="20%"/>](22-1-3-regex-button.png){ .off-glb })
+        - SELECT queries that take placeholder arguments are shown with a function icon. (e.g. [<img src="22-1-3-regex-button.png" width="20%" alt="Query with placeholders marked with a function icon"/>](22-1-3-regex-button.png){ .off-glb })
         ![Navigator-Placeholder](22-1-3-Navigator-Placeholder.png)
         - You need to be in `Edit Queries` mode in Power BI so you can enter the required query parameter.
         - Check the one(s) to be added.
         - Power BI will add the selected query as a `query` entry.
         - Click "Transform Data" in order to fill in the parameter.
-        ![](22-1-3-Transform-Data.png)
+        ![Power Query Editor with the Enter Parameter form of a query with placeholders](22-1-3-Transform-Data.png)
         - This adds a new entry to the list of Power BI queries, which contains the actual data you requested. The new entry will be named “Invoked Function”.
         - It is recommended to rename this automatic generated name to a more speaking one. Right click on “Invoked Function” or select “Invoked Function” and press F2.
         - Rename the table (e.g. to “_search via regex match”). Click “Close & Apply“ to save changes.

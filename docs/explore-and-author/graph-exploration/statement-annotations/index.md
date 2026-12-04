@@ -18,7 +18,7 @@ Typical use cases for Statement Annotations include:
 
 If enabled on a specific type of statement or type of resource, you see a Statement Annotation text bubble beside every annotatable statement:
 
-![](statementannotationoveriew.png){ class="bordered" }
+![Resource view with a text bubble beside each statement](statementannotationoveriew.png){ class="bordered" }
 
 This bubble has different status:
 
@@ -28,11 +28,11 @@ This bubble has different status:
 
 Clicking on one of the text bubbles opens the Statement Annotation dialog for this specific statement:
 
-![](./createstatementannotations.png){ class="bordered" }
+![Statement Annotations dialog with the template selection](./createstatementannotations.png){ class="bordered" }
 
 In the Statement Annotation dialog, you can select the Statement Annotation Template and click **Create**.
 
-![](./statementedit.png){ class="bordered" }
+![Form of a new statement annotation](./statementedit.png){ class="bordered" }
 
 ## Setup
 
@@ -76,7 +76,7 @@ These Annotation Resources are based on specific Shapes which are enabled as Sta
 Reification Resources as well as Annotation Resources are managed in a Statement Annotation Graph, which need to be configured on a Graph as well as imported to this Graph.
 The following illustration depicts this schema with boxes and arrows:
 
-![](20-10-StatementAnnotationSchema.png){ class="bordered" width="91%" }
+![Schema of a statement annotation, explained in the text above](20-10-StatementAnnotationSchema.png){ class="bordered" width="91%" }
 
 !!! note "Some notes on this:"
 

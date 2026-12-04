@@ -123,7 +123,7 @@ Select a class in the Navigation box to show all instances of this class in th
 To open the Instance Details of a resource click on that resource in the Instance List.
 Resources are shown as grey chip buttons.
 
-![](instancedata.png){ class="bordered" }
+![Instance Details view with the view tabs and the Remove resource icon](instancedata.png){ class="bordered" }
 
 !!! warning inline end
 
@@ -140,7 +140,7 @@ The availability of these views depends on the context and the resource type.
 The Resource tab provides a view based on the shapes of the selected resource.
 The details of the shaped view depends on the configuration.
 
-![](graphoverview.png){ class="bordered" }
+![Resource tab with the shaped view of the selected resource](graphoverview.png){ class="bordered" }
 
 #### Properties
 
@@ -163,7 +163,7 @@ Click **SAVE** to save your changes.
 
 The Statistics tab indicates the number of classes, properties, entities and triples of the graph.
 
-![](./statictics.png){ class="bordered" }
+![Statistics tab with the VoID statistics of the graph](./statictics.png){ class="bordered" }
 
 #### Graph
 
@@ -173,7 +173,7 @@ The Statistics tab indicates the number of classes, properties, entities and t
 
 The Graph tab shows a visual graph representation of the graph.
 
-![](./graphvisulization.png){ class="bordered" }
+![Graph tab with a visual graph representation of the graph](./graphvisulization.png){ class="bordered" }
 
 #### Vocab
 
@@ -184,13 +184,13 @@ The Graph tab shows a visual graph representation of the graph.
 This tab shows a graph visualization of an installed vocabulary.
 It displays all classes showing the class-subclass.  You can open the class details and view the list of instances related to that class. It also allows you to copy the resource IRI.
 
-![](vocab.png){ class="bordered" }
+![Vocab tab with the class diagram and the context menu of a class](vocab.png){ class="bordered" }
 
 #### References
 
 This tab shows all resources that link back to the selected resource.
 
-![](./Reference.png){ class="bordered" }
+![References tab with the resources that link to the selected resource](./Reference.png){ class="bordered" }
 
 #### Turtle
 
