@@ -15,6 +15,8 @@ from tools.image_alt import find_problems, is_generated
         ("![Screenshot](dialog.png)", 'placeholder alt text "Screenshot"'),
         ("![dialog.png](dialog.png)", 'alt text is the file name "dialog.png"'),
         ("![create-dataset](./img/create-dataset.png)", 'alt text is the file name "create-dataset"'),
+        ("![Registry-Editor.png](22-1-Registry-Editor.png)", 'alt text is the file name "Registry-Editor.png"'),
+        ('<img src="a.svg" alt="diagram.SVG">', 'alt text is the file name "diagram.SVG"'),
         ('<img src="dialog.png" width="20%"/>', "no alt attribute"),
         ('<img src="dialog.png" alt="">', "empty alt text"),
         ('<img alt="image" src="dialog.png">', 'placeholder alt text "image"'),

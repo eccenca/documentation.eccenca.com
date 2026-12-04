@@ -30,6 +30,8 @@ HTML_IMAGE = re.compile(r"<img\b(?P<attrs>[^>]*)>", re.IGNORECASE)
 HTML_ATTR = re.compile(r"""\b(?P<name>alt|src|class)\s*=\s*(?P<q>["'])(?P<value>.*?)(?P=q)""", re.IGNORECASE)
 FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
+# An alt text that ends like an image file - "PowerBI-Registry-Editor.png" for 22-1-PowerBI-Registry-Editor.png.
+FILE_NAME = re.compile(r"\.(?:png|jpe?g|gif|svg|webp|avif|bmp|tiff?)$", re.IGNORECASE)
 # Alt texts that say nothing about the image.
 PLACEHOLDERS = {"image", "img", "picture", "photo", "screenshot", "figure", "alt", "bild"}
 
@@ -47,7 +49,9 @@ def alt_problem(alt: str | None, src: str, decorative: bool) -> str | None:
     stem = PurePosixPath(name).stem
     # A one-word stem can be a fine alt text ("Create" for create.png, the button it shows);
     # only a name that reads as a file name - with its extension, hyphens or underscores - is one.
-    if name and ((text.lower() == name.lower() and "." in name) or (text.lower() == stem.lower() and re.search(r"[-_]", stem))):
+    if FILE_NAME.search(text) or (
+        name and ((text.lower() == name.lower() and "." in name) or (text.lower() == stem.lower() and re.search(r"[-_]", stem)))
+    ):
         return f'alt text is the file name "{text}"'
     return None
 
