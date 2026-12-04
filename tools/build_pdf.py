@@ -41,6 +41,8 @@ import markdown
 import yaml
 from bs4 import BeautifulSoup, NavigableString, Tag
 from PIL import Image
+from pypdf import PdfWriter
+from pypdf.generic import BooleanObject, DictionaryObject, NameObject
 
 from tools.pdf_authors import load_imprint_names
 from tools.pdf_normalize import ensure_profile, gray_path, gray_preview, normalize as normalize_pdf, normalized_path
@@ -1744,6 +1746,25 @@ def unpadded_pages(compile_command: list[str], typ_path: Path) -> int:
     return pages
 
 
+def display_document_title(pdf: Path) -> None:
+    """Make PDF viewers show the document title instead of the file name.
+
+    Typst writes the title into the document information and the XMP metadata, but
+    sets `/DisplayDocTitle` only in PDF/UA mode, so a viewer's title bar shows
+    `documentation-eccenca-com-26-3.pdf`. The flag goes in as an incremental update:
+    the bytes Typst wrote stay as they are, tags included, and only the catalog and
+    its viewer preferences are appended.
+    """
+    writer = PdfWriter(pdf, incremental=True)
+    catalog = writer.root_object
+    preferences = catalog.get("/ViewerPreferences")
+    preferences = preferences.get_object() if preferences is not None else DictionaryObject()
+    preferences[NameObject("/DisplayDocTitle")] = BooleanObject(True)
+    catalog[NameObject("/ViewerPreferences")] = preferences
+    updated = pdf.with_suffix(".title.pdf")
+    writer.write(updated)
+    updated.replace(pdf)
+
 @click.command()
 @click.option(
     "--build-version",
@@ -1935,6 +1956,9 @@ def build_pdf(
         # A printed book has an even page count; the style adds a blank last page.
         command += ["--input", "pad=true"]
     run(command + [str(typ_path), str(out)], "typst")
+    # The print edition goes through Ghostscript, and a printed book has no title bar.
+    if not print_edition:
+        display_document_title(out)
 
     print(f"PDF written to {out} ({out.stat().st_size // 1024} KB)")
 

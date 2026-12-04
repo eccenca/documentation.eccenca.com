@@ -96,8 +96,15 @@ end
 
 function Image(img)
   if img.classes:includes('icon') then
+    -- An icon is decoration next to its label (build_pdf.py, inline_icons): an
+    -- artifact, so a screen reader skips it instead of announcing a figure
+    -- without a description.
     img.attributes['height'] = '0.95em'
-    return img
+    return {
+      pandoc.RawInline('typst', '#pdf.artifact['),
+      img,
+      pandoc.RawInline('typst', ']'),
+    }
   elseif img.classes:includes('bordered') then
     return {
       pandoc.RawInline('typst', '#box(stroke: 0.5pt + ec-grey.lighten(55%))['),
@@ -105,4 +112,43 @@ function Image(img)
       pandoc.RawInline('typst', ']'),
     }
   end
+end
+
+-- An icon artifact (see Image) at the start or end of a link moves out of it:
+-- PDF/UA allows no link inside an artifact, and the link text names the link
+-- on its own. Image runs first, so an icon arrives here as its three inlines.
+local function is_artifact_at(inlines, i)
+  return inlines[i] and inlines[i].t == 'RawInline' and inlines[i].text == '#pdf.artifact['
+    and inlines[i + 2] and inlines[i + 2].t == 'RawInline' and inlines[i + 2].text == ']'
+end
+
+function Link(link)
+  local c = link.content
+  local first, last = 1, #c
+  local before, after = pandoc.List(), pandoc.List()
+  while is_artifact_at(c, first) and first + 2 <= last do
+    before:extend({c[first], c[first + 1], c[first + 2]})
+    first = first + 3
+    if c[first] and c[first].t == 'Space' then
+      before:insert(c[first])
+      first = first + 1
+    end
+  end
+  while last - 2 >= first and is_artifact_at(c, last - 2) do
+    after = pandoc.List({c[last - 2], c[last - 1], c[last]}) .. after
+    last = last - 3
+    if last >= first and c[last].t == 'Space' then
+      after:insert(1, c[last])
+      last = last - 1
+    end
+  end
+  if #before == 0 and #after == 0 then
+    return nil
+  end
+  local kept = pandoc.List()
+  for i = first, last do
+    kept:insert(c[i])
+  end
+  link.content = kept
+  return before .. pandoc.List({link}) .. after
 end
