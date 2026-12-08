@@ -151,6 +151,13 @@ To validate the resource, select **:eccenca-item-start: Start Validation**.
 The control then shows **Validation completed** and the number of errors and warnings.
 Results with the severity Info are not part of this count.
 
+After the validation, **Start Validation** is no longer shown.
+To validate the resource again, reload it.
+
+In edit mode, the resource is validated when the form opens and again after each change.
+This validation does not check all constraints, so the control shows **Validation partly completed**.
+To check all constraints, save the resource, reload it and select **Start Validation**.
+
 The Resource tab marks every field that has a result:
 
 - An icon next to the field label and next to the affected value shows the severity.
