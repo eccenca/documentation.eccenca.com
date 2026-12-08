@@ -175,7 +175,7 @@ Each card contains:
 - the shape that produced the result, a property shape or a node shape.
   Select it to open the shape in a new browser tab.
 
-![The Validation Report dialog with five results of different severity](validation-report.png){ class="bordered" width="50%" }
+![The Validation Report dialog with five results, sorted by descending severity](validation-report.png){ class="bordered" width="50%" }
 
 To narrow the list, use the controls above the cards:
 
@@ -187,6 +187,10 @@ To narrow the list, use the controls above the cards:
 
 Search and severity apply together.
 When no result matches, the dialog shows **No results to show.**
+
+To sort the cards by severity, select the arrow between the search field and the severity list.
+Each selection switches to the next order: ascending severity, descending severity, and the original order of the results.
+Hover over the arrow to show the current order.
 
 #### Properties
 
