@@ -27,6 +27,7 @@ The tutorial builds a small agent network in a catalog of its own:
 
 No routing agent is added.
 The shipped routing agent `default-router` has an empty **Handoff agents** list, so it hands a question to any interactive agent whose description fits, including `procurement-advisor`.
+The follow-up tutorial [Route questions and choose models](../routing-and-named-models/index.md) adds a routing agent and a named model of the catalog.
 
 Each step starts with a short screen recording of the step.
 

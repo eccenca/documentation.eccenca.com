@@ -124,7 +124,7 @@ The vocabulary contains the classes and properties needed to map the data into t
 
     1. Click again on **Create new** :eccenca-item-add-artefact: in the top right corner. In the **Create new item** window, select **JDBC endpoint** type and click **Add**.
 
-        ![](build-dataset-types-jdbc.png){ class="bordered" width="50%" }
+        ![Create new item dialog with JDBC endpoint selected](build-dataset-types-jdbc.png){ class="bordered" width="50%" }
 
     2. Define a **Label** for the dataset, specify the **JDBC Driver connection URL**, the **table** name and the **user** and **password** to connect to the database.
     In this example we will use:
@@ -135,7 +135,7 @@ The vocabulary contains the classes and properties needed to map the data into t
         - username: `root`
         - password: `***`
 
-        ![](create-new-dataset-jdbc.png){ class="bordered" width="50%" }
+        ![Create new item of type JDBC endpoint dialog with the label, connection URL and table](create-new-dataset-jdbc.png){ class="bordered" width="50%" }
 
     3. Click **Create**.
 
@@ -211,7 +211,7 @@ The transformation defines how an input dataset (e.g. CSV) will be transformed i
 
     - An optional Label: `Service`
 
-    ![](services-mapping-class.png){ class="bordered" width="50%" }
+    ![Base mapping with the target entity type Service, the custom URI pattern and the label](services-mapping-class.png){ class="bordered" width="50%" }
 
 5. Click **Save**
 
@@ -238,7 +238,7 @@ The transformation defines how an input dataset (e.g. CSV) will be transformed i
     - Value path: `ServiceName` (which corresponds to the column of that name)
     - An optional Label: `service name`
 
-    ![](services-mapping-rule-edit.png){ class="bordered" width="50%" }
+    ![Add value mapping form for the target property name with the value path ServiceName](services-mapping-rule-edit.png){ class="bordered" width="50%" }
 
 9. Click **Save**.
 
@@ -267,7 +267,7 @@ Go to the **Transform evaluation** tab of your transformation to view a list of 
 
     After typing the Graph URI you must click the Custom entry: `Service Knowledge Graph` suggestion. Typing alone leaves it unset.
 
-    ![](knowledge-graph.png){ class="bordered" width="50%" }
+    ![Create new item of type Knowledge Graph dialog with the label and graph URI](knowledge-graph.png){ class="bordered" width="50%" }
 
 4. Click **Create**.
 
@@ -275,11 +275,11 @@ Go to the **Transform evaluation** tab of your transformation to view a list of 
 
 6. Verify a successful run by selecting **Workflow report**.
 
-    ![](mapping-execution-result.png){ class="bordered" width="70%" }
+    ![Workflow report of a run without issues](mapping-execution-result.png){ class="bordered" width="70%" }
 
 7. Click the :eccenca-application-explore: **Knowledge graphs** icon in the main menu under **EXPLORE**.
 
-    ![](explore-knowledge-graph.png){ class="bordered" width="50%" }
+    ![Knowledge graphs in the EXPLORE menu](explore-knowledge-graph.png){ class="bordered" width="50%" }
 
 8. Optionally, you can click on the Settings Icon and add more columns to the view.
 
@@ -291,4 +291,4 @@ Go to the **Transform evaluation** tab of your transformation to view a list of 
 
 10. Finally you can use the Explore **Knowledge Graphs** module to (re-)view of the created Knowledge Graph: `http://ld.company.org/prod-instances/`
 
-    ![](kg-result.png){ class="bordered" }
+    ![Service Knowledge Graph in Explore with the Service instances and their names](kg-result.png){ class="bordered" }

@@ -49,7 +49,7 @@ This release delivers the following component versions:
 - [eccenca Corporate Memory 26.3.0](#eccenca-corporate-memory-2630)
     - [eccenca DataIntegration v26.3.0](#eccenca-dataintegration-v2630)
     - [eccenca Explore v26.3.0](#eccenca-explore-v2630)
-    - [eccenca Marketplace v26.3.0](#eccenca-marketplace-v2630)
+    - [eccenca Marketplace v26.3.1](#eccenca-marketplace-v2631)
     - [eccenca Corporate Memory Control (cmemc) v26.3.0](#eccenca-corporate-memory-control-cmemc-v2630)
     - eccenca Graph Insights v20.1.0
     - eccenca n8n Community Node v0.4.2
@@ -214,6 +214,9 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
             This also applies to WebSocket connections and to requests that were already running.
         - Requests that send a bearer token use exactly this token for identity, permissions and the access to Explore, instead of mixing it with cached session credentials.
         - A bearer token sent by a logged-in browser no longer switches that login session over to the user of the token.
+        - The browser login uses PKCE (Proof Key for Code Exchange) with the `S256` method, see [PKCE for the browser login](../../../deploy-and-configure/configuration/dataintegration/index.md#pkce-for-the-browser-login).
+            Authorization servers that reject the PKCE parameters need `oauth.pkce.enabled = false`.
+        - The well-known default client secret `secret` was removed, see the [Migration Notes](#eccenca-dataintegration).
     - **Project access control:**
         - If setting up the access control groups of a newly created, cloned or imported project fails, the project is removed again instead of remaining accessible to everyone.
         - Projects created or cloned through older APIs receive initial access control groups instead of being accessible to everyone.
@@ -316,10 +319,40 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
 - Access control: the **Dynamic access condition** field was editable in view mode.
     **Cancel** now discards unsaved changes in the field.
 
-## eccenca Marketplace v26.3.0
+## eccenca Marketplace v26.3.1
 
 We are excited to announce the release of eccenca Marketplace v26.3, which resolves version constraints between packages on publishing and installation, adds a view of the packages installed in Corporate Memory together with their update status, and lets project packages ship Explore application views.
 The settings of the service are described in [Marketplace configuration](../../../deploy-and-configure/configuration/marketplace/index.md), and the manifest fields in [Development and Publication of Marketplace Packages](../../../develop/marketplace-packages/development/index.md#manifest).
+
+**v26.3.1 of Marketplace introduces the following changes:**
+
+- `ECC_MARKETPLACE_KEYCLOAK_ADMIN_GROUP` accepts a comma-separated list of Keycloak groups, for example `local-admins,package-publishers`.
+    A member of any one of them may publish and delete packages and versions, and a single group name keeps working as before.
+- `ECC_MARKETPLACE_MARKETPLACE_URLS` takes the same comma-separated list format as the other list settings, for example `https://eccenca.market,https://marketplace.eccenca.dev`.
+    An empty value configures no remote marketplace.
+    The JSON list format (`["https://eccenca.market"]`) is deprecated: it is still accepted, with a startup warning, and will be removed in a future release, see the [Migration Notes](#eccenca-marketplace).
+- Building an archive no longer stamps a `build_timestamp` into its manifest.
+    The archive carries the field only when the source manifest sets it, and then with that value, so an archive stays readable for clients which do not know the field.
+    `package_build_guide` describes this.
+
+**v26.3.1 of Marketplace ships the following fixes:**
+
+- Installing a package from a remote marketplace through `POST /api/cmem/packages/install/from-marketplace` or the MCP tool `package_install` no longer keeps the downloaded archives in a cache directory on the server (`eccenca-marketplace` in `XDG_CACHE_HOME`).
+    The cache knew a package only by its ID and version, so the archive of one marketplace was installed for the same package version of another, a version published again was never fetched again, and the directory was never cleaned up.
+    The archive is now downloaded for every installation and removed afterwards.
+- MCP clients written in JavaScript refused the tools `package_list`, `package_info`, `package_list_installed`, `package_list_updates` and `package_info_installed` with `invalid outputSchema: Invalid regular expression`, before the call reached the marketplace.
+    The pattern for package tags in their output schema escaped a space, which only Python accepts.
+    It is a valid JavaScript regular expression now, also in the published JSON Schema (`GET /api/manifest`) and the OpenAPI document, and the tags it accepts are unchanged.
+- An installation refused because of a version constraint no longer ends its message with the advice to force the dependency installation.
+    `POST /api/cmem/packages/install/from-marketplace` and `…/from-file`, and with them the web application, which cannot force an installation, answer `409 Conflict` with the facts only: the package, its version and the constraint it violates.
+    The `force_dependencies` parameter of both routes is unchanged, and the MCP tool `package_install` keeps the advice.
+- Package manifests accept any absolute IRI as `graph_iri` and in `import_into`, for example `urn:mpeg:mpeg21:mco:core:2012#`, not only `http` and `https` IRIs.
+    This applies to `POST /api/manifest`, `manifest_check`, the published JSON Schema (`GET /api/manifest`), the package upload and the installation.
+    IRIs are kept exactly as written instead of being normalized like URLs, without an added trailing slash, lower-casing or percent-encoding, and IRIs with spaces or characters forbidden in RDF are rejected.
+- Installing a package with an account whose Corporate Memory access conditions do not allow everything the package needs answered `500` with `Error on importing path 'None'.` and left the graphs, projects and files written before behind.
+    `POST /api/cmem/packages/install/from-marketplace` and `…/from-file` now roll the installation back and answer `403` with "You are not allowed to install package '…' in Corporate Memory. Ask an administrator for the access rights this package needs.", and `POST /api/cmem/packages/uninstall` answers likewise.
+    They never answer `401`, which would log the user out of the marketplace.
+    Any other failure Corporate Memory reports answers `409 Conflict` with its reason instead of `500`, and the MCP tool `package_install` reports that the account is not allowed instead of passing the technical text on.
 
 **v26.3.0 of Marketplace adds the following new features:**
 
@@ -552,6 +585,9 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 
 - **OAuth configuration:** Startup fails if OAuth is enabled but `user.manager.web.plugin` is not set to `oauthUserManager`.
     Installations that enable OAuth without that setting have to add it.
+- **OAuth client secret:** DataIntegration no longer ships the default client secret `secret`.
+    Installations whose authorization server expects this secret have to set `oauth.clientSecret` explicitly.
+    A public client, such as the client `cmem` of the shipped Keycloak realm, needs no secret.
 - **Send email operator:** For SSL/TLS connections, the certificate of the SMTP server has to match the configured host name.
     Sending to a server whose certificate does not match fails with a certificate error after the upgrade.
     Either configure the host name the certificate was issued for, or disable the new advanced parameter **Verify server host name** of the operator.
@@ -587,6 +623,8 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 - **Install routes:** `POST /api/cmem/packages/install/from-marketplace` and `…/from-file` answer with an object (`package_id`, `broken_dependants`) instead of the bare package ID.
     Clients that read the package ID from the response need to read `package_id` now.
 - **Language filter:** Selecting several `language` values in `GET /api/packages/paginated` lists only the packages available in all of them, instead of any of them.
+- **Marketplace URLs:** The JSON list format of `ECC_MARKETPLACE_MARKETPLACE_URLS` (`["https://eccenca.market"]`) is deprecated as of v26.3.1.
+    Change the value to a comma-separated list, for example `https://eccenca.market,https://marketplace.eccenca.dev`.
 
 ### cmemc
 

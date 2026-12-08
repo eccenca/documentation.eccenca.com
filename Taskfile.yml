@@ -105,8 +105,13 @@ tasks:
       - poetry run yamllint .
 
   check:images:
-    desc: Fail if a screenshot prints below 150 ppi in the print edition
+    desc: Fail if an image has no usable alt text or a screenshot prints below 150 ppi
     summary: |
+      Runs `dec-tool image-alt`: every image in a page that is not generated
+      needs an alt text that is not empty, a placeholder ("image") or its file
+      name; empty is allowed only on an image marked decorative
+      (.claude/docs-guidelines/repo-conventions.md, "Alt text").
+
       Runs `dec-tool image-widths`: every raster image in a page that is not
       generated must carry a width small enough for its pixels, or it prints
       coarse (tasks/spec.md, §11, D18). `dec-tool image-widths --fix` writes
@@ -114,6 +119,7 @@ tasks:
     deps:
       - install
     cmds:
+      - poetry run dec-tool image-alt
       - poetry run dec-tool image-widths
 
   check:navigation:

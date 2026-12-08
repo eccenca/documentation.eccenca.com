@@ -3,3 +3,4 @@ nav:
     - Companion: index.md
     - AI chat: chat
     - Build a catalog: build-a-companion-catalog
+    - Routing and models: routing-and-named-models

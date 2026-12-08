@@ -69,14 +69,19 @@
 // The docs carry thousands of code blocks and code spans, and emoji in terminal
 // transcripts and prose, which would otherwise print as empty boxes. Roboto
 // Mono matches Roboto; Noto Color Emoji is the COLRv1 build, vector, so it
-// stays sharp at any zoom. DejaVu comes last and catches what the Roboto
+// stays sharp at any zoom. DejaVu comes after it and catches what the Roboto
 // families lack: arrows, box drawing in terminal output, and the Arabic,
 // Hebrew, Georgian and Armenian examples. It follows the emoji font, because
 // it has monochrome glyphs for symbols such as the warning sign that the docs
-// mean as emoji.
+// mean as emoji. The Noto fonts after it are for what DejaVu lacks as well:
+// Devanagari, Chinese, Japanese and Korean in the place names of the generated
+// reference, the cubic metre sign, and math symbols such as the hourglass of the
+// Graph Insights pages. PDF/UA forbids a character no font has (build_pdf.py
+// compiles with --pdf-standard ua-1), so every one the docs use needs one here.
 #let emoji = "Noto Color Emoji"
-#let sans = ("Roboto", emoji, "DejaVu Sans")
-#let mono = ("Roboto Mono", emoji, "DejaVu Sans Mono")
+#let fallback-fonts = ("Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans Math")
+#let sans = ("Roboto", emoji, "DejaVu Sans", ..fallback-fonts)
+#let mono = ("Roboto Mono", emoji, "DejaVu Sans Mono", ..fallback-fonts)
 
 // pandoc writes thematic breaks as #divider(), releases before 3.8 as
 // #horizontalrule; all of them get the house style's rule.
@@ -386,7 +391,7 @@
   ]
   entry("Typesetting")[
     Typeset with Typst from the Markdown sources of the documentation, in Roboto, Roboto Mono, Noto Color
-    Emoji and DejaVu.
+    Emoji, DejaVu and Noto Sans.
   ]
 }
 
@@ -554,8 +559,13 @@
     show regex("[/._-]"): mark => mark + sym.zws
     it
   }
-  // DEVIATION (print): contents entries without link annotations.
-  show outline.entry: it => if print-edition { block(it.indented(it.prefix(), it.inner())) } else { it }
+  // DEVIATION (print): contents entries without link annotations. Without its link
+  // an entry would be tagged a Span, which PDF/UA does not allow in an outline
+  // entry (TOCI); in a paragraph it is a P. The box keeps the indented layout,
+  // which is a block and may not sit in a paragraph itself.
+  show outline.entry: it => if print-edition {
+    block(par(box(width: 100%, it.indented(it.prefix(), it.inner()))))
+  } else { it }
 
   // -- code ---------------------------------------------------------------------
   show raw: set text(font: mono, weight: "regular")
@@ -716,8 +726,10 @@
   // DEVIATION (print): page 1 of the book block. The header that carries the
   // logo on screen is empty in print, so the logo sits on the page itself. The
   // page names the publisher; date, link and copyright move to the imprint.
+  // An artifact, as the header logo on screen is: the page names eccenca in
+  // text, and a figure without alt text is announced as an unnamed one.
   if print-edition {
-    place(top + left, dx: -28pt, dy: -1.3cm, image("logo.svg", width: 4cm))
+    place(top + left, dx: -28pt, dy: -1.3cm, pdf.artifact(image("logo.svg", width: 4cm)))
     v(4.6cm)
   } else {
     v(3.2cm)

@@ -20,7 +20,7 @@ The Query module features two areas, the catalog and the editor.
 The Query module lists all the graphs containing queries.
 Use the **Queries catalogue** graph selector in the top left to select the graph whose queries should be listed and edited.
 
-![](Query-Graph-Selection.png){ class="bordered" width="30%"}
+![Queries catalog graph selector with the list of graphs containing queries](Query-Graph-Selection.png){ class="bordered" width="30%"}
 
 ## Query catalog
 
@@ -28,7 +28,7 @@ The catalog lists all existing SPARQL queries including name, type and descripti
 
 Use the **:eccenca-operation-search: Search** bar in order to look for a specific query.
 
-![](Queries.png){ class="bordered" }
+![Queries catalog with the Search bar beside the Query editor](Queries.png){ class="bordered" }
 
 Select the query from the Queries catalog, to open and load the query.
 
@@ -53,7 +53,7 @@ The results are presented as a table with pagination.
 
 To export the full set of results without any limits in form of a CSV file click **:eccenca-item-download: Download result** on the top right.
 
-![](./QueriesResults.png){ class="bordered" }
+![Query result preview with the Download result icon](./QueriesResults.png){ class="bordered" }
 
 !!! info
 
@@ -73,7 +73,7 @@ Multiple placeholders can be defined by changing the name inside the brackets.
 
 When a query contains a placeholder, the placeholder list to the right of the query editor shows a field with its name.
 
-![](./placeholder.png){ class="bordered" }
+![Query editor with a placeholder in the query and its field in the placeholder list](./placeholder.png){ class="bordered" }
 
 When running a query that contains placeholders, the query editor replaces the `{{placeholdername}}` string in the query with the respective string entered into the placeholder list.
 This is a direct string replacement, so placeholders can contain simple strings and literal values, URIs, variables or even sub queries.

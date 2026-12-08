@@ -68,6 +68,9 @@ parties - but it also makes us their redistributor, so each copy carries its lic
 | `tools/pdf/fonts/roboto-mono/*.ttf` | 3.001 | OFL-1.1, © 2015 The Roboto Mono Project Authors | [Roboto Mono](https://github.com/googlefonts/RobotoMono) |
 | `tools/pdf/fonts/noto-color-emoji/Noto-COLRv1.ttf` | 2.051 | OFL-1.1, © 2022 Google Inc. | [Noto Emoji](https://github.com/googlefonts/noto-emoji) |
 | `tools/pdf/fonts/dejavu/*.ttf` | 2.37 | Bitstream Vera and Arev licences, DejaVu changes public domain | [DejaVu Fonts](https://github.com/dejavu-fonts/dejavu-fonts) |
+| `tools/pdf/fonts/noto-sans-devanagari/NotoSansDevanagari-Regular.ttf` | 2.007 | OFL-1.1, © 2022 The Noto Project Authors | [Noto Sans Devanagari](https://github.com/notofonts/devanagari) |
+| `tools/pdf/fonts/noto-sans-cjk/NotoSansCJKsc-Regular.otf` | 2.004 | OFL-1.1, © 2014-2021 Adobe | [Noto CJK](https://github.com/notofonts/noto-cjk) |
+| `tools/pdf/fonts/noto-sans-math/NotoSansMath-Regular.ttf` | 3.000 | OFL-1.1, © 2022 Google LLC | [Noto Sans Math](https://github.com/notofonts/math) |
 
 The files are byte-identical to their upstream builds except for a prepended `/*! … */`
 licence banner, which is the notice MIT asks to travel with a copy; the full licence text

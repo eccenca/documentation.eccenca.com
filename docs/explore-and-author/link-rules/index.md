@@ -16,7 +16,7 @@ Linking tasks allow the creation of links between resources based on rules in th
 
 This guide explains how to navigate, search, create, and manage Link Rules in the interface.
 
-![](linkrules-ui.png){ class="borderer"}
+![Link rules list with numbered markers for the elements described below](linkrules-ui.png){ class="borderer"}
 
 ### Open the Link Rules Section
 
@@ -79,13 +79,13 @@ The graph IRI will be needed for configuration later on.
 
 Create a new project in Build that holds all linking tasks created in the Link Rules module.
 
-![](create_project.png){ class="bordered" }
+![Create new item of type Project dialog with the Project identifier linkrules](create_project.png){ class="bordered" }
 
 In the *Advanced Options* section set a *Project Identifier* as this needs to be configured in the next steps (we will be using `linkrules` in this example).
 
 Inside this project create a new workflow that will be used to register all published rules, so that all these rules can be executed at once. Again it is recommended to set a *Item Identifier* as this needs to be configured in the next steps (we will be using `execute-published-rules` in this example).
 
-![](create_wf.png){ class="bordered" }
+![Create new item of type Workflow dialog with the Item identifier execute-published-rules](create_wf.png){ class="bordered" }
 
 !!! warning
 

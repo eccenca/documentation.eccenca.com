@@ -136,6 +136,7 @@ Do not write `index.html` stubs under `docs/`.
 ```
 
 - Alt text is descriptive and states what the screenshot shows (style guide 5.6). Empty `![]()` is not acceptable.
+  How to write it is in "Alt text" below.
 - `class="bordered"` on every product screenshot (436 uses in the tree).
 - `width="50%"` or `width="70%"` for dialogs and modals, no width for full-screen views. Keep the width
   consistent within one page.
@@ -151,6 +152,41 @@ Do not write `index.html` stubs under `docs/`.
 ```bash
 for img in <dir>/*.png; do grep -q "$(basename "$img")" <dir>/*.md || echo "orphan: $img"; done
 ```
+
+### Alt text
+
+The rules follow the W3C WAI [Images Tutorial](https://www.w3.org/WAI/tutorials/images/) and
+[Understanding WCAG 1.1.1](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html). Neither sets a
+character limit; the often quoted 125 characters is not from either.
+
+| Prefer | Avoid |
+| --- | --- |
+| `![Statement Annotations dialog with the template selection](...)` | `![Statement Annotations dialog for the statement price 748,40 EUR with the template selection under Create a new Statement Annotation](...)` |
+| `![Create new JSON dataset dialog](...)` | `![Screenshot of the dialog](...)` |
+| `![Schema of a statement annotation, explained in the text above](...)` | a whole diagram retold in one alt text |
+
+- **Short.** "The most concise description possible of the image's purpose" (WAI tips): a phrase, at most one
+  sentence, in the manner of style guide 5.6. Put the most important words first.
+- **Purpose in context, not a literal inventory.** State what the image shows for the step or statement next to it.
+  The same screenshot can need a different alt text on another page.
+- **Values only when the text names them.** A value the step tells the reader to select or enter belongs in the
+  alt text. Example data that only happens to be on the screenshot does not. A reader with a screen reader gets the
+  same information as a sighted reader, no more.
+- **UI labels as the product spells them**, without bold or backticks: Markdown formatting does not work in alt
+  text.
+- **No "image of", "screenshot of", "picture of".** A screen reader already announces an image. "Diagram" or
+  "schema" is fine where the kind of image matters.
+- **Diagrams and other complex images: two parts.** A short alt text says what the image is and where the
+  explanation is. The explanation itself goes in the prose next to the image, where every reader sees it, and it
+  also reaches the PDF.
+- **Never empty for a screenshot or a diagram**, even when the text describes the same thing: the WAI decision tree
+  allows `alt=""` for redundant images, but in this documentation a screenshot shows the reader where things are,
+  which the text does not. Empty alt is only for decorative images such as inline icons.
+- Video `title` attributes follow the same rules (see "Screen recordings").
+- `task check:images` runs `poetry run dec-tool image-alt`, which fails on an image in a page that is not
+  generated whose alt text is missing, empty, a placeholder (`image`, `screenshot`, …) or its file name. Empty is
+  accepted only on an image marked decorative (`.off-glb`, or `class="icon"` on `<img>`). It cannot judge whether
+  an alt text is good: that stays a review question.
 
 ## Screen recordings
 
