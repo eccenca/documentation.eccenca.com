@@ -64,8 +64,8 @@ eccenca plans to remove the following limitations by July 2027:
 
 ## Accessible documentation
 
-This documentation is available as a website and as a [PDF](https://documentation.eccenca.com/latest/documentation-eccenca-com.pdf).
-The link always leads to the PDF of the current version.
+This documentation is available as a website and as a [PDF](https://github.com/eccenca/documentation.eccenca.com/releases/download/pdf/documentation-eccenca-com.pdf).
+The link always leads to the most recent PDF.
 Every image has a text alternative, which a screen reader reads in place of the image.
 
 The PDF is a tagged PDF:
