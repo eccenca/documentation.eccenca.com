@@ -17,6 +17,8 @@ nav:
           - introduction/highlight-features/index.md
       - Get access:
           - introduction/get-access/index.md
+      - Accessibility:
+          - introduction/accessibility/index.md
   - Build:
       - Build: build/index.md
       - Foundations:

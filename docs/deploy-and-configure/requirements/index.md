@@ -54,11 +54,13 @@ For GraphDB always also have a look at [GraphDB recommendations](https://graphdb
 
 ### Browser / Web Client
 
-We support all (LTS/ESR) versions of the below listed browsers that are actively supported be the respective publishers:
+eccenca Corporate Memory supports the following browsers:
 
-- Microsoft Edge > v88.0
-- Google Chrome or Chromium > v92.0
-- Firefox > v78.0
+- **Mozilla Firefox:** the current and the previous Extended Support Release (ESR), currently 153 and 140, or a later release
+- **Google Chrome or Chromium:** a version at least as recent as the previous Firefox ESR, currently 138 or later
+- **Microsoft Edge:** a version at least as recent as the previous Firefox ESR, currently 138 or later
+
+The minimum versions move up when Mozilla publishes a new ESR, about once a year.
 
 !!! note
 
