@@ -33,6 +33,10 @@ jobs:
   pdf:
     runs-on: ubuntu-latest
 
+    # Writes the release `pdf` on main, see the last step.
+    permissions:
+      contents: write
+
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -203,3 +207,28 @@ jobs:
             echo "a failed check fails this job."
           } | tee -a "$GITHUB_STEP_SUMMARY"
           echo "summary file: $GITHUB_STEP_SUMMARY, $(wc -c < "$GITHUB_STEP_SUMMARY") bytes"
+
+      # The artifacts expire after 30 days and need a GitHub login, so the screen
+      # edition of main is also kept in the release `pdf` under a fixed name:
+      # https://github.com/eccenca/documentation.eccenca.com/releases/download/pdf/documentation-eccenca-com.pdf
+      # always leads to the latest PDF, and the accessibility page links it. One
+      # release whose file and tag are replaced on every run, not one per run;
+      # `--latest=false` keeps it from becoming the repository's latest release.
+      - name: publish the screen pdf in the release pdf
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          src="$(ls dist/documentation-eccenca-com-*.pdf | grep -v -- -print | head -1)"
+          cp "$src" dist/documentation-eccenca-com.pdf
+          notes="Built from ${GITHUB_SHA} on $(date -u +%Y-%m-%d)."
+          if gh release view pdf > /dev/null 2>&1; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/pdf" \
+              -f sha="${GITHUB_SHA}" -F force=true > /dev/null
+            gh release edit pdf --notes "$notes" --latest=false
+          else
+            gh release create pdf --target "${GITHUB_SHA}" --latest=false \
+              --title "PDF of the documentation" --notes "$notes"
+          fi
+          gh release upload pdf dist/documentation-eccenca-com.pdf --clobber
