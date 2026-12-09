@@ -123,7 +123,7 @@ Select a class in the Navigation box to show all instances of this class in th
 To open the Instance Details of a resource click on that resource in the Instance List.
 Resources are shown as grey chip buttons.
 
-![Instance Details view with the view tabs and the Remove resource icon](instancedata.png){ class="bordered" }
+![Instance Details of a hardware product with the view tabs and Remove resource](instancedata.png){ class="bordered" }
 
 !!! warning inline end
 
@@ -151,6 +151,13 @@ To validate the resource, select **:eccenca-item-start: Start Validation**.
 The control then shows **Validation completed** and the number of errors and warnings.
 Results with the severity Info are not part of this count.
 
+After the validation, **Start Validation** is no longer shown.
+To validate the resource again, reload it.
+
+In edit mode, the resource is validated when the form opens and again after each change.
+This validation does not check all constraints, so the control shows **Validation partly completed**.
+To check all constraints, save the resource, reload it and select **Start Validation**.
+
 The Resource tab marks every field that has a result:
 
 - An icon next to the field label and next to the affected value shows the severity.
@@ -168,7 +175,7 @@ Each card contains:
 - the shape that produced the result, a property shape or a node shape.
   Select it to open the shape in a new browser tab.
 
-![The Validation Report dialog with five results of different severity](validation-report.png){ class="bordered" width="50%" }
+![The Validation Report dialog with five results, sorted by descending severity](validation-report.png){ class="bordered" width="50%" }
 
 To narrow the list, use the controls above the cards:
 
@@ -180,6 +187,10 @@ To narrow the list, use the controls above the cards:
 
 Search and severity apply together.
 When no result matches, the dialog shows **No results to show.**
+
+To sort the cards by severity, select the arrow between the search field and the severity list.
+Each selection switches to the next order: ascending severity, descending severity, and the original order of the results.
+Hover over the arrow to show the current order.
 
 #### Properties
 

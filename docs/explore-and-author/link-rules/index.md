@@ -16,7 +16,7 @@ Linking tasks allow the creation of links between resources based on rules in th
 
 This guide explains how to navigate, search, create, and manage Link Rules in the interface.
 
-![Link rules list with numbered markers for the elements described below](linkrules-ui.png){ class="borderer"}
+![Link rules list with numbered markers for the elements described below](linkrules-ui.png){ class="bordered" }
 
 ### Open the Link Rules Section
 

@@ -439,6 +439,43 @@ tasks:
           PATHS: ./docs/build/integrations/index.md
         ignore_error: true
 
+  update:vpat:
+    desc: fetch the latest released VPAT PDFs from GitLab (needs GITLAB_TOKEN)
+    summary: |
+      Downloads the artifacts of the last successful `build` job on master of
+      elds/cmem-vpat-int and stores the English and German VPAT under stable
+      names next to the Accessibility page, so its links never change.
+
+      Needs access to gitlab.eccenca.com and a personal access token with the
+      read_api scope in GITLAB_TOKEN:
+
+        GITLAB_TOKEN=<token> task update:vpat
+    cmds:
+      - |
+        set -eu
+        if [ -z "${GITLAB_TOKEN:-}" ]; then
+          echo "Set GITLAB_TOKEN to a GitLab token with the read_api scope." >&2
+          exit 1
+        fi
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        curl --fail --silent --show-error --location \
+          --header "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
+          --output "$tmp/artifacts.zip" "{{.VPAT_URL}}"
+        unzip -q "$tmp/artifacts.zip" -d "$tmp/x"
+        for lang in en de; do
+          src=$(find "$tmp/x" -name "*VPAT*-${lang}-v*.pdf" | sort | tail -1)
+          if [ -z "$src" ]; then
+            echo "No ${lang} VPAT PDF in the artifacts." >&2
+            exit 1
+          fi
+          cp "$src" "{{.VPAT_DIR}}/vpat-${lang}.pdf"
+          echo "$(basename "$src") -> {{.VPAT_DIR}}/vpat-${lang}.pdf"
+        done
+    vars:
+      VPAT_URL: https://gitlab.eccenca.com/api/v4/projects/elds%2Fcmem-vpat-int/jobs/artifacts/master/download?job=build
+      VPAT_DIR: docs/introduction/accessibility
+
   update:navigation:
     desc: Regenerate nav.yml from the docs/**/.pages files
     deps:
@@ -484,10 +521,19 @@ tasks:
 
       MIKE_DOCS_VERSION is what makes the pages carry a versioned canonical URL;
       `dec-tool publish` refuses to commit a site/ built without it.
+
+      `task pdf` builds the site first and then writes the screen edition of the
+      PDF into it under a fixed name, so every version carries its own PDF and
+      https://documentation.eccenca.com/latest/documentation-eccenca-com.pdf
+      always leads to the PDF of the current version. It needs pandoc and typst
+      on the PATH, see `task --summary pdf`.
     deps:
       - task: install
     cmds:
-      - MIKE_DOCS_VERSION={{.CURRENT_VERSION}} task build
+      - >
+        MIKE_DOCS_VERSION={{.CURRENT_VERSION}}
+        PDF_OUT=site/documentation-eccenca-com.pdf
+        task pdf
       - >
         poetry run dec-tool publish
         --branch {{.PUBLIC_BRANCH}}

@@ -122,20 +122,23 @@ The vocabulary contains the classes and properties needed to map the data into t
 
     Instead of uploading the [services.csv](services.csv) sample file into eccenca Corporate Memory, you can also load it into a SQL database and access it from Corporate Memory using the JDBC protocol.
 
-    1. Click again on **Create new** :eccenca-item-add-artefact: in the top right corner. In the **Create new item** window, select **JDBC endpoint** type and click **Add**.
+    1. Click again on **Create new** :eccenca-item-add-artefact: in the top right corner.
+       In the **Create new item** window, select **Remote SQL endpoint** and click **Add**.
 
-        ![Create new item dialog with JDBC endpoint selected](build-dataset-types-jdbc.png){ class="bordered" width="50%" }
+        ![Create new item dialog with Remote SQL endpoint selected](build-dataset-types-jdbc.png){ class="bordered" width="50%" }
 
-    2. Define a **Label** for the dataset, specify the **JDBC Driver connection URL**, the **table** name and the **user** and **password** to connect to the database.
-    In this example we will use:
+    2. Define a **Label** for the dataset, specify the **JDBC Driver Connection URL**, the **Table** name and the **User** and **Password** to connect to the database.
+       This example uses:
 
-        - Name: `Services_ServiceDB`
+        - Label: `Services_ServiceDB`
         - JDBC Driver Connection URL: `jdbc:mysql://mysql:3306/ServicesDB`
-        - table: `Services`
-        - username: `root`
-        - password: `***`
+        - Table: `Services`
+        - User: `root`
+        - Password: `***`
 
-        ![Create new item of type JDBC endpoint dialog with the label, connection URL and table](create-new-dataset-jdbc.png){ class="bordered" width="50%" }
+        ![Create new item of type Remote SQL endpoint dialog with the label, connection URL and table](create-new-dataset-jdbc.png){ class="bordered" width="50%" }
+
+        ![User and Password fields of the Remote SQL endpoint dialog](create-new-dataset-jdbc-user.png){ class="bordered" width="50%" }
 
     3. Click **Create**.
 

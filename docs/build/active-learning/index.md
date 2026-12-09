@@ -91,19 +91,17 @@ The examples process below uses the **movies** example project which can be adde
 
     Cross-check the similarity between the source and target path data with regards to the configured link property (`owl:sameAs` in this example).
 
-    **:octicons-thumbsup-24: Confirm**: If the source and target title names are the same, click on Confirm and it is shown in dark blue colour.
+    Decide for each pair of entities:
 
-    ![Decision history & reference links with the confirmed links](22.2-confirm.png){ class="bordered" }
+    - **:octicons-thumbsup-24: Confirm**: The source and target entity are the same, for example the titles match.
+    - **Uncertain**: The titles differ slightly, for example by a spelling mistake, so the pair can be neither confirmed nor declined.
+    - **:octicons-thumbsdown-24: Decline**: The source and target entity are different.
 
-    **Uncertain**: If the title names differ slightly, we can consider the link uncertain.
-    As it might be a spelling mistake, we cannot ensure it is the same nor can we say it is different.
-    If the title names are different it is displayed in light blue colour.
+    After each decision, the next pair is shown.
+    The decisions are listed under **Decision history & reference links**, with a thumbs-up icon for confirmed and a thumbs-down icon for declined pairs.
+    Use **Confirmed only**, **Declined only**, **Certain** and **Uncertain** to filter the list.
 
-    ![Reference feedback with Uncertain for entities with differing titles](22.2-decline.png){ class="bordered" }
-
-    **:octicons-thumbsdown-24: Decline**: If the title names of source and target path are different,click on decline and it displayed in light blue colour.
-
-    ![Reference feedback with Decline for entities with differing titles](22.2-decline.png){ class="bordered" }
+    ![Decision history & reference links with confirmed and declined pairs and the filter buttons](decision-history.png){ class="bordered" }
 
 - On the right side of the page click on the 3 dots, then click on show entity’s URI.
 
@@ -119,9 +117,10 @@ The examples process below uses the **movies** example project which can be adde
 
 ![Compare resources with the Save button](22.2-save.png){ class="bordered" }
 
-- Switch on the save best learned rule, then click on save.
+- Switch on **Save best learned rule**, then click **Save**.
+  The dialog warns that the current linking rule will be overwritten.
 
-![Save reference links and/or best learned rule dialog](22.2-stepresult2.png){ class="bordered" }
+![Save reference links and/or best learned rule dialog with Save best learned rule switched on](22.2-stepresult2.png){ class="bordered" }
 
 !!! success
 

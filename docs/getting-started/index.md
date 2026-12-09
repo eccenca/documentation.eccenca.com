@@ -34,11 +34,7 @@ The main features of Corporate Memory include:
 
 ### Minimal requirements
 
-For the best user experience, we recommend to use the newest version of Google Chrome or Mozilla Firefox. Corporate Memory is tested with the following browsers:
-
-- Google Chrome 83 or later
-- Mozilla Firefox 78 or later
-- Microsoft Edge 83 (on Windows) or later
+For the supported browsers and their versions, see [Browser / Web Client](../deploy-and-configure/requirements/index.md#browser-web-client) in the requirements.
 
 ## Login and Logout
 
