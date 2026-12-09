@@ -53,7 +53,7 @@ To create a new ontology graph:
     ![Graphs drop-down menu with the Add new graph button](adding-new-graph.png){ class="bordered" width="50%" } ![Add new graph dialog with New Ontology (owl:Ontology)](create-ontology-graph.png){ class="bordered" width="50%" }
 
 3. Define a **Name** and a **Graph URI** for the ontology. In this example, use:
-    -   Label: `Custom Dprod`
+    -   Label: `Custom DProd`
     -   Graph URI: `http://ld.company.org/custom-dprod/`
 
 ---
@@ -161,6 +161,7 @@ Datatype properties can be added to the canvas in the same way as object propert
 4. Click and hold the connector dot at the right edge of the class to begin drawing an arrow, then connect it to the connector dot at the left edge of the data property.
 
 5. In the edge type selection window that appears, select **In Domain Of**.
+   An **In Domain Of** edge now links the class to the data property.
 
    ![Data property linked to the class with an In Domain Of edge](linking-datatype-property.png){ class="bordered" width="50%" }
 
@@ -183,7 +184,7 @@ Save the changes as a named visualization so you can edit your classes and prope
 
     ![Save changes dialog with the Graph and Name fields](save-changes.png){ width="76%" }
 
-4. Click **Save**.
+4. Click **Create**.
 
 !!! success
 

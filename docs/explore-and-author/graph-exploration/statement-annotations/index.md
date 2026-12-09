@@ -16,23 +16,31 @@ Typical use cases for Statement Annotations include:
 
 ## Usage
 
-If enabled on a specific type of statement or type of resource, you see a Statement Annotation text bubble beside every annotatable statement:
+If enabled on a specific type of statement or type of resource, a Statement Annotation text bubble appears beside every annotatable statement:
 
-![Resource view with a text bubble beside each statement](statementannotationoveriew.png){ class="bordered" }
+![Resource tab of a project with a text bubble beside each statement and the tooltip Edit Statement Annotations](statementannotationoveriew.png){ class="bordered" }
 
-This bubble has different status:
+The text bubble shows the state of the statement:
 
-- A **empty text bubble** indicates, that there is no annotation on the statement, but the annotation feature is enabled for this statement.
-- A **filled text bubble** indicates, that there is at least one annotation on the statement.
-- **No bubble** indicates, that the annotation feature is NOT enabled on this type of statement.
+- A **text bubble with a plus sign** indicates that the statement has no annotation, but the annotation feature is enabled for this statement.
+- A **text bubble without a plus sign** indicates that the statement has at least one annotation.
+- **No text bubble** indicates that the annotation feature is not enabled for this type of statement.
 
-Clicking on one of the text bubbles opens the Statement Annotation dialog for this specific statement:
+Select a text bubble to open the **Statement annotations** dialog for this statement:
 
-![Statement Annotations dialog with the template selection](./createstatementannotations.png){ class="bordered" }
+![Statement annotations dialog with the annotation type Source note selected](./createstatementannotations.png){ class="bordered" }
 
-In the Statement Annotation dialog, you can select the Statement Annotation Template and click **Create**.
+To add an annotation to the statement:
 
-![Form of a new statement annotation](./statementedit.png){ class="bordered" }
+1. Under **Create a new statement annotation**, select the annotation type and select **Create**.
+2. In the dialog that opens, fill in the fields.
+   The title of the dialog names the annotation type, for example **Create a new "Source note"**.
+   To add an optional field, select **Add data** and the field.
+3. Select **Create**.
+
+![Dialog Create a new "Source note" with the fields Source and Comment filled in](./statementedit.png){ class="bordered" width="60%" }
+
+The annotation appears in the **Statement annotations** dialog, where it can be edited or removed.
 
 ## Setup
 

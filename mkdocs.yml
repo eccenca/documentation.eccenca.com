@@ -303,6 +303,22 @@ plugins:
   # https://zensical.org/docs/setup/redirects/
   - redirects:
       redirect_maps:
+        # The tutorial Link Intrusion Detection Systems to Open-Source INTelligence was
+        # removed from the documentation (CMEM-8496); its pages lead to the Build
+        # overview.
+        build/tutorial-how-to-link-ids-to-osint/index.md: build/index.md
+        # yamllint disable-line rule:line-length
+        build/tutorial-how-to-link-ids-to-osint/define-the-need/index.md: build/index.md
+        # yamllint disable-line rule:line-length
+        build/tutorial-how-to-link-ids-to-osint/define-the-interfaces/index.md: build/index.md
+        # yamllint disable-line rule:line-length
+        build/tutorial-how-to-link-ids-to-osint/lift-data-from-STIX-2.1-data-of-mitre-attack/index.md: build/index.md
+        # yamllint disable-line rule:line-length
+        build/tutorial-how-to-link-ids-to-osint/lift-data-from-YAML-data-of-hayabusa-sigma/index.md: build/index.md
+        # yamllint disable-line rule:line-length
+        build/tutorial-how-to-link-ids-to-osint/link-IDS-event-to-KG/index.md: build/index.md
+        # yamllint disable-line rule:line-length
+        build/tutorial-how-to-link-ids-to-osint/link-IDS-event-to-KG-via-cmem/index.md: build/index.md
         cmemc/index.md: automate/cmemc-command-line-interface/index.md
         # yamllint disable-line rule:line-length
         explore-and-author/building-a-customized-user-interface/index.md: explore-and-author/graph-exploration/building-a-customized-user-interface/index.md

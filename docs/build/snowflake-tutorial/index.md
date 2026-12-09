@@ -1191,14 +1191,13 @@ Here you can populate some test data with the following SQL query:
 
 - For  the target entity select  **Product (pv:Product)**.
 
-    ![Target entity type list with Product (pv:Product)](snowflake-target-entity.png){ class="bordered" }
+    ![Target entity type list with Product (pv:Product)](snowflake-target-entity.png){ class="bordered" width="90%" }
 
 - Click on **create custom pattern**.
 
     ![URI pattern field with the Create custom pattern button](snowflake-custom-pattern.png){ class="bordered" }
 
-- Type the URI pattern as `<http://id.company.org/product/jdbc>`.
-    You can use either company.org or company.com as per your requirement.
+- Type the URI pattern as `http://id.organisation.org/product/jdbc`.
     Then type the label name as **product** and then click on **save**.
 
     ![URI pattern field with the custom pattern](snowflake-uri-pattern.png){ class="bordered" }
@@ -1224,7 +1223,7 @@ Here you can populate some test data with the following SQL query:
 
     !!! note
 
-        We have the suggestion option as well; click on the **+Icon** and select the **Suggestion mapping**.
+        We have the suggestion option as well; click on the **+Icon** and select **Suggest mappings**.
 
         ![Mapping menu with Suggest mappings](snowflake-suggestions.png){ class="bordered" }
 
@@ -1246,13 +1245,13 @@ Here you can populate some test data with the following SQL query:
 
 - Click on **Create** on the right side of the page.
 
-    ![Project with the product graph and Product Table (JDBC) datasets](snowflake-trans-result.png){ class="bordered" }
+    ![Project view with the Create button](snowflake-create.png){ class="bordered" }
 
 - Select **Knowledge Graph**, then click on **Add**.
 
     ![Create new item dialog with Knowledge Graph selected](snowflake-kg-graph.png){ class="bordered" }
 
-- Select the **target project** from the drop down menu as **product**.
+- In **Select target project**, select **product**.
 
     ![Select target project list with the project product](snowflake-graph-target.png){ class="bordered" }
 
