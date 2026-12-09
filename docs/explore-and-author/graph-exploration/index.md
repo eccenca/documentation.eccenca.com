@@ -123,7 +123,7 @@ Select a class in the Navigation box to show all instances of this class in th
 To open the Instance Details of a resource click on that resource in the Instance List.
 Resources are shown as grey chip buttons.
 
-![Instance Details view with the view tabs and the Remove resource icon](instancedata.png){ class="bordered" }
+![Instance Details of a hardware product with the view tabs and Remove resource](instancedata.png){ class="bordered" }
 
 !!! warning inline end
 
