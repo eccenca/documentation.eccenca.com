@@ -304,8 +304,8 @@ plugins:
   - redirects:
       redirect_maps:
         # The tutorial Link Intrusion Detection Systems to Open-Source INTelligence was
-        # removed from the documentation (CMEM-8496); its pages lead to the Build
-        # overview.
+        # removed (CMEM-8496): its content was outdated and the components it used are
+        # no longer maintained. Its pages lead to the Build overview.
         build/tutorial-how-to-link-ids-to-osint/index.md: build/index.md
         # yamllint disable-line rule:line-length
         build/tutorial-how-to-link-ids-to-osint/define-the-need/index.md: build/index.md
