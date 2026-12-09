@@ -74,4 +74,7 @@ exclude = [
     '^https://virtuoso\.openlinksw\.com/',
     # 2026-11-12: times out for automated clients; GNU make bug link on two installation pages.
     '^https://savannah\.gnu\.org/',
+    # 2026-12-09: `task public:deploy` publishes the PDF with 26.3; until then it is 404.
+    # Remove this entry after the 26.3 deployment.
+    '^https://documentation\.eccenca\.com/latest/documentation-eccenca-com\.pdf$',
 ]
