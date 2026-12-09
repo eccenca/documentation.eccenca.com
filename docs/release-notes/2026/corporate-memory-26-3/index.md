@@ -61,7 +61,7 @@ This release delivers the following component versions:
 
 We tested this release with the following dependency components:
 
-- Ontotext GraphDB v11.5.0
+- Ontotext GraphDB v11.5.3
 - Keycloak v26.7.3
 
 More detailed information for this release is provided in the next sections.
@@ -117,12 +117,17 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
     - **Get value by index** transformer: the index may be negative and then counts backward from the end of the sequence.
     - Neo4j dataset: every `rdf:type` value of a written entity is added as a label of its node, in addition to the target entity type of the mapping.
     - RDF file dataset: JSON-LD is offered as a format for reading.
+    - Both REST operators: the new parameter `fallbackEncoding` sets the charset for successful responses with a missing or empty charset, including JSON.
+        Left blank, ISO-8859-1 is used for `text/*` and UTF-8 for other media types.
+        HTTP error responses use their declared charset, with UTF-8 as the fallback.
 - **User interface:**
     - Project import dialog: a custom project ID can be entered.
     - Mapping Creator:
         - Target elements can be selected with ++ctrl++ + click.
         - **Deselect all** is always offered in addition to **Select all**, and both are shown as icons instead of text buttons.
     - Dialogs carry ARIA attributes and roles.
+    - Companion: the AI companion of Explore can be opened in DataIntegration and receives the context of the current project and view.
+        See the Companion integration changes below.
 - **MCP server:**
     - Rule blocks: `task_type_describe("RuleBlock")` documents them, `task_list` filters by them, `transform_list_mappings` shows which rule blocks a rule calls, and `transform_preview(expandRuleBlocks=true)` shows their evaluated operator tree.
         The new `rule_block_evaluate` tool evaluates a rule block on its own.
@@ -182,12 +187,14 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
     - Activity status messages show runtimes of a minute or more in minutes and hours, for example "Finished in 29min 20s" instead of "Finished in 1760.329s".
 - **Platform and dependencies:**
     - Upgraded Apache Spark to 4.3.0.
+    - Fixed known vulnerabilities in libraries bundled with the Hadoop client of the Spark modules.
     - Upgraded the Play Framework to 2.9.12 and Logback to 1.6.6.
     - Upgraded Apache POI to 6.0.0.
         Some transform operators of the **Excel** category return results closer to Excel.
     - The **Send email** operator uses Jakarta Mail instead of JavaMail 1.6, see the [Migration Notes](#eccenca-dataintegration).
     - Upgraded the AWS S3 SDK, the JDBC drivers for PostgreSQL, MariaDB, SQL Server and Snowflake, Saxon-HE and further libraries to their latest versions.
         This fixes known vulnerabilities in Jackson 3, the OpenTelemetry API and lz4.
+    - Frontend: upgraded webpack to 5, babel-loader to 10 and react-i18next to 16, and removed the unmaintained `store` library.
 
 **v26.3.0 of DataIntegration deprecates the following functionality:**
 
@@ -202,6 +209,8 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
     Use `GET /api/core/system/logs?logger=org.silkframework.runtime.activity` instead.
 - Removed the `limit` parameter of the **Execute transform** activity.
     Set **Input limit** on the transform task instead, which counts input entities rather than output entities.
+- Removed jQuery, jsTree and other legacy Workbench assets.
+    The configuration and error pages use native HTML controls.
 
 **v26.3.0 of DataIntegration ships the following fixes:**
 
@@ -225,23 +234,30 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
         - A variable that is not marked as sensitive can no longer be derived from a sensitive variable of the same scope.
         - Updating a variable no longer writes its value to the server log.
         - The **Evaluate template** transformer no longer resolves sensitive global variables when it is used as a filter in a template.
+    - Updated the JVM to Temurin 25.0.5.1+2 to mitigate several vulnerabilities.
 - **Variables:**
     - Editing a sensitive variable in the variables widget keeps its sensitive flag.
     - Variables used in SPARQL Select and SPARQL Update queries are protected from deletion and are copied along with the task.
     - Invalid variable requests are rejected with a clear error instead of failing with a server error.
     - The help in the dialog of the **Execution variables** widget describes execution variables instead of project variables.
+    - A sensitive variable used in a parameter that does not accept sensitive variables is reported as such instead of as not defined.
 - **Workflow execution:**
     - XML, JSON, Excel, text and binary file datasets: a workflow that is cancelled or fails before writing to the dataset no longer wipes the existing file.
     - Activities no longer fail sporadically with `QueryCancelledException` when an unrelated activity is cancelled at the same time, for example when a task is updated while its caches are refreshing.
     - Requests that wait for an activity, for example blocking workflow executions through the API, no longer sporadically leave a concurrent request unanswered.
     - In local execution, a nested workflow no longer continues with its remaining nodes after the enclosing workflow has been cancelled.
     - Cancelling a workflow in local execution while its output datasets are being cleared no longer clears the remaining ones.
+    - Workflow reports of runs started through the API, for example with cmemc, show the token scope and expiry in the authentication diagnostics.
+    - The OpenAPI documentation declares the `instanceId` of the asynchronous workflow result endpoint as a query parameter, so the endpoint can be called from there.
+        An unknown `instanceId` is answered with a `404`.
     - **Execute REST requests** operator: responses written to a ZIP-based dataset with **Output result as file** enabled are stored directly in the dataset file instead of a nested ZIP file, and entries written for a Multi CSV ZIP dataset carry the `.csv` suffix.
     - Variable workflow execution:
         - Tasks that are re-configured through a config port resolve their parameter templates against their own execution variables, like every other task.
         - The control parameters `output:type` and `config-*` are no longer treated as input, so a request without any input is rejected.
         - An unknown output type is rejected, dataset sink configuration parameters are applied and the response has the content type matching the output type.
         - The result of an asynchronous execution is empty if there is no replaceable output dataset, and an error if the execution was cancelled.
+        - A binary file dataset on a ZIP file that is used as replaceable output returns a ZIP file with the written files, for example with `cmemc workflow io`.
+            Before, several files failed and a single file was returned as is.
     - Spark execution:
         - Written link tables (linking results) name the target and confidence columns by the `linkTargetUri` and `linkConfidence` property URIs, consistent with local execution.
             The source column is still written as `sourceURI`.
@@ -251,6 +267,7 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
     - JSON dataset: a file with an empty key (`"": ...`) no longer breaks the dataset; empty keys are ignored.
     - Knowledge Graph dataset: uploading a file no longer fails if the project files are not stored on the local file system, for example on S3.
     - S3 resource repositories: writing files no longer fails with an upload timeout until the next restart after workflow executions have been cancelled.
+    - RDF datasets: triples written by operators such as **Request RDF triples** or **SPARQL Construct query** keep a blank node subject instead of turning it into a URI.
 - **Tasks and mapping rules:**
     - Deleting a task that another task writes to or calls as a rule block is refused with a `409`, and the rejection lists the affected tasks.
     - Adding a second URI rule to a mapping rule is refused instead of being silently discarded.
@@ -258,6 +275,26 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
     - The mapping rule preview shows the entity URI as a source value for rules reading the empty path.
     - The object rule preview no longer shows an unrelated child value next to the generated URI.
     - Class, property and type suggestions no longer stay empty until a manual cache reload after a task has been saved while other caches were busy.
+    - The rule editor and the task dialogs reliably underline invalid template references during editing and after a dialog is reopened.
+    - The input autocompletion of a transform task no longer suggests the task itself.
+    - Opening the formula editor for a new value mapping no longer asks once per mapping rule to confirm unsaved changes.
+    - Mapping Creator:
+        - Class suggestions are shown reliably, and the tooltip of the class search only appears on hover.
+        - AI suggestions are also offered for a mapping that already has rules.
+            The fixed target schema is only enabled automatically while it has unmapped targets, and an empty result offers to switch to the flexible schema.
+        - Source paths that navigate backwards are shown as nested backward properties, and mappings that contain them can be saved.
+        - For RDF sources, a source path that steps back out of its object mapping, for example `\director/budget`, is shown below a nested backward property instead of at the parent.
+        - Sibling rules with the same target property are all shown, and saving no longer deletes all but one of them.
+        - A mapping with a value rule that targets `rdf:type` can be opened, and saving it keeps the rule.
+        - A newly added backward property gets the domain of the property as its class instead of its range.
+- **Workflow editor and user interface:**
+    - Dragging several selected nodes in the workflow editor moves all of them instead of only one.
+    - Sticky notes in the workflow editor keep their saved height after a reload.
+    - The dialogs to create and update a task respond faster.
+    - The project change widget fits narrow views.
+    - The search snippets of the rule editor and the plugin description tooltips show plain text.
+    - Hovering over a truncated description in the **Create new item** dialog shows the full text.
+    - Texts that include a count, for example "5 properties", use the plural form.
 - **Workflow search:**
     - The workflow search no longer fails with a `500` when a workflow references a missing node, which also broke all `cmemc workflow` commands.
     - The **Output** facet value counts variable output datasets instead of input datasets.
@@ -268,6 +305,14 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
     - The workflow report navigation can be used with the keyboard.
     - Menus no longer use menu roles where they do not apply.
     - Multi-select popups have correct semantics and keyboard behavior.
+    - The raw preview, the suggestion context and the metadata editors have accessible names.
+    - In code editors, ++esc++ releases ++tab++ or dismisses suggestions without closing the dialog.
+    - Icon buttons in the Mapping Creator have accessible names.
+    - Select fields have accessible labels and descriptions, and Select fields without a filter can be operated with the keyboard.
+    - Input fields without a visible label, for example in the mapping suggestions and the path inputs of the rule editor, have a label for screen readers.
+- **File system:**
+    - DataIntegration no longer fails to start if its temporary file directory contains broken symbolic links, for example after a Python package has been installed.
+    - Deleting a project or a folder of project files no longer deletes the content of directories that symbolic links inside it point to.
 
 ## eccenca Explore v26.3.0
 
@@ -289,6 +334,13 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
 
 **v26.3.0 of Explore introduces the following changes:**
 
+- **Companion:**
+    - Prompt caching is on by default for Claude, both directly against Anthropic and through OpenRouter.
+        `spring.ai.anthropic.chat.cache-options.strategy` defaults to `CONVERSATION_HISTORY`, and `spring.ai.openrouter.chat.extra-body.cache_control` defaults to `type: ephemeral`.
+    - OpenAI and OpenRouter are called through the Responses API, with Spring AI 2.1.0, see the [Migration Notes](#eccenca-explore).
+        Only there does OpenAI serve tool calls together with a reasoning effort; on chat completions, its newer models answered every Companion request with a `400`.
+    - A reasoning effort of a named model that the provider does not know is left out instead of failing the call.
+        Mistral knows only `none` and `high`.
 - **Query Catalog:**
     - The query editor shows the full query label as its title, with breadcrumbs that include the catalog label.
 - **SHACL:**
@@ -305,7 +357,7 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
         - Only resources with actual changes trigger workflows on save.
             Saving without edits no longer starts them.
 - **Other:**
-    - Added support for GraphDB 11.5.0.
+    - Added support for GraphDB 11.5.3.
 
 **v26.3.0 of Explore ships the following fixes:**
 
@@ -318,6 +370,17 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
 - The dialog for a new graph no longer closes when the graph URI options are opened.
 - Access control: the **Dynamic access condition** field was editable in view mode.
     **Cancel** now discards unsaved changes in the field.
+- Access control: the **Dynamic access condition** editor is shown as disabled in view mode.
+- Mermaid diagrams in Markdown renderings are accessible to screen reader users.
+- Business Knowledge Editor:
+    - Removing a node from the visualization kept pending links to it, which were saved although they were not shown.
+    - Deleting a visualization stored in a catalog graph other than the default query catalog had no effect.
+    - Removed redundant query invalidations when a visualization is saved.
+- The **Add column** menu shows cached facets with a warning while the facets that are not stale refresh.
+- Selecting a value in the column filter closed the whole filter overlay.
+    The overlay now stays open.
+- Fixed issues with the MCP re-authentication in the OAuth discovery.
+- Markdown property shapes: the code editor updates its intent without a rerender.
 
 ## eccenca Marketplace v26.3.1
 
@@ -588,6 +651,9 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 - **OAuth client secret:** DataIntegration no longer ships the default client secret `secret`.
     Installations whose authorization server expects this secret have to set `oauth.clientSecret` explicitly.
     A public client, such as the client `cmem` of the shipped Keycloak realm, needs no secret.
+    DataIntegration warns at startup if `oauth.clientSecret` is still set to the former default.
+- **Super user client secret:** A super user configured with `workbench.superuser.client` no longer inherits the default client secret.
+    Set `workbench.superuser.clientSecret` explicitly, otherwise the schedulers do not start.
 - **Send email operator:** For SSL/TLS connections, the certificate of the SMTP server has to match the configured host name.
     Sending to a server whose certificate does not match fails with a certificate error after the upgrade.
     Either configure the host name the certificate was issued for, or disable the new advanced parameter **Verify server host name** of the operator.
@@ -601,6 +667,9 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
     Clients that send the task specification at the top level, parameters directly below `data`, or undeclared attributes and parameters need to send the documented task JSON.
 - **MCP server:** The `workflow_execute` tool no longer runs a workflow directly, but stages the request as a proposed change to be reviewed in the **Changes** view.
     Set `com.eccenca.di.assistant.McpConfig.reviewGate = false` in the Build configuration to keep running workflows without review.
+- **Companion integration:** `apiBasePath` of `com.eccenca.di.assistant.CompanionConfig` defaults to `/dataplatform/api/companion/interactive`.
+    Set the same-origin base path of the deployment, and update Companion V1 overrides that end in `/api/companion`.
+    Journal conversation lookups append `/conversations` to this base path.
 - **Templating:** The `Simple` and `Velocity` template engines of the SPARQL tasks will be removed in release 28.1.
     Migrate affected tasks to the `Jinja` template engine.
 
@@ -610,6 +679,11 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
     SHUI query templates, value queries and charts that rely on `{{shuiMainResource}}` pointing to the resource the form is opened on need to be checked.
 - **Workflows triggered on save:** Workflows that are triggered on save with the resource as payload start once for every saved resource, including changed sub-resources, and no longer start when a resource is saved without edits.
 - **SKOS note property shapes:** The property shapes **EditorialNote**, **ScopeNote** and **HistoryNote** use the path `skos:scopeNote` instead of `skos:note`.
+- **Companion with OpenAI or OpenRouter:** `spring.ai.openai.chat.api` and `spring.ai.openrouter.chat.api` default to `responses`.
+    The settings move from `spring.ai.<provider>.chat` to `spring.ai.<provider>.responses`, and `max-tokens` becomes `max-output-tokens`.
+    Set the value `chat-completions` to keep the previous endpoint and keys, for example for an OpenAI compatible gateway or a local server without a Responses API.
+- **Companion with Anthropic:** The maximum answer length is set with `spring.ai.anthropic.chat.max-tokens` instead of `spring.ai.anthropic.chat.options.max-tokens`, and defaults to `32000`.
+    Move an override of the former key to the new one, otherwise it no longer takes effect.
 
 ### eccenca Marketplace
 
