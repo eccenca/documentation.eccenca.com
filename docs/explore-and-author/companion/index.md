@@ -135,9 +135,11 @@ For optimal results, use Anthropic or OpenAI frontier-level models configured th
 
 ## Access
 
-Two actions grant access to the Companion:
+Three actions grant access to the Companion:
 
-- `https://vocab.eccenca.com/auth/Action/Explore-Companion-Use` grants access to the chat.
-- `https://vocab.eccenca.com/auth/Action/Explore-Companion-Manage` grants access to **Companion Management**.
+- `:Explore-Companion-Use` grants access to the chat.
+- `:Explore-Companion-Manage` grants access to **Companion Management**.
+- `:Explore-Companion-Admin` grants access to the conversations of all users in the **History** tab of **Companion Management**, including backup and restore.
+  The conversations can contain personal data, so grant this action to administrators only.
 
 Assign the actions to a user group in an [access condition](../../deploy-and-configure/configuration/access-conditions/index.md).
