@@ -568,6 +568,8 @@ nav:
           - explore-and-author/embedding-services-via-the-integrations-module/index.md
       - Link rules:
           - explore-and-author/link-rules/index.md
+          - Tutorial:
+              - explore-and-author/link-rules/tutorial/index.md
       - Admin:
           - Access control:
               - explore-and-author/access-control/index.md
