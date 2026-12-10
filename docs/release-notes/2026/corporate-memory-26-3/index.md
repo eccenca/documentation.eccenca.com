@@ -49,7 +49,7 @@ This release delivers the following component versions:
 - [eccenca Corporate Memory 26.3.0](#eccenca-corporate-memory-2630)
     - [eccenca DataIntegration v26.3.0](#eccenca-dataintegration-v2630)
     - [eccenca Explore v26.3.0](#eccenca-explore-v2630)
-    - [eccenca Marketplace v26.3.1](#eccenca-marketplace-v2631)
+    - [eccenca Marketplace v26.3.2](#eccenca-marketplace-v2632)
     - [eccenca Corporate Memory Control (cmemc) v26.3.0](#eccenca-corporate-memory-control-cmemc-v2630)
     - eccenca Graph Insights v20.1.0
     - eccenca n8n Community Node v0.4.2
@@ -382,10 +382,16 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
 - Fixed issues with the MCP re-authentication in the OAuth discovery.
 - Markdown property shapes: the code editor updates its intent without a rerender.
 
-## eccenca Marketplace v26.3.1
+## eccenca Marketplace v26.3.2
 
 We are excited to announce the release of eccenca Marketplace v26.3, which resolves version constraints between packages on publishing and installation, adds a view of the packages installed in Corporate Memory together with their update status, and lets project packages ship Explore application views.
 The settings of the service are described in [Marketplace configuration](../../../deploy-and-configure/configuration/marketplace/index.md), and the manifest fields in [Development and Publication of Marketplace Packages](../../../develop/marketplace-packages/development/index.md#manifest).
+
+**v26.3.2 of Marketplace ships the following security updates:**
+
+- The docker image no longer contains the `pip` bundled with its Python build (pip 25.3).
+    Its vendored `certifi` CA bundle still trusted the eMudhra root `emSign ECC Root CA - G3`, whose intermediate CA keys were compromised (CVE-2026-133949).
+    Nothing in the image used that `pip`: packages are installed with `uv`, and the `certifi` of the application (2026.11.20) is not affected.
 
 **v26.3.1 of Marketplace introduces the following changes:**
 
