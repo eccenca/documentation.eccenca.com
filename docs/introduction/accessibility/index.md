@@ -43,8 +43,10 @@ For the keys, see [Global Keyboard Navigation](../../explore-and-author/graph-ex
 
 ## Interface language
 
-Build shows its interface in English, German or French.
+Build and Explore show their interface in English, German or French.
+Explore starts in the language of the browser if it is one of these languages, and in English otherwise.
 To change the language, open the user menu in the upper right corner and select `en`, `de` or `fr`.
+Explore keeps this choice in the browser and uses it instead of the browser language.
 
 ## Accessibility conformance report
 
