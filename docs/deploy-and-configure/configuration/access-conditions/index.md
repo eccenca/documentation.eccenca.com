@@ -89,7 +89,7 @@ PREFIX :        <https://vocab.eccenca.com/auth/Action/>
 
 | Resource | Explanation |
 | ---------| ------------|
-| `:AllActions` | Represents all actions. You can use it to grant execution rights to all actions. |
+| `:AllActions` | Represents all actions. You can use it to grant execution rights to all actions. This includes every administrative action, current and future ones, such as managing access conditions, retrieving logs and backing up or restoring the chat histories of all users. Since this grants access to privacy relevant data as well, use it for administrators only and prefer granting single actions otherwise. |
 | `:Build` | Represents the action needed to use eccenca Build (DataIntegration) component of eccenca Corporate Memory. |
 | `:Build-AdminPython` | Represents the action needed to use eccenca Build (DataIntegration)'s Python plugin management component of eccenca Corporate Memory. |
 | `:Build-AdminWorkspace` | Represents the action needed to use eccenca Build (DataIntegration)'s workspace administration component of eccenca Corporate Memory. If [project access control](../dataintegration/index.md#project-access-control) is enabled, this action also grants access to all projects, unless a different admin action is configured. |
@@ -97,6 +97,7 @@ PREFIX :        <https://vocab.eccenca.com/auth/Action/>
 | `:Explore-BKE-Manage` | Represents the action needed to view, create, edit and delete visualisations in the BKE-Module (needs access to config graph as well). |
 | `:Explore-BKE-Read` | Allows to use the BKE-Module interface in read-only mode (needs access to config graph as well). |
 | `:Explore-ChartsCatalog` | Allows to use the Charts-Module interface. |
+| `:Explore-Companion-Admin` | Represents the action needed to read, export and delete the conversations of all users in the **History** tab of [Companion management](../../../explore-and-author/companion/management/index.md#history), and to back up and restore the chat histories of all users. Since these conversations are privacy relevant and can contain personal data, grant this action to administrators only. |
 | `:Explore-Companion-Manage` | Represents the action needed to use the [Companion management](../../../explore-and-author/companion/management/index.md) module: agents, skills, models, catalogs and tools. |
 | `:Explore-Companion-Use` | Represents the action needed to use the [Companion](../../../explore-and-author/companion/index.md) chat interface and manage the own conversations. |
 | `:Explore-GraphInsight-Manage` | Allows management of databases via the API in Explore. Authorizes graph insights API for database management. |

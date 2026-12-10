@@ -294,6 +294,7 @@ A tool that declares no hints counts as changing data, so the Companion asks for
 ## History
 
 The **History** tab lists **All interactions** of all users with the Companion.
+It requires the action `https://vocab.eccenca.com/auth/Action/Explore-Companion-Admin` in addition, see [Access](../index.md#access).
 Each entry shows the title, the user, the agent, the number of messages and the time of the last message.
 
 Filter the list with the following fields:
