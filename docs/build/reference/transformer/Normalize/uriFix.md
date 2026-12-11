@@ -73,7 +73,7 @@ Generates valid absolute URIs from the given values. Already valid absolute URIs
 
 
 ---
-**Hash signs are only encoded if they don't denote a fragment:**
+**Hash signs that denote a fragment remain unencoded:**
 
 * Input values:
     1. `[http://domain/##path#]`

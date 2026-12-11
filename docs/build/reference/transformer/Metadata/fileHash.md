@@ -1,6 +1,6 @@
 ---
 title: "File hash"
-description: "Calculates the hash sum of a file. The hash sum is cached so that subsequent calls to this operator are fast. Note that initially and every time the specified resource has been updated, this operator might take a long time (depending on the file size). This operator supports using different hash algorithms from the [Secure Hash Algorithms family](https://en.wikipedia.org/wiki/Secure_Hash_Algorithms) (SHA, e.g. SHA256) and two algorithms from the [Message-Digest Algorithm family](https://en.wikipedia.org/wiki/MD5) (MD2 / MD5). Please be aware that some of these algorithms are not secure regarding collision- and other attacks. Note: This transform operator ignores any inputs."
+description: "Computes a file hash using the selected algorithm."
 icon: octicons/cross-reference-24
 tags:
     - TransformOperator
@@ -12,10 +12,20 @@ tags:
 
 
 
-Calculates the hash sum of a file. The hash sum is cached so that subsequent calls to this operator are fast.
-Note that initially and every time the specified resource has been updated, this operator might take a long time (depending on the file size).
-This operator supports using different hash algorithms from the [Secure Hash Algorithms family](https://en.wikipedia.org/wiki/Secure_Hash_Algorithms) (SHA, e.g. SHA256) and two algorithms from the [Message-Digest Algorithm family](https://en.wikipedia.org/wiki/MD5) (MD2 / MD5). Please be aware that some of these algorithms are not secure regarding collision- and other attacks.
-Note: This transform operator ignores any inputs.
+Computes a file hash using the selected algorithm and returns it as a hexadecimal string. If no file
+is selected, the operator uses the file of the input dataset. It ignores individual input values.
+
+## Hash algorithms
+
+The default algorithm is `SHA256`. The operator supports algorithms from the Secure Hash Algorithms
+family as well as `MD2` and `MD5` from the Message-Digest Algorithm family. Some supported algorithms
+are vulnerable to collision attacks and are unsuitable for security-sensitive use.
+[Secure Hash Algorithms](https://en.wikipedia.org/wiki/Secure_Hash_Algorithms) · [Message-Digest Algorithm](https://en.wikipedia.org/wiki/MD5)
+
+## Caching
+
+The operator caches the hash and recalculates it when the file changes. For large files, calculating
+the hash for the first time or after an update can take a while.
 
 
 ## Parameter

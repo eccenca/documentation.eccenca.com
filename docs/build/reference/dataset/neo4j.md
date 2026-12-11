@@ -15,7 +15,7 @@ tags:
 
 Supports reading and writing Neo4j graphs. The following sections outline how graphs are generated and read back.
 
-For more information about Neo4j, please refer to the [Neo4j documentation](https://neo4j.com/docs/).
+For more information about Neo4j, refer to the [Neo4j documentation](https://neo4j.com/docs/).
 
 ## Nodes
 
@@ -50,7 +50,7 @@ A relationship connects two nodes in Neo4j.
 Hierarchical mappings will generate relationships for all object mappings.
 
 Relationships can be addressed with property paths in mappings.
-At the moment, only paths of length 1 are supported, i.e., it's not possible to use non-property paths.
+Only paths of length 1 are currently supported; non-property paths are not.
 
 ### Handling of URIs
 
@@ -61,8 +61,8 @@ When generating Neo4j labels, properties and relationships, URIs will be shorten
 
 - If a registered project prefix matches a URI, a name `{prefixName}_{localPart}` will be generated. For instance, `http://xmlns.com/foaf/0.1/name` will become `foaf_name`.
   Note that underscores (`_`) are used instead of colons (`:`) to separate the namespace and the local name.
-  The reason is that colons are reserved in the Cypher query language and some tools don't escape properly and fail on databases that use colons in names.
-- If no project prefix matches a URI, the URI will be used verbatim. This will look ugly in Neo4j tools, so generally it's recommended to define prefixes for all used namespaces.
+  The reason is that colons are reserved in the Cypher query language and some tools do not escape properly and fail on databases that use colons in names.
+- If no project prefix matches a URI, the URI is used verbatim. This reduces readability in Neo4j tools, so defining prefixes for all used namespaces is recommended.
 
 When reading generated entities, the URIs of the classes and properties will be reconstructed based on the prefix table of the project. If the prefixes change between writing and reading, different URIs will be generated.
 

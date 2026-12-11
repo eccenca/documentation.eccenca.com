@@ -1,6 +1,6 @@
 ---
 title: "Set execution variable"
-description: "Sets an execution variable to the first value of the (single) input and passes the input values through unchanged. The variable is written to the 'execution' scope and can be read downstream as 'execution.<name>'. Only works while running inside a workflow execution."
+description: "Sets an execution variable to the first value of the (single) input and passes the input values through unchanged. The variable is written to the 'execution' scope. To read it downstream, prefix its name with 'execution.', for example 'execution.myVariable'. Only works while running inside a workflow execution."
 icon: octicons/cross-reference-24
 tags:
     - TransformOperator
@@ -12,7 +12,7 @@ tags:
 
 
 
-Sets an execution variable to the first value of the (single) input and passes the input values through unchanged. The variable is written to the 'execution' scope and can be read downstream as 'execution.<name>'. Only works while running inside a workflow execution.
+Sets an execution variable to the first value of the (single) input and passes the input values through unchanged. The variable is written to the 'execution' scope. To read it downstream, prefix its name with 'execution.', for example 'execution.myVariable'. Only works while running inside a workflow execution.
 
 
 ## Parameter
