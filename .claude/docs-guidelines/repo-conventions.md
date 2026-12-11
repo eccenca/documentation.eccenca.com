@@ -260,7 +260,11 @@ A terminal clip, for example of an AI agent working through the Build MCP server
 
 Types and their purpose (from `CONTRIBUTING.md`): `info` (essential detail on the topic), `note` (additional,
 possibly tangential detail), `abstract` (summary at the start of a page), `warning` (risk of data loss or
-unexpected change), `tip` (best practice or shortcut), `success`, `bug`, `example`, `task`.
+unexpected change), `danger` (an action that cannot be undone, such as replacing a whole store), `tip` (best
+practice or shortcut), `success`, `bug` (known issue), `example`, `task`.
+Do not use `hint`, `question` or `quote`: `hint` looks the same as `note`, and the other two carry no meaning of
+their own here.
+A screenshot placed next to steps goes into `!!! info inline end ""`, which shows the image without a title line.
 `???` makes an admonition collapsible — prefer inline admonitions for screenshots that a reader needs to follow the steps.
 
 ## Content tabs

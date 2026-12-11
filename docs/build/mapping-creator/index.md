@@ -89,7 +89,7 @@ Click :eccenca-state-unchecked: (**Select all**) in the header of the target sch
 Click :eccenca-state-checked: (**Deselect all**) to clear the selection again.
 Then click **Delete**, which states the number of selected elements.
 
-!!! question "Help"
+!!! info "Help"
 
     ![Help menu of the Mapping Creator](mapping-creator-help.png){ class="bordered" width="20%" align=right }
 
