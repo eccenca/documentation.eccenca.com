@@ -3,9 +3,10 @@ tags:
     - Configuration
 ---
 
-## Deployment options for explore container
-
 <!-- This file was generated - DO NOT CHANGE IT MANUALLY -->
+
+
+## Deployment options for explore container
 
 ***Property: deploy.apiPrefix***
 
@@ -94,7 +95,7 @@ key: |
 | Default | *none* |
 | Required | false |
 | Valid values | PGP Key (Message) |
-  | Conflicts with | license.file |
+| Conflicts with | license.file |
 | Environment | LICENSE_KEY |
 
 ***Property: license.file***
@@ -106,7 +107,7 @@ Use this property to specify the location of the license file
 | Default | *none* |
 | Required | false |
 | Valid values | location of the license file |
-  | Conflicts with | license.key |
+| Conflicts with | license.key |
 | Environment | LICENSE_FILE |
 
 ## General platform settings for DataPlatform
@@ -143,16 +144,6 @@ To disable caching, set the type to NONE (not recommended).
 | Valid values | string |
 | Environment | SPRING_CACHE_INFINISPAN_MODE |
 
-***Property: spring.mvc.pathmatch.matching-strategy***
-
-
-| Category | Value |
-|--- | ---: |
-| Default | ant_path_matcher |
-| Required | false |
-| Valid values | string |
-| Environment | SPRING_MVC_PATHMATCH_MATCHING_STRATEGY |
-
 ***Property: spring.mvc.async.request-timeout***
 
 
@@ -182,6 +173,16 @@ To disable caching, set the type to NONE (not recommended).
 | Required | false |
 | Valid values | string |
 | Environment | SPRING_THYMELEAF_MODE |
+
+***Property: spring.thymeleaf.check-template-location***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | false |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_THYMELEAF_CHECK_TEMPLATE_LOCATION |
 
 ### Configuration of Chat Memory DataSource
 
@@ -314,19 +315,22 @@ Use this property to enable or disable the AI capabilities of Explore
 
 Changeable configuration settings of the companion mcp server and mcp client integration.
 Explore can integrate external mcp servers via plain spring ai mcp client configuration
-and eccenca Corporate Memory MCP servers in the authentication realm of the companion via spring.ai.mcp.client.cmem properties
+and CMEM MCP servers in the authentication realm of the companion via spring.ai.mcp.client.cmem properties
 Every connection is registered under a name and the tools of a connection are exposed to the LLM
-prefixed with that name, so that equally named tools of different servers stay distinguishable:
-  external mcp servers: external_<connection name>_<tool name>
- Corporate Memory MCP servers:     cmem_<connection name>_<tool name>
+as `<server name>--<tool name>`, so that equally named tools of different servers stay
+distinguishable and the server of a tool is the part before the first double dash:
+  external mcp servers: `external-<connection name>--<tool name>`
+  CMEM MCP servers: `cmem-<connection name>--<tool name>`
+The server name never contains a double dash itself: underscores and every other character that
+is not a letter or a digit are replaced with a single dash in the connection name.
 Since the complete tool name must not exceed 64 characters, keep the connection names short.
 
 
 ***Property: spring.ai.mcp.client.cmem***
 
-Corporate Memory MCP Servers requiring bearer token authentication in same realm are configured here
+CMEM MCP Servers requiring bearer token authentication in same realm are configured here
 Both SSE and streamable connections are supported.
-The configurations under Corporate Memory are the same as Spring AI mcp client configuration.
+The configurations under CMEM are the same as Spring AI mcp client configuration.
 The name of a connection ("build" in the examples below) is part of the tool names.
 For instance for Streamable:
   spring.ai.mcp.client.cmem.streamableConnections.build.url=<https://my-cmem-system>
@@ -334,6 +338,10 @@ For instance for Streamable:
 For instance for SSE:
   spring.ai.mcp.client.cmem.sseConnections.build.url=<https://cmem-mcp-server.eccenca.com>
   spring.ai.mcp.client.cmem.sseConnections.build.sse-endpoint=/mcp/sse
+
+A connection carries the transport and nothing else. What the companion may do with a
+server - whether its tool annotations are believed, which of its tools exist here - is
+configured under companion.mcp, keyed by the same connection name.
 
 
 | Category | Value |
@@ -498,12 +506,16 @@ Endpoint for mcp sse protocol (prefix must be dataplatform)
 
 This configures the possible chat models for interacting with the companion.
 
+`openrouter` is not a Spring AI provider but one this application adds. It is configured
+under `spring.ai.openrouter` and speaks the OpenAI protocol, so everything below
+`spring.ai.openai` applies to it as well.
+
 
 | Category | Value |
 |--- | ---: |
 | Default | openai |
 | Required | false |
-| Valid values | OPENAI, VERTEXAI, .. |
+| Valid values | openai, openrouter, anthropic, mistral, deepseek, ollama, vertexai, .. |
 | Environment | SPRING_AI_MODEL_CHAT |
 
 ***Property: spring.ai.model.embedding***
@@ -526,15 +538,46 @@ This configures the possible chat models for interacting with the companion.
 | Valid values | string |
 | Environment | SPRING_AI_ANTHROPIC_API_KEY |
 
-***Property: spring.ai.anthropic.chat.options.max-tokens***
+***Property: spring.ai.anthropic.chat.model***
+
+The model that answers when a named model of the companion names none.
 
 
 | Category | Value |
 |--- | ---: |
-| Default | 10000 |
+| Default | claude-sonnet-5-5 |
 | Required | false |
 | Valid values | string |
-| Environment | SPRING_AI_ANTHROPIC_CHAT_OPTIONS_MAX_TOKENS |
+| Environment | SPRING_AI_ANTHROPIC_CHAT_MODEL |
+
+***Property: spring.ai.anthropic.chat.max-tokens***
+
+Upper bound of one answer in tokens. Thinking is on by default on Claude 5 and shares
+this budget with the answer.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | 32000 |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_ANTHROPIC_CHAT_MAX_TOKENS |
+
+***Property: spring.ai.anthropic.chat.cache-options.strategy***
+
+Prompt caching. Anthropic caches a prompt only when the request marks what to cache, and
+bills a cached token at a fraction of an uncached one. This names what Spring AI marks:
+the tool definitions, the system message, or both and the conversation so far. A
+conversation with the companion resends all three on every turn, so the default marks
+all of them. NONE switches caching off.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | CONVERSATION_HISTORY |
+| Required | false |
+| Valid values | NONE, TOOLS_ONLY, SYSTEM_ONLY, SYSTEM_AND_TOOLS, CONVERSATION_HISTORY |
+| Environment | SPRING_AI_ANTHROPIC_CHAT_CACHE_OPTIONS_STRATEGY |
 
 ***Property: spring.ai.openai.api-key***
 
@@ -545,6 +588,183 @@ This configures the possible chat models for interacting with the companion.
 | Required | false |
 | Valid values | string |
 | Environment | SPRING_AI_OPENAI_API_KEY |
+
+***Property: spring.ai.openai.chat.api***
+
+Which endpoint of the provider the companion calls. `responses` is the Responses API, the
+only one OpenAI serves tool calls together with a reasoning effort on: its newer models
+answer such a request on chat completions with a 400. The settings of the Responses API
+live under `spring.ai.openai.responses`, those of chat completions under
+`spring.ai.openai.chat`.
+
+Set this to `chat-completions` for an OpenAI compatible gateway or local server that
+offers no Responses API, and configure `spring.ai.openai.chat` for it.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | responses |
+| Required | false |
+| Valid values | responses, chat-completions |
+| Environment | SPRING_AI_OPENAI_CHAT_API |
+
+***Property: spring.ai.openai.chat.response-format.type***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | json_schema |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENAI_CHAT_RESPONSE_FORMAT_TYPE |
+
+***Property: spring.ai.openai.chat.response-format.schema***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | { \"name\": \"string\", \"schema\": \"string\" } |
+
+ |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENAI_CHAT_RESPONSE_FORMAT_SCHEMA |
+
+What to ask for over the Responses API, read while `spring.ai.openai.chat.api` is
+`responses`. The same settings Spring AI documents for `spring.ai.openai.responses`, among
+them `model`, `reasoning-effort` and `max-output-tokens`.
+For instance:
+  spring.ai.openai.responses.model=gpt-6.2-sol
+  spring.ai.openai.responses.reasoning-effort=low
+
+
+***Property: spring.ai.openai.responses.model***
+
+The model that answers when a named model of the companion names none. Without it Spring
+AI asks for its own default, `gpt-5-mini`.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | gpt-6.2-sol |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENAI_RESPONSES_MODEL |
+
+#### OpenRouter
+
+A gateway that offers the models of several providers behind one OpenAI compatible endpoint.
+
+Set `spring.ai.model.chat` to `openrouter` to use it. The base url defaults to the one below
+and only has to be set to reach a different deployment. The model is named the way OpenRouter
+names it, for example `anthropic/claude-sonnet-5.5` or `openai/gpt-6.2-sol`.
+
+
+***Property: spring.ai.openrouter.base-url***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | <https://openrouter.ai/api/v1> |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENROUTER_BASE_URL |
+
+***Property: spring.ai.openrouter.api-key***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | <API_KEY> |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENROUTER_API_KEY |
+
+***Property: spring.ai.openrouter.chat.api***
+
+Which endpoint of OpenRouter the companion calls, as `spring.ai.openai.chat.api` says it
+for OpenAI. The settings of the Responses API live under `spring.ai.openrouter.responses`,
+those of chat completions under `spring.ai.openrouter.chat`. Set this to
+`chat-completions` when a model behind OpenRouter misbehaves on the Responses API.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | responses |
+| Required | false |
+| Valid values | responses, chat-completions |
+| Environment | SPRING_AI_OPENROUTER_CHAT_API |
+
+Fields sent to OpenRouter at the top level of every chat completions request, on top of
+what Spring AI sends. The default switches on prompt caching for the Anthropic models:
+Claude caches only when a request asks for it, and with `cache_control` at the top level
+OpenRouter moves the cache breakpoint along with the conversation. The other providers
+behind OpenRouter cache on their own. A profile can add fields here; Spring merges maps,
+so it cannot take this one away again.
+
+
+***Property: spring.ai.openrouter.chat.extra-body.cache_control.type***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | ephemeral |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENROUTER_CHAT_EXTRA_BODY_CACHE_CONTROL_TYPE |
+
+***Property: spring.ai.openrouter.responses.model***
+
+The model that answers when a named model of the companion names none, named the way
+OpenRouter names it. Without it Spring AI asks for its own default, `gpt-5-mini`.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | anthropic/claude-sonnet-5.5 |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENROUTER_RESPONSES_MODEL |
+
+***Property: spring.ai.openrouter.responses.reasoning-effort***
+
+How much the model thinks before it answers, unless a named model says otherwise.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | low |
+| Required | false |
+| Valid values | none, minimal, low, medium, high |
+| Environment | SPRING_AI_OPENROUTER_RESPONSES_REASONING_EFFORT |
+
+***Property: spring.ai.openrouter.responses.max-output-tokens***
+
+Upper bound of one answer in tokens. A reasoning model shares this budget between
+thinking and the answer.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | 32000 |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENROUTER_RESPONSES_MAX_OUTPUT_TOKENS |
+
+The same for the Responses API, s. `spring.ai.openrouter.chat.extra-body`. Beside it,
+`spring.ai.openrouter.responses` takes what `spring.ai.openai.responses` takes, among
+them `model`, `reasoning-effort` and `max-output-tokens`.
+
+
+***Property: spring.ai.openrouter.responses.extra-body.cache_control.type***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | ephemeral |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OPENROUTER_RESPONSES_EXTRA_BODY_CACHE_CONTROL_TYPE |
 
 ***Property: spring.ai.azure.openai.endpoint***
 
@@ -565,6 +785,31 @@ This configures the possible chat models for interacting with the companion.
 | Required | false |
 | Valid values | string |
 | Environment | SPRING_AI_MISTRAL_AI_API_KEY |
+
+***Property: spring.ai.mistral-ai.chat.model***
+
+The model that answers when a named model of the companion names none.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | mistral-large-4-0 |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_MISTRAL_AI_CHAT_MODEL |
+
+***Property: spring.ai.ollama.chat.model***
+
+The model that answers when a named model of the companion names none. It has to be
+pulled on the Ollama server the companion talks to.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | qwen3.8:27b |
+| Required | false |
+| Valid values | string |
+| Environment | SPRING_AI_OLLAMA_CHAT_MODEL |
 
 ## Companion (LLM) fine tuning
 
@@ -590,6 +835,271 @@ unaffected either way, its native format is limited to "json" and never carries 
 | Required | false |
 | Valid values | boolean |
 | Environment | EXPLORE_LLM_STRUCTURED_OUTPUT_NATIVE_SCHEMA |
+
+## Companion
+
+The cmem companion.
+
+The previous companion, configured under `spring.ai`, still runs beside it; a workspace shows it
+instead with the feature flag `companion1`. This one uses its own API below
+`<API_PREFIX>/api/companion/interactive` for the chat and `<API_PREFIX>/api/companion/manage` for
+the management, its own websocket destination and its own data model. It shares no configuration
+with the previous companion but the switch.
+
+Who may use it is decided by the
+`https://vocab.eccenca.com/auth/Action/Explore-Companion-Use` action.
+
+
+***Property: companion.enabled***
+
+Whether the companion answers requests. Unset, it follows `spring.ai.chat.client.enabled`, the
+switch of the current companion, so the `llm-disabled` profile turns both off. Switched off,
+every companion endpoint answers 503 except the settings, which report it.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | false |
+| Required | false |
+| Valid values | boolean |
+| Environment | COMPANION_ENABLED |
+
+### Companion catalog
+
+
+***Property: companion.catalog.main-graph***
+
+IRI of the main companion catalog graph. Additional catalogs are owl:imported into it.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | <https://ns.eccenca.com/data/companion/> |
+| Required | false |
+| Valid values | string |
+| Environment | COMPANION_CATALOG_MAIN_GRAPH |
+
+### Conversation storage
+
+Where the conversations are kept: their messages, the files a user attached to them and what
+each turn cost.
+
+
+***Property: companion.storage.type***
+
+Which backend keeps the conversations. JDBC writes them into the database configured under
+`spring.datasource`, in tables of their own beside the ones of the chat memory. HSQLDB,
+PostgreSQL, MySQL/MariaDB and Microsoft SQL Server are supported; the tables are created on
+startup. Note that the default `spring.datasource.url` is an in-memory database, so the
+conversations are lost on restart unless a persistent database is configured there.
+FILE writes one directory per conversation, holding its conversation.json and one file per
+message list, into `directory`.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | JDBC |
+| Required | false |
+| Valid values | JDBC, FILE |
+| Environment | COMPANION_STORAGE_TYPE |
+
+***Property: companion.storage.directory***
+
+The directory the FILE backend writes into; JDBC does not use it. A relative path is
+resolved against the working directory of the application, which is `/data` in the
+container - so the default lands in `/data/companion`, beside the log directory.
+Bind-mount it to keep the conversations across a container rebuild; without a mount they
+are gone with the container.
+The directory is created if it does not exist, and the path it resolved to is logged at
+startup. A temp folder (java.io.tmpdir) is created and used instead, and removed again on
+shutdown, if this is set to empty.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | companion |
+| Required | false |
+| Valid values | string (file path) |
+| Environment | COMPANION_STORAGE_DIRECTORY |
+
+What a restore of a companion backup accepts. The upload itself is limited by
+`spring.servlet.multipart`, which bounds the compressed archive; these bound what it unpacks
+to. A restore never unpacks to disk: it reads the archive twice, once to check it and once to
+write it, and holds one conversation in memory at a time.
+
+
+***Property: companion.storage.backup.max-conversation-size***
+
+How large one conversation of a backup may unpack to, attachments included. This bounds
+memory: reading one takes about three to four times its unpacked size.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | 256MB |
+| Required | false |
+| Valid values | data size, e.g. 256MB |
+| Environment | COMPANION_STORAGE_BACKUP_MAX_CONVERSATION_SIZE |
+
+***Property: companion.storage.backup.max-unpacked-size***
+
+How large a whole backup may unpack to. This bounds the time a restore takes.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | 16GB |
+| Required | false |
+| Valid values | data size, e.g. 16GB |
+| Environment | COMPANION_STORAGE_BACKUP_MAX_UNPACKED_SIZE |
+
+***Property: companion.storage.migrate-on-startup***
+
+Whether to bring all stored conversations to the storage version of this release during
+startup, before requests are taken. Off by default: reading migrates old data on the fly,
+and an operator checks and migrates explicitly with GET and POST
+/api/admin/companion/migration. A migration that fails is logged and does not stop the
+start; nothing is changed unless every conversation can be migrated.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | false |
+| Required | false |
+| Valid values | true, false |
+| Environment | COMPANION_STORAGE_MIGRATE_ON_STARTUP |
+
+### Conversation workers
+
+The threads that run the conversations. A conversation never uses more than one of them at a
+time, and a worker spends most of its time waiting for a model or a tool, so the pool can be
+well above the number of cores.
+
+
+***Property: companion.workers.pool-size***
+
+How many conversations may be worked on at the same time.
+
+| Category | Value |
+|--- | ---: |
+| Default | 8 |
+| Required | false |
+| Valid values | string |
+| Environment | COMPANION_WORKERS_POOL_SIZE |
+
+***Property: companion.workers.shutdown-timeout-seconds***
+
+How long to wait on shutdown for the steps that are still running. Steps still running
+afterwards are interrupted, so that a model call that hangs cannot hold the shutdown open.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | 30 |
+| Required | false |
+| Valid values | string |
+| Environment | COMPANION_WORKERS_SHUTDOWN_TIMEOUT_SECONDS |
+
+### Chat model providers
+
+Settings per chat model provider, keyed by the provider name, for example `openai` or
+`openrouter`. How to reach a provider is configured under `spring.ai` and shared with the
+previous companion; only what is specific to this one is configured here.
+
+
+One entry per provider. The key is the same name `spring.ai.model.chat` uses.
+
+
+***Property: companion.providers.openrouter.allowed-models***
+
+Which models of this provider a named model may reference, as glob patterns, for example
+`openai/gpt-5*`. A single `*` allows every model the provider offers.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | [*] |
+| Required | false |
+| Valid values | string |
+| Environment | COMPANION_PROVIDERS_OPENROUTER_ALLOWED_MODELS |
+
+How many tokens a model of this provider accepts, keyed by model name. Only needed because
+the providers do not agree on whether they say: OpenRouter reports it, the others do not.
+A named model in the catalog that states its own window wins over this; this exists so that
+an installation can set it once for every model of a provider rather than on each of them.
+For instance:
+  companion.providers.anthropic.context-windows.claude-sonnet-5-5=1000000
+
+
+***Property: companion.providers.openrouter.default-context-window***
+
+The window to assume for a model of this provider that neither the catalog nor
+`context-windows` names. Empty, and therefore off: a conversation whose window is unknown is
+never summarized on its own, which is the safe default - compacting against a guessed window
+throws away history for no reason.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | *none* |
+| Required | false |
+| Valid values | positive integer - empty to never compact automatically |
+| Environment | COMPANION_PROVIDERS_OPENROUTER_DEFAULT_CONTEXT_WINDOW |
+
+The tools this provider runs itself, keyed by their plain name. The only one so far is
+`websearch`, which OpenRouter and Anthropic can serve and the other providers cannot.
+Absent by default: a search reaches outside this system and the provider bills every call.
+The domain and max-uses settings are honoured by Anthropic; OpenRouter honours only
+`enabled` for now. This is the one switch - a web-search-tool arriving over spring.ai is
+overridden by it.
+For instance:
+  companion.providers.anthropic.tools.websearch.enabled=true
+  companion.providers.anthropic.tools.websearch.max-uses=5
+  companion.providers.anthropic.tools.websearch.allowed-domains[0]=docs.eccenca.com
+
+
+### MCP server policies
+
+What the companion may do with the MCP servers, keyed by the name their connection is
+configured under spring.ai.mcp.client. Two decisions per server:
+
+  .trusted       Whether the tool annotations of that server are believed. A trusted server
+                 decides for itself which of its tools count as read-only, and a tool it calls
+                 read-only runs without asking the user. An untrusted one is read by the MCP
+                 defaults instead - every tool counts as changing data and as reaching outside
+                 this system - so all of its tools stop for a confirmation. CMEM components
+                 (companion.mcp.cmem) default to true, external servers
+                 (companion.mcp.external) to false.
+  .allowed-tools Which tools of that server exist here at all. A list of filters, each with
+                 name patterns and annotation constraints that must agree; several filters are
+                 alternatives. Patterns match the tool names as that server gives them, without
+                 the connection prefix. Empty means all of them.
+
+A policy naming a connection that does not exist is warned about at startup. For instance:
+  companion.mcp.cmem.build.allowed-tools[0].pattern[0]=project_*
+  companion.mcp.external.time.trusted=true
+  companion.mcp.external.time.allowed-tools[0].annotations.read-only-hint=true
+
+
+***Property: companion.mcp.cmem***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | *none* |
+| Required | false |
+| Valid values | string |
+| Environment | COMPANION_MCP_CMEM |
+
+***Property: companion.mcp.external***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | *none* |
+| Required | false |
+| Valid values | string |
+| Environment | COMPANION_MCP_EXTERNAL |
 
 ***Property: management.info.env.enabled***
 
@@ -1020,7 +1530,7 @@ Use this property to configure the URI of the public user (see section Public ac
 | Default | <https://ns.eccenca.com/data/ac/> |
 | Required | false |
 | Valid values | string |
-  | Conflicts with | url |
+| Conflicts with | url |
 | Environment | AUTHORIZATION_ABOX_ACCESSCONDITIONS_GRAPH |
 
 ## SPARQL endpoints
@@ -1035,7 +1545,7 @@ If nothing matches here, skos:prefLabel is examined in the same way
 ```yaml
 proxy:
   endpointIds:
-    - my_stardog
+    - my_graphdb
   labelProperties:
     - "http://www.w3.org/2000/01/rdf-schema#label"
     - "http://www.w3.org/2004/02/skos/core#prefLabel"
@@ -1060,12 +1570,14 @@ Base IRI for this Corporate Memory instance. If not set falls back to environmen
 ***Property: proxy.labelProperties***
 
 Use this property to specify which RDF properties should be used to provide label values when matching IRIs against a search term during rewriting SELECT-queries.
+The list is also used to resolve the displayed title of a resource and to build the full text search index.
+The order is the precedence order: a property earlier in the list wins over a later one, before language preferences are considered.
 **Note:** This configuration property affects modification of SELECT-queries for search triggered by the search-string query parameter. Results of SELECT-queries when the resolveLabels property is set to LABELS
 
 
 | Category | Value |
 |--- | ---: |
-| Default | [<http://www.w3.org/2004/02/skos/core#prefLabel>, <http://www.w3.org/2000/01/rdf-schema#label>, <http://purl.org/dc/terms/title>, <http://www.w3.org/ns/shacl#name>] |
+| Default | [<http://www.w3.org/2004/02/skos/core#prefLabel>, <http://www.w3.org/2000/01/rdf-schema#label>, <http://purl.org/dc/terms/title>, <http://www.w3.org/ns/shacl#name>, <http://www.w3.org/2004/02/skos/core#notation>] |
 | Required | false |
 | Valid values | list of Properties |
 | Environment | PROXY_LABELPROPERTIES |
@@ -1196,6 +1708,17 @@ Indicates whether the DataPlatform caches should selectively invalidate based up
 | Required | false |
 | Valid values | boolean |
 | Environment | PROXY_CACHESELECTIVEINVALIDATION |
+
+***Property: proxy.serviceClausesEnabled***
+
+Allows SPARQL queries and updates to contain SERVICE clauses. A SERVICE clause is evaluated by the store outside the graph access conditions.
+
+| Category | Value |
+|--- | ---: |
+| Default | true |
+| Required | false |
+| Valid values | boolean |
+| Environment | PROXY_SERVICECLAUSESENABLED |
 
 ***Property: proxy.queryMonitorMaxMemoryInMb***
 
@@ -1431,6 +1954,186 @@ logging:
 | Required | false |
 | Valid values | string |
 | Environment | LOGGING_LEVEL_ORG_HIBERNATE_SEARCH_BACKEND_LUCENE_IMPL |
+
+***Property: logging.level.org.apache.lucene.internal.vectorization***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | ERROR |
+| Required | false |
+| Valid values | string |
+| Environment | LOGGING_LEVEL_ORG_APACHE_LUCENE_INTERNAL_VECTORIZATION |
+
+***Property: logging.level.org.infinispan.commons.marshall.JavaSerializationMarshaller***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | ERROR |
+| Required | false |
+| Valid values | string |
+| Environment | LOGGING_LEVEL_ORG_INFINISPAN_COMMONS_MARSHALL_JAVASERIALIZATIONMARSHALLER |
+
+***Property: logging.level.org.springframework.ai.mcp.annotation.provider.sampling.SyncMcpSamplingProvider***
+
+
+| Category | Value |
+|--- | ---: |
+| Default | ERROR |
+| Required | false |
+| Valid values | string |
+| Environment | LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_AI_MCP_ANNOTATION_PROVIDER_SAMPLING_SYNCMCPSAMPLINGPROVIDER |
+
+## In-memory log buffer and log retrieval API
+
+DataPlatform can keep the most recent log lines in a bounded in-memory ring buffer, so that an
+administrator can retrieve them over the HTTP API without access to the container or cluster.
+This is meant for answering "why did the action I just performed fail?".
+
+The buffer is attached to the root logger programmatically and therefore also works when logging
+is configured with an external Logback configuration via `logging.config`.
+
+Retrieve the most recent lines from `<DATA_PLATFORM_URI>/api/admin/logs`, and poll for new ones by
+passing the `lastSequence` of the previous response as the `since` parameter.
+
+Every response carries an `X-Request-Id` header, and a failed request repeats that value as `requestId`
+in its problem detail. Passing it to the `requestId` parameter returns the lines belonging to that one
+request. The same value appears as `traceId` on the entries of the query monitor, so the queries a
+request ran can be cross-referenced.
+
+**Note:** the request id only reaches the thread handling the request. Work handed to a thread pool, such
+as uploads, backup and restore or SHACL validation, logs without a request id and is not returned by that
+filter. Use `since` and `contains` to find those lines.
+
+**Note:** log lines can contain query bodies, exception details and other operational data of all
+users of the system. The endpoints require the `eccauthaction:LogRetrieval` action, which is
+covered by administrative access. Capturing is enabled by default, set `log-buffer.enabled` to
+`false` to switch it off entirely. In a deployment with several instances, each instance keeps its
+own buffer and answers only with its own lines.
+
+```yaml
+log-buffer:
+  enabled: true
+  capacity: 5000
+  level: INFO
+```
+
+
+***Property: log-buffer.enabled***
+
+Use this property to enable capturing of log lines into the in-memory buffer. While disabled, nothing is captured and the log retrieval API answers with HTTP 503.
+
+| Category | Value |
+|--- | ---: |
+| Default | true |
+| Required | false |
+| Valid values | boolean |
+| Environment | LOG_BUFFER_ENABLED |
+
+***Property: log-buffer.capacity***
+
+Use this property to specify how many log lines are retained at most. The oldest line is dropped when a new one arrives and the buffer is full.
+
+Together with `max-message-chars` this bounds the memory the buffer uses: at most this many lines, each of a known maximum size.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | 2000 |
+| Required | false |
+| Valid values | integer (number of lines) |
+| Environment | LOG_BUFFER_CAPACITY |
+
+***Property: log-buffer.level***
+
+Use this property to specify the minimum level a log line needs to be captured with.
+
+This threshold is applied in addition to the levels under `logging.level`, so raising a logger to DEBUG at runtime does not fill the buffer with debug output unless this property is lowered as well.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | INFO |
+| Required | false |
+| Valid values | TRACE, DEBUG, INFO, WARN, ERROR |
+| Environment | LOG_BUFFER_LEVEL |
+
+***Property: log-buffer.max-message-chars***
+
+Use this property to limit the length of a single captured message. Longer messages are truncated. The same limit is applied to the rendered stack trace of a captured exception.
+
+| Category | Value |
+|--- | ---: |
+| Default | 4096 |
+| Required | false |
+| Valid values | integer (characters) |
+| Environment | LOG_BUFFER_MAX_MESSAGE_CHARS |
+
+***Property: log-buffer.max-stack-frames***
+
+Use this property to limit how many stack frames are retained per captured exception.
+
+| Category | Value |
+|--- | ---: |
+| Default | 30 |
+| Required | false |
+| Valid values | integer (number of frames) |
+| Environment | LOG_BUFFER_MAX_STACK_FRAMES |
+
+***Property: log-buffer.excluded-loggers***
+
+Use this property to specify loggers that are never captured.
+
+Lines of these loggers are dropped before they enter the buffer and can therefore never be returned by the log retrieval API. The default value excludes the audit trail, which records the graph access of all users, and the LLM wire logging, whose headers contain the provider API key.
+
+Note that SPARQL query logging is **not** excluded: it is switched on deliberately in order to read the queries, and this API is a convenient place to read them.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | [audit, com.eccenca.elds.backend.webapp.app.companion.wirelog] |
+| Required | false |
+| Valid values | List of logger names |
+| Environment | LOG_BUFFER_EXCLUDED_LOGGERS |
+
+***Property: log-buffer.request-id-mdc-key***
+
+Use this property to specify the MDC key the correlation id of the current request is published under.
+
+DataPlatform publishes it under `requestId` and returns the same value in the `X-Request-Id` response header, so this normally needs no changing. Only a deployment whose own Logback configuration uses a different key needs to point the log buffer at it here.
+
+**Note:** the correlation id only reaches the thread handling the request. Work handed to a thread pool, such as uploads, backup and restore or SHACL validation, logs without a request id.
+
+
+| Category | Value |
+|--- | ---: |
+| Default | requestId |
+| Required | false |
+| Valid values | string (MDC key) |
+| Environment | LOG_BUFFER_REQUEST_ID_MDC_KEY |
+
+***Property: log-buffer.api.default-limit***
+
+Use this property to specify how many lines are returned when a request does not ask for a specific limit.
+
+| Category | Value |
+|--- | ---: |
+| Default | 200 |
+| Required | false |
+| Valid values | integer (number of lines) |
+| Environment | LOG_BUFFER_API_DEFAULT_LIMIT |
+
+***Property: log-buffer.api.max-limit***
+
+Use this property to specify the highest number of lines a single request may ask for.
+
+| Category | Value |
+|--- | ---: |
+| Default | 2000 |
+| Required | false |
+| Valid values | integer (number of lines) |
+| Environment | LOG_BUFFER_API_MAX_LIMIT |
 
 ## Audit trail logging
 
@@ -1772,6 +2475,17 @@ Use this property to enable OWL imports resolution
 | Required | false |
 | Valid values | string |
 | Environment | STORE_OWLIMPORTSRESOLUTION |
+
+***Property: store.searchRanking***
+
+Use this property to enable ranking of results in sparql searches - mileage depends on store and quantity of data
+
+| Category | Value |
+|--- | ---: |
+| Default | true |
+| Required | false |
+| Valid values | string |
+| Environment | STORE_SEARCHRANKING |
 
 ***Property: store.authorization***
 

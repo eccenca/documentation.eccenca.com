@@ -3,14 +3,15 @@ tags:
     - Configuration
 ---
 
-## Configuration for connecting to GraphDB backend
-
 <!-- This file was generated - DO NOT CHANGE IT MANUALLY -->
+
+
+## Configuration for connecting to GraphDB backend
 
 Configuration example:
 
 This example configures a connection with HTTPS to a remote graphdb store (<https://remote:7200>) using the workbench import directory
-which is shared with the GraphDB instance. The repository will be created on startup of eccenca Corporate Memory.
+which is shared with the GraphDB instance. The repository will be created on startup of CMEM.
 
 ```yaml
 store:
