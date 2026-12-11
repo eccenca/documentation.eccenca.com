@@ -7,27 +7,9 @@ tags:
 # eccenca Corporate Memory 26.3.0
 
 eccenca Corporate Memory 26.3 is the third major release in 2026.
-It introduces a change journal that records, reviews and reverts every change to a Build project, adds sensitive variables, resolves version constraints between Marketplace packages and reports their update status, adds a management module for the agents of Companion, and opens the in-memory logs of the backends to administrators in Explore and cmemc.
+It adds a management module for the agents of Companion and brings Companion to Build, introduces a change journal that records, reviews and reverts every change to a Build project, resolves version constraints between Marketplace packages and reports their update status, and opens the in-memory logs of the backends to administrators in Explore and cmemc.
 
 The highlights of this release are:
-
-- Build: **Change Journal**
-    ![26.3: Build - Change Journal](26-3-build-change-journal.png "26.3: Build - Change Journal"){ class="bordered" width="20%" align=right }
-    - Every Build project keeps a history of its changes, made through the user interface, the REST API or the MCP server.
-        The new **Changes** view lists, searches and filters them, and reverts a change while the project state still allows it.
-        Changes made by an agent count as unreviewed until a user reviews them.
-
-- Build: **Sensitive Variables**
-    ![26.3: Build - Sensitive Variables](26-3-build-sensitive-variables.png "26.3: Build - Sensitive Variables"){ class="bordered" width="20%" align=right }
-    - Project and execution variables can be marked as sensitive.
-        Their values are stored encrypted and are neither displayed nor returned by the API, and cmemc manages execution variables and passes them to a workflow run.
-        See [Build Variables](../../../build/variables/index.md).
-
-- Marketplace: **Dependency Versions and Installed Packages**
-    ![26.3: Marketplace - Installed Packages](26-3-marketplace-installed.png "26.3: Marketplace - Installed Packages"){ class="bordered" width="20%" align=right }
-    - [Marketplace](../../../distribution/marketplace/index.md) packages declare version constraints on their dependencies, which every installation path honors.
-        The new **Installed** tab of **Packages** reports where each installed package came from, whether it was installed directly or as a dependency, and whether an update is available, and **Upgrade all** installs the available updates.
-        Project packages can ship Explore application views.
 
 - Explore: **Companion Management**
     ![26.3: Explore - Companion Management](26-3-explore-companion-management.png "26.3: Explore - Companion Management"){ class="bordered" width="20%" align=right }
@@ -36,6 +18,24 @@ The highlights of this release are:
         The **Agent network** tab shows how a request travels from an application view through routing, interactive and task agents back to the user.
         **Tools** lists the tools an agent can call, and **History** searches, exports, backs up and restores the conversations of all users.
     - Agents, skills and named models have identifiers in lower case letters, digits and single hyphens, such as `domain-expert`, and the MCP tools are named after their server, such as `cmem-explore--resource-read`.
+
+- Build: **Companion in Build**
+    ![26.3: Build - Companion](26-3-build-companion.png "26.3: Build - Companion"){ class="bordered" width="20%" align=right }
+    - [Companion](../../../explore-and-author/companion/index.md) opens in Build and receives the context of the current project and view.
+        Changes that an agent makes to Build artifacts take effect only after a user approves them.
+        Companion shows the unreviewed changes of the conversation in the open project and links them to the change journal of the project.
+
+- Build: **Change Journal**
+    ![26.3: Build - Change Journal](26-3-build-change-journal.png "26.3: Build - Change Journal"){ class="bordered" width="20%" align=right }
+    - Every Build project keeps a history of its changes, made through the user interface, the REST API or the MCP server.
+        The new **Changes** view lists, searches and filters them, and reverts a change while the project state still allows it.
+        Changes made by an agent count as unreviewed until a user reviews them.
+
+- Marketplace: **Dependency Versions and Installed Packages**
+    ![26.3: Marketplace - Installed Packages](26-3-marketplace-installed.png "26.3: Marketplace - Installed Packages"){ class="bordered" width="20%" align=right }
+    - [Marketplace](../../../distribution/marketplace/index.md) packages declare version constraints on their dependencies, which every installation path honors.
+        The new **Installed** tab of **Packages** reports where each installed package came from, whether it was installed directly or as a dependency, and whether an update is available, and **Upgrade all** installs the available updates.
+        Project packages can ship Explore application views.
 
 - Explore and cmemc: **Log Retrieval**
     ![26.3: Explore - Logs](26-3-explore-logs.png "26.3: Explore - Logs"){ class="bordered" width="20%" align=right }
@@ -370,7 +370,6 @@ We are pleased to announce the release of Explore v26.3, which reworks Companion
 - **Query Catalog:**
     - The query editor shows the full query label as its title, with breadcrumbs that include the catalog label.
 - **SHACL:**
-    - Selectable resources keep the `ORDER BY` of the `uiQuery` in all editors.
     - Long Markdown literals are truncated in resource views, preserving their Markdown formatting.
     - The property shapes **ScopeNote**, **HistoryNote** and **EditorialNote** use the paths `skos:scopeNote`, `skos:historyNote` and `skos:editorialNote` instead of `skos:note`, see the [Migration Notes](#eccenca-explore).
     - The validation report lists violations as cards instead of a paginated table.
@@ -422,7 +421,6 @@ We are pleased to announce the release of Explore v26.3, which reworks Companion
 - Group write assignments of dynamic access conditions did not apply.
 - The search and the list of access conditions returned at most 100 access conditions.
 - Titles of system resources could not be resolved when `resolveTitlesFallbackToOverallContext` was set to `false` in the configuration of an application view.
-- Markdown property shapes: the code editor updates its intent without a rerender.
 
 ## eccenca Marketplace v26.3.2
 
@@ -775,10 +773,9 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 - **Companion with OpenAI or OpenRouter:** `spring.ai.openai.chat.api` and `spring.ai.openrouter.chat.api` default to `responses`.
     The settings move from `spring.ai.<provider>.chat` to `spring.ai.<provider>.responses`, and `max-tokens` becomes `max-output-tokens`.
     Set the value `chat-completions` to keep the previous endpoint and keys, for example for Ollama, LiteLLM or another OpenAI compatible gateway without a Responses API.
+    Anthropic and `chat-completions` keep `max-tokens`.
 - **Companion with OpenRouter:** OpenRouter has a configuration of its own and is no longer configured through `spring.ai.openai` with the OpenRouter base URL.
     Set `spring.ai.model.chat: openrouter`, move the API key to `spring.ai.openrouter.api-key`, and move the settings to `spring.ai.openrouter.responses`.
-- **Companion with Anthropic:** The maximum answer length is set with `spring.ai.anthropic.chat.max-tokens` instead of `spring.ai.anthropic.chat.options.max-tokens`, and defaults to `32000`.
-    Move an override of the former key to the new one, otherwise it no longer takes effect.
 
 ### eccenca Marketplace
 
