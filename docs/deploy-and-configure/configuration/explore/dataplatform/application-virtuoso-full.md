@@ -3,9 +3,10 @@ tags:
     - Configuration
 ---
 
-## Configuration for connecting to Virtuoso backend
-
 <!-- This file was generated - DO NOT CHANGE IT MANUALLY -->
+
+
+## Configuration for connecting to Virtuoso backend
 
 Configuration example:
 

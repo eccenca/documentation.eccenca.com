@@ -4,9 +4,10 @@ tags:
     - Docker
 ---
 
-## Configuration for connecting to arbitrary SPARQL HTTP backend
-
 <!-- This file was generated - DO NOT CHANGE IT MANUALLY -->
+
+
+## Configuration for connecting to arbitrary SPARQL HTTP backend
 
 Use the following set of properties to connect to arbitrary HTTP SPARQL services.
 
