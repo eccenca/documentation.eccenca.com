@@ -713,6 +713,8 @@ nav:
                       - automate/cmemc-command-line-interface/command-reference/admin/acl/index.md
                   - Client:
                       - automate/cmemc-command-line-interface/command-reference/admin/client/index.md
+                  - Companion:
+                      - automate/cmemc-command-line-interface/command-reference/admin/companion/index.md
                   - Logs:
                       - automate/cmemc-command-line-interface/command-reference/admin/logs/index.md
                   - Metrics:

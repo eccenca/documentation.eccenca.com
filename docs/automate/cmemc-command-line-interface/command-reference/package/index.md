@@ -117,15 +117,21 @@ cmemc package install [OPTIONS] [PACKAGE_ID]
 
 
 
-This command installs a package either from the marketplace or from local package archives (.cpa) or package directories.
+This command installs a package either from a marketplace or from local sources (package archives - *.cpa - or package directories).
 
-If a local package is chosen which has unzipped project directories, the installation will handle the zipping silently. See the `package export` command for more information.
+A package given by its ID is installed by the marketplace of your Corporate Memory deployment, the same way as an installation in its user interface. It is installed from the first marketplace the deployment is configured with, which is also the marketplace the `package search` command lists. If the deployment is not configured with a marketplace, its own local marketplace is used instead. Use ``--marketplace-url`` to select another one of the configured marketplaces or the local marketplace - any other marketplace is refused, and so is a package the local marketplace is asked for but does not host. The latest version is installed, unless ``--version`` names another one.
+
+A local package given with ``--input`` is installed by cmemc itself, without the marketplace of the deployment. The command warns about this, unless ``--local-processing`` is given. The dependencies of the local package are downloaded from the marketplace given with ``--marketplace-url``, by default from the same marketplace as a package given by its ID; since cmemc fetches them itself, this can be any marketplace. A local package without dependencies on other marketplace packages needs no marketplace at all. The options ``--local-processing``, ``--no-cache`` and ``--ignore-lock`` are supported for local packages only, the ``--version`` option for marketplace packages only.
+
+A package directory which holds extracted project directories instead of the project ZIP files its manifest references is zipped on the fly. If both exist for the same project, the installation is refused before anything is changed. See the `package export` command for more information.
 
 Dependencies are installed at the newest version which satisfies the version constraints declared on them. If an installed dependency violates such a constraint, the installation fails before anything is changed - use ``--force-dependencies`` to upgrade or downgrade it instead. Use this option with care: it breaks every installed package which needs the same dependency at a different version, and the command warns about each of them.
 
-Use ``--skip-installed`` to make repeated installations cheap: a package which is already installed in the requested version is left untouched, including its dependencies. If another version is installed, the installation is not skipped - combine the option with ``--replace`` to upgrade or downgrade in this case.
+Use ``--skip-installed`` to make repeated installations cheap: a package which is already installed in the requested version is left untouched, including its dependencies. If another version is installed, the installation is not skipped - combine the option with ``--replace`` to upgrade or downgrade in this case. Without ``--version``, the requested version is the latest one the marketplace offers; if it can not be determined, the installation is not skipped either.
 
 An installation (also a replacement) whose versions would violate the version constraint of an already installed package is refused before anything is changed, naming each affected package, its constraint and the version which would break it. ``--force-dependencies`` installs anyway and warns about every installed package it broke; the `package dependencies` command shows where the installed tree is broken. Replacing a package reinstalls a dependency only it held at a version satisfying its constraint, never at the latest published version.
+
+After the installation, every task which can not be loaded in a project of the package or of a dependency installed or reinstalled along with it is reported as a warning, as `project import` does. The installation itself is not undone.
 
 
 
@@ -139,14 +145,23 @@ An installation (also a replacement) whose versions would violate the version co
     --skip-installed        Skip the installation if the package is already
                             installed in the requested version. For local
                             packages, the version of the manifest is compared.
-    --no-cache              Disable using cached package versions.
+    --local-processing      Confirm that cmemc installs the local package
+                            itself, instead of the marketplace of the
+                            deployment. This is the default for local packages,
+                            so the option only suppresses the warning about it.
+                            Only supported together with `--input`.
+    --no-cache              Disable using cached package versions. Only
+                            supported together with `--input`.
     --ignore-lock           Ignore and release the package lock file for this
                             operation. Use this to recover from a stale lock
                             left by an interrupted run. Dangerous under
                             concurrent access (it removes the lock other
-                            processes rely on); use with care.
+                            processes rely on); use with care. Only supported
+                            together with `--input`.
     --version TEXT          Specific version to install from the marketplace.
-                            Defaults to the latest version.
+                            Defaults to the latest version. Not supported
+                            together with `--input`, where the version of the
+                            package is the one its manifest declares.
     --force-dependencies    Upgrade or downgrade an installed dependency whose
                             version violates the constraint the package declares
                             on it, instead of failing the installation, and
@@ -157,9 +172,14 @@ An installation (also a replacement) whose versions would violate the version co
                             it, a warning names every installed package it
                             broke. This is a dangerous option, so use it with
                             care.
-    --marketplace-url TEXT  Base URL of the Marketplace - uses environment
-                            variable ECCENCA_MARKETPLACE_URL if available.
-                            [default: https://eccenca.market]
+    --marketplace-url TEXT  Base URL of the Marketplace to install from - uses
+                            environment variable ECCENCA_MARKETPLACE_URL if
+                            available. Defaults to the first marketplace the
+                            deployment is configured with, or to its local
+                            marketplace if there is none, and has to be one of
+                            these. Together with `--input`, this is the
+                            marketplace the dependencies of the local package
+                            are downloaded from, which can be any marketplace.
     ```
 
 ## package download
@@ -176,6 +196,8 @@ cmemc package download [OPTIONS] PACKAGE_ID
 This command downloads a package from the marketplace to your local file system, without installing it in Corporate Memory. The package archive is created in the output directory with the following naming convention: `{package_id}-v{version}.cpa`
 
 The downloaded archive can be examined with the `package inspect` command, installed with `package install`--input``, or uploaded to another marketplace with the `package publish` command.
+
+Without ``--marketplace-url``, the package is downloaded from the first marketplace your Corporate Memory deployment is configured with, or from its local marketplace if there is none, which is also where the `package install` command installs a package from by default.
 
 !!! note
     Available packages can be listed with the `package search` command.
@@ -196,7 +218,9 @@ The downloaded archive can be examined with the `package inspect` command, insta
                             depends on.
     --marketplace-url TEXT  Base URL of the Marketplace - uses environment
                             variable ECCENCA_MARKETPLACE_URL if available.
-                            [default: https://eccenca.market]
+                            Defaults to the first marketplace the deployment is
+                            configured with, or to its local marketplace if
+                            there is none.
     ```
 
 ## package uninstall
@@ -288,7 +312,7 @@ This command processes a package directory, validates its content including the 
 
 If the package contains an extracted project (directory) instead of a ZIP, it is zipped automatically in a temporary copy — the original package directory is never modified. The manifest still need to reference the project ZIP. See the `package export` command for more information.
 
-The archive manifest carries a `build_timestamp`: the time of the build in UTC, as an ISO 8601 date-time with second precision. It is set only when the manifest in the package directory does not carry one; a timestamp written by the package author is kept unchanged. The manifest file in the package directory is never modified by the build.
+With ``--build-timestamp``, the archive manifest carries a `build_timestamp`: the time of the build in UTC, as an ISO 8601 date-time with second precision. A timestamp written by the package author is kept unchanged. The manifest file in the package directory is never modified by the build. A build timestamp is a feature of Corporate Memory 26.3: an archive which carries one is refused by the package tools of older versions, so leave it out for packages which also need to be installed there.
 
 An application view declared in the manifest (file type `view`) is checked against its file: the JSON file written by `admin view export` has to hold exactly one view, whose id is the declared `view_id`. The `default` view of a deployment cannot be shipped.
 
@@ -305,6 +329,9 @@ An application view declared in the manifest (file type `view`) is checked again
     --replace               Replace package archive, if present.
     --output-dir DIRECTORY  Create the package archive in a specific directory.
                             [default: .]
+    --build-timestamp       Stamp the build time into the archive manifest. Such
+                            an archive can only be installed into Corporate
+                            Memory 26.3 or later.
     ```
 
 ## package publish
@@ -353,6 +380,8 @@ This command fetches the list of packages which are available on the marketplace
 
 Each search term is matched case-insensitively against the ID, name, description and type of package, and only packages which match all given terms are listed. Without any search term, all available packages are listed.
 
+Without ``--marketplace-url``, the first marketplace your Corporate Memory deployment is configured with is searched, or its local marketplace if there is none, which is also where the `package install` command installs a package from by default.
+
 !!! note
     In order to list the packages which are installed in your Corporate Memory, use the `package list` command instead.
 
@@ -365,5 +394,7 @@ Each search term is matched case-insensitively against the ID, name, description
     --raw                   Outputs raw JSON.
     --marketplace-url TEXT  Base URL of the Marketplace - uses environment
                             variable ECCENCA_MARKETPLACE_URL if available.
-                            [default: https://eccenca.market]
+                            Defaults to the first marketplace the deployment is
+                            configured with, or to its local marketplace if
+                            there is none.
     ```
