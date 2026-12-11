@@ -130,7 +130,9 @@ of the input entity.
 
 **Raises:**
 
-- <code>[WorkflowExecutionError](../../exceptions/index.md#cmem_client.exceptions.WorkflowExecutionError)</code> – If the request fails.
+- <code>[WorkflowExecutionError](../../exceptions/index.md#cmem_client.exceptions.WorkflowExecutionError)</code> – If the request fails, or if the server answers with an
+error status. The message then carries the error the server reported, and
+the response is not yielded.
 
 ### `execute_wait_for_completion` {#cmem_client.repositories.workflows.WorkflowsRepository.execute_wait_for_completion}
 
