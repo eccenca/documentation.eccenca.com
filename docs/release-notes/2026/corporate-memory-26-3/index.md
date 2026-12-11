@@ -344,10 +344,11 @@ We are pleased to announce the release of Explore v26.3, which reworks Companion
     - The badge configuration of application views validates its queries.
 - **Other:**
     - Added a log retrieval API for administrators, together with a **Logs** tab in **Platform management** that reads and filters the log lines, and the action `:LogRetrieval` that grants access to them.
+        The log buffer is configured in [In-memory log buffer and log retrieval API](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#in-memory-log-buffer-and-log-retrieval-api).
     - Added a graph endpoint that returns the triple count of a graph.
     - Search results triggered by the Explore user interface are ranked.
-        The ranking can be turned off with `store.searchRanking: false`.
-    - Added `proxy.serviceClausesEnabled` (default `true`), which turns off the execution of `SERVICE` clauses when set to `false`.
+        The ranking can be turned off with `store.searchRanking: false`, see [Store configuration](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#store-configuration).
+    - Added `proxy.serviceClausesEnabled` (default `true`), which turns off the execution of `SERVICE` clauses when set to `false`, see [SPARQL endpoints](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#sparql-endpoints).
 
 **v26.3.0 of Explore introduces the following changes:**
 
@@ -768,14 +769,14 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
     Consider moving these notes to the more specific property.
 
 - **Label properties:** `skos:notation` was added to the default `proxy.labelProperties`, which Explore also uses to build its search indexes.
-    Installations that customize `proxy.labelProperties`, usually in `application.yml`, should consider adding `skos:notation` and refreshing custom indexes.
+    Installations that customize `proxy.labelProperties`, usually in `application.yml`, should consider adding `skos:notation` and refreshing custom indexes, see [SPARQL endpoints](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#sparql-endpoints).
     Installations with the default need no change.
 - **Companion with OpenAI or OpenRouter:** `spring.ai.openai.chat.api` and `spring.ai.openrouter.chat.api` default to `responses`.
     The settings move from `spring.ai.<provider>.chat` to `spring.ai.<provider>.responses`, and `max-tokens` becomes `max-output-tokens`.
     Set the value `chat-completions` to keep the previous endpoint and keys, for example for Ollama, LiteLLM or another OpenAI compatible gateway without a Responses API.
     Anthropic and `chat-completions` keep `max-tokens`.
 - **Companion with OpenRouter:** OpenRouter has a configuration of its own and is no longer configured through `spring.ai.openai` with the OpenRouter base URL.
-    Set `spring.ai.model.chat: openrouter`, move the API key to `spring.ai.openrouter.api-key`, and move the settings to `spring.ai.openrouter.responses`.
+    Set `spring.ai.model.chat: openrouter`, move the API key to `spring.ai.openrouter.api-key`, and move the settings to `spring.ai.openrouter.responses`, see [OpenRouter](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#openrouter).
 
 ### eccenca Marketplace
 
