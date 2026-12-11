@@ -337,9 +337,10 @@ tasks:
   update:icons:
     desc: update the used eccenca icons from carbon
     cmds:
-      - poetry run dec-tool update-icons \
-          --version {{.GUI_VERSION}} \
-          -o {{.ICON_DIR}} \
+      - >
+        poetry run dec-tool update-icons
+        --version {{.GUI_VERSION}}
+        -o {{.ICON_DIR}}
     vars:
       GUI_VERSION: main
       ICON_DIR: overrides/.icons/eccenca
