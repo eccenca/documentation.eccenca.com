@@ -11,8 +11,12 @@ vars:
   # run and deleted again when the preview server stops.
   PREVIEW_BRANCH: publish-preview
   CURRENT_VERSION: 26.3
-  # the markdown linter command, used by format:fix:path and check:rumdl
+  # the markdown linter command, used by check:rumdl
   RUMDL_CHECK: poetry run rumdl --config .rumdl.toml check
+  # the markdown formatter, used by format:fix:path - `fmt` is `check --fix`
+  # with a formatter's exit status: 0 once it has written its fixes, where
+  # `check --fix` exits 1 whenever it found an issue, even a fixed one
+  RUMDL_FMT: poetry run rumdl --config .rumdl.toml fmt
   # rules that are reported but never fail the check stage (check:rumdl:cosmetic):
   # wording rather than structure - contractions/politeness and proper names
   RUMDL_COSMETIC_RULES: MD061,MD044
@@ -592,7 +596,7 @@ tasks:
     cmds:
       - >
         find {{.PATHS}} -type f -name '*.md' -print0
-        | xargs -0 {{.RUMDL_CHECK}} --fix
+        | xargs -0 {{.RUMDL_FMT}}
 
   format:fix:
     desc: rumdl (md-lint) and apply possible style fixes
