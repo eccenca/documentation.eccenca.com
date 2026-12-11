@@ -7,27 +7,9 @@ tags:
 # eccenca Corporate Memory 26.3.0
 
 eccenca Corporate Memory 26.3 is the third major release in 2026.
-It introduces a change journal that records, reviews and reverts every change to a Build project, adds sensitive variables, resolves version constraints between Marketplace packages and reports their update status, adds a management module for the agents of Companion, and opens the in-memory logs of the backends to administrators in Explore and cmemc.
+It adds a management module for the agents of Companion and brings Companion to Build, introduces a change journal that records, reviews and reverts every change to a Build project, resolves version constraints between Marketplace packages and reports their update status, and opens the in-memory logs of the backends to administrators in Explore and cmemc.
 
 The highlights of this release are:
-
-- Build: **Change Journal**
-    ![26.3: Build - Change Journal](26-3-build-change-journal.png "26.3: Build - Change Journal"){ class="bordered" width="20%" align=right }
-    - Every Build project keeps a history of its changes, made through the user interface, the REST API or the MCP server.
-        The new **Changes** view lists, searches and filters them, and reverts a change while the project state still allows it.
-        Changes made by an agent count as unreviewed until a user reviews them.
-
-- Build: **Sensitive Variables**
-    ![26.3: Build - Sensitive Variables](26-3-build-sensitive-variables.png "26.3: Build - Sensitive Variables"){ class="bordered" width="20%" align=right }
-    - Project and execution variables can be marked as sensitive.
-        Their values are stored encrypted and are neither displayed nor returned by the API, and cmemc manages execution variables and passes them to a workflow run.
-        See [Build Variables](../../../build/variables/index.md).
-
-- Marketplace: **Dependency Versions and Installed Packages**
-    ![26.3: Marketplace - Installed Packages](26-3-marketplace-installed.png "26.3: Marketplace - Installed Packages"){ class="bordered" width="20%" align=right }
-    - [Marketplace](../../../distribution/marketplace/index.md) packages declare version constraints on their dependencies, which every installation path honors.
-        The new **Installed** tab of **Packages** reports where each installed package came from, whether it was installed directly or as a dependency, and whether an update is available, and **Upgrade all** installs the available updates.
-        Project packages can ship Explore application views.
 
 - Explore: **Companion Management**
     ![26.3: Explore - Companion Management](26-3-explore-companion-management.png "26.3: Explore - Companion Management"){ class="bordered" width="20%" align=right }
@@ -36,6 +18,24 @@ The highlights of this release are:
         The **Agent network** tab shows how a request travels from an application view through routing, interactive and task agents back to the user.
         **Tools** lists the tools an agent can call, and **History** searches, exports, backs up and restores the conversations of all users.
     - Agents, skills and named models have identifiers in lower case letters, digits and single hyphens, such as `domain-expert`, and the MCP tools are named after their server, such as `cmem-explore--resource-read`.
+
+- Build: **Companion in Build**
+    ![26.3: Build - Companion](26-3-build-companion.png "26.3: Build - Companion"){ class="bordered" width="20%" align=right }
+    - [Companion](../../../explore-and-author/companion/index.md) opens in Build and receives the context of the current project and view.
+        Changes that an agent makes to Build artifacts take effect only after a user approves them.
+        Companion shows the unreviewed changes of the conversation in the open project and links them to the change journal of the project.
+
+- Build: **Change Journal**
+    ![26.3: Build - Change Journal](26-3-build-change-journal.png "26.3: Build - Change Journal"){ class="bordered" width="20%" align=right }
+    - Every Build project keeps a history of its changes, made through the user interface, the REST API or the MCP server.
+        The new **Changes** view lists, searches and filters them, and reverts a change while the project state still allows it.
+        Changes made by an agent count as unreviewed until a user reviews them.
+
+- Marketplace: **Dependency Versions and Installed Packages**
+    ![26.3: Marketplace - Installed Packages](26-3-marketplace-installed.png "26.3: Marketplace - Installed Packages"){ class="bordered" width="20%" align=right }
+    - [Marketplace](../../../distribution/marketplace/index.md) packages declare version constraints on their dependencies, which every installation path honors.
+        The new **Installed** tab of **Packages** reports where each installed package came from, whether it was installed directly or as a dependency, and whether an update is available, and **Upgrade all** installs the available updates.
+        Project packages can ship Explore application views.
 
 - Explore and cmemc: **Log Retrieval**
     ![26.3: Explore - Logs](26-3-explore-logs.png "26.3: Explore - Logs"){ class="bordered" width="20%" align=right }
@@ -316,21 +316,39 @@ We are excited to announce the release of DataIntegration v26.3, which introduce
 
 ## eccenca Explore v26.3.0
 
-We are pleased to announce the release of Explore v26.3, which adds log reading for administrators to Platform management, chart cloning and badge descriptions, ranks search results, and reworks how SHACL forms save resources and trigger workflows.
+We are pleased to announce the release of Explore v26.3, which reworks Companion into an agentic assistant with its own management module, adds log reading for administrators to Platform management, chart cloning and badge descriptions, ranks search results, and reworks how SHACL forms save resources and trigger workflows.
 
 **v26.3.0 of Explore adds the following new features:**
 
+- **Companion:**
+    - Companion is reworked into an agentic assistant and is available in Explore and in Build.
+    - Extended MCP tools create and explore graphs, and interactive tools plan and edit graph resources.
+    - The chat works in three modes: read, ask before write, and execute.
+    - Changes that an agent makes to Build artifacts take effect only after a user approves them.
+    - The new **Companion management** module manages models, agents and the agent network, skills, catalogs, tools and settings.
+        Several agents with different models and purposes can be bound to application views, take different roles and focus on a graph.
+    - The conversations of all users can be backed up and restored.
+    - Limitations:
+        - The Companion catalog cannot be restricted by access rights.
+            Every action of an agent runs with the access rights of its user.
+        - Companion does not work in cluster mode: running conversations, stop requests and approvals are coordinated within one instance only.
+            Explore logs a warning at startup when it runs in a cluster.
 - **Charts:**
     - An existing chart can be cloned as a new chart from the chart editor.
+- **SHACL:**
+    - The resource and query editors show a warning if the graph variable is missing.
 - **Workflows:**
     - Saving is blocked in SHACL forms and in the save dialog of the Business Knowledge Editor (BKE) when the user has no access to the workflows that are triggered on save.
 - **Badges:**
     - Added a description field to badges.
+    - The badge configuration of application views validates its queries.
 - **Other:**
-    - Added a log retrieval API for administrators, together with a **Logs** tab in **Platform management** that reads and filters the log lines.
+    - Added a log retrieval API for administrators, together with a **Logs** tab in **Platform management** that reads and filters the log lines, and the action `:LogRetrieval` that grants access to them.
+        The log buffer is configured in [In-memory log buffer and log retrieval API](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#in-memory-log-buffer-and-log-retrieval-api).
     - Added a graph endpoint that returns the triple count of a graph.
     - Search results triggered by the Explore user interface are ranked.
-        The ranking can be turned off with `store.searchRanking: false`.
+        The ranking can be turned off with `store.searchRanking: false`, see [Store configuration](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#store-configuration).
+    - Added `proxy.serviceClausesEnabled` (default `true`), which turns off the execution of `SERVICE` clauses when set to `false`, see [SPARQL endpoints](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#sparql-endpoints).
 
 **v26.3.0 of Explore introduces the following changes:**
 
@@ -341,14 +359,23 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
         Only there does OpenAI serve tool calls together with a reasoning effort; on chat completions, its newer models answered every Companion request with a `400`.
     - A reasoning effort of a named model that the provider does not know is left out instead of failing the call.
         Mistral knows only `none` and `high`.
+    - Every chat provider has a default model, so an installation that sets only an API key no longer answers with the Spring AI default `gpt-5-mini`.
+        Explore logs the default provider and model once at startup.
+        The defaults are:
+        - OpenAI: `spring.ai.openai.responses.model` defaults to `gpt-6.2-sol`.
+        - OpenRouter: `spring.ai.openrouter.responses.model` defaults to `anthropic/claude-sonnet-5.5`, with the reasoning effort `low`.
+        - Anthropic: `spring.ai.anthropic.chat.model` defaults to `claude-sonnet-5-5`.
+        - Mistral AI: `spring.ai.mistralai.chat.model` defaults to `mistral-large-4-0`.
+        - Ollama: `spring.ai.ollama.chat.model` defaults to `qwen3.8:27b`.
+    - The MCP tool `resource_search` reads the symmetric concise bounded description (CBD) of a resource.
 - **Query Catalog:**
     - The query editor shows the full query label as its title, with breadcrumbs that include the catalog label.
 - **SHACL:**
-    - Selectable resources keep the `ORDER BY` of the `uiQuery` in all editors.
     - Long Markdown literals are truncated in resource views, preserving their Markdown formatting.
-    - The property shapes **EditorialNote**, **ScopeNote** and **HistoryNote** use the path `skos:scopeNote` instead of `skos:note`.
+    - The property shapes **ScopeNote**, **HistoryNote** and **EditorialNote** use the paths `skos:scopeNote`, `skos:historyNote` and `skos:editorialNote` instead of `skos:note`, see the [Migration Notes](#eccenca-explore).
+    - The validation report lists violations as cards instead of a paginated table.
     - Deprecated the SHACL placeholder `shuiMainResource`, see the [Migration Notes](#eccenca-explore):
-        - The SHACL save endpoint (`PUT /api/explore/resource`) no longer has a main resource.
+        - The SHACL save endpoint (`PUT /dataplatform/api/explore/resource`) no longer has a main resource.
         - `{{shuiMainResource}}` in SHUI query templates resolves to the same value as `{{shuiResource}}`, also in value queries and charts of SHACL forms.
         - Versioning writes one change set per top-most resource of a save.
             Sub-resources (`sh:node`) are grouped with their parent.
@@ -356,18 +383,26 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
         - Workflow trigger widgets in sub-shapes still send the resource the form is opened on, not the sub-resource.
         - Only resources with actual changes trigger workflows on save.
             Saving without edits no longer starts them.
+- **Business Knowledge Editor:**
+    - Removed redundant query invalidations when a visualization is saved.
 - **Other:**
-    - Added support for GraphDB 11.5.3.
+    - Added support for GraphDB 11.5.3 and Tentris 1.1.
+    - Upgraded to Spring Boot 4.2.0, Spring AI 2.1.0 and Jena 6.3.0.
+    - Improved the checks of the IRI when a new graph is created.
+    - Several accessibility improvements.
+    - Marketplace pages inside Explore are reflected in the URL and can be bookmarked or shared.
+    - The **Manage graph** dialog uses the common file upload component.
+    - `skos:notation` is part of the default `proxy.labelProperties`, see the [Migration Notes](#eccenca-explore).
+        It is used as the title of a resource only when no `skos:prefLabel`, `rdfs:label`, `dct:title` or `sh:name` exists, is matched by search and is part of the full text search index.
 
 **v26.3.0 of Explore ships the following fixes:**
 
 - Access condition details and entered values stay visible when saving fails.
-- The **Manage graph** dialog uses Uppy for loading files.
 - Pagination labels are translated into the selected user interface language.
 - Fixed the rewriting of SPARQL queries, which removed group braces under certain conditions.
 - The stable export of the graph store failed on graphs that contain a malformed RDF collection.
     The export falls back to a version that tolerates such lists but is not byte-stable.
-- The dialog for a new graph no longer closes when the graph URI options are opened.
+- The dialog for a new graph no longer closes when the graph IRI options are opened.
 - Access control: the **Dynamic access condition** field was editable in view mode.
     **Cancel** now discards unsaved changes in the field.
 - Access control: the **Dynamic access condition** editor is shown as disabled in view mode.
@@ -375,12 +410,18 @@ We are pleased to announce the release of Explore v26.3, which adds log reading 
 - Business Knowledge Editor:
     - Removing a node from the visualization kept pending links to it, which were saved although they were not shown.
     - Deleting a visualization stored in a catalog graph other than the default query catalog had no effect.
-    - Removed redundant query invalidations when a visualization is saved.
-- The **Add column** menu shows cached facets with a warning while the facets that are not stale refresh.
+    - Existing connections were shown in the wrong direction for reverse property shapes.
+    - Relations from value queries without a graph were not shown.
+    - A visualization with nodes that have no shape could not be saved.
+- SHACL forms respect the write permissions on graphs better.
+- The **Add column** menu showed no facets while stale facets were refreshing.
+    It now shows the cached facets with a warning.
 - Selecting a value in the column filter closed the whole filter overlay.
     The overlay now stays open.
 - Fixed issues with the MCP re-authentication in the OAuth discovery.
-- Markdown property shapes: the code editor updates its intent without a rerender.
+- Group write assignments of dynamic access conditions did not apply.
+- The search and the list of access conditions returned at most 100 access conditions.
+- Titles of system resources could not be resolved when `resolveTitlesFallbackToOverallContext` was set to `false` in the configuration of an application view.
 
 ## eccenca Marketplace v26.3.2
 
@@ -681,15 +722,61 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 
 ### eccenca Explore
 
-- **SHACL placeholder `shuiMainResource`:** The placeholder is deprecated and resolves to the same value as `{{shuiResource}}`.
+- **Backup:** Create a backup before the upgrade, for example with cmemc:
+
+    ```bash
+    cmemc admin store export backup.zip
+    ```
+
+- **New actions and bootstrap data:** 26.3 adds the actions `:LogRetrieval` and `:Explore-Companion-Admin` and updates the shipped vocabularies.
+    Update the bootstrap data after the upgrade, for example with cmemc:
+
+    ```bash
+    cmemc admin store bootstrap --import
+    ```
+
+    Reading, exporting and deleting the conversations of all users in the **History** tab of **Companion management**, and backing them up and restoring them, now needs `:Explore-Companion-Admin`.
+    Users who did this with `:Explore-Companion-Manage` alone need the new action, see [Access Conditions](../../../deploy-and-configure/configuration/access-conditions/index.md).
+
+- **SHACL placeholder `shuiMainResource`:** The placeholder is deprecated and resolves to the same value as `{{shuiResource}}`, to allow a soft migration.
+    Queries that still use it will fail in a future release.
     SHUI query templates, value queries and charts that rely on `{{shuiMainResource}}` pointing to the resource the form is opened on need to be checked.
+    The following query lists where the placeholder is used; it scans all graphs, so limit it to the shape graphs on large deployments:
+
+    ```sparql
+    SELECT ?g ?s ?p
+    WHERE {
+      GRAPH ?g { ?s ?p ?q }
+      FILTER(isLiteral(?q) && CONTAINS(STR(?q), "shuiMainResource"))
+    }
+    ```
+
+    Use `{{shuiResource}}` instead.
+    In sub-shapes, determine the parent resource inside the query.
+
 - **Workflows triggered on save:** Workflows that are triggered on save with the resource as payload start once for every saved resource, including changed sub-resources, and no longer start when a resource is saved without edits.
-- **SKOS note property shapes:** The property shapes **EditorialNote**, **ScopeNote** and **HistoryNote** use the path `skos:scopeNote` instead of `skos:note`.
+- **SKOS note property shapes:** The property shapes **ScopeNote**, **HistoryNote** and **EditorialNote** wrote their values to the generic `skos:note`.
+    They now use `skos:scopeNote`, `skos:historyNote` and `skos:editorialNote`, so notes created with them earlier are shown as generic notes.
+    The following query lists resources with generic notes; it scans all graphs, so limit it to the graphs edited with the SKOS or OWL shapes on large deployments:
+
+    ```sparql
+    PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    SELECT ?g ?s (COUNT(?note) AS ?notes)
+    WHERE { GRAPH ?g { ?s skos:note ?note } }
+    GROUP BY ?g ?s
+    ```
+
+    Consider moving these notes to the more specific property.
+
+- **Label properties:** `skos:notation` was added to the default `proxy.labelProperties`, which Explore also uses to build its search indexes.
+    Installations that customize `proxy.labelProperties`, usually in `application.yml`, should consider adding `skos:notation` and refreshing custom indexes, see [SPARQL endpoints](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#sparql-endpoints).
+    Installations with the default need no change.
 - **Companion with OpenAI or OpenRouter:** `spring.ai.openai.chat.api` and `spring.ai.openrouter.chat.api` default to `responses`.
     The settings move from `spring.ai.<provider>.chat` to `spring.ai.<provider>.responses`, and `max-tokens` becomes `max-output-tokens`.
-    Set the value `chat-completions` to keep the previous endpoint and keys, for example for an OpenAI compatible gateway or a local server without a Responses API.
-- **Companion with Anthropic:** The maximum answer length is set with `spring.ai.anthropic.chat.max-tokens` instead of `spring.ai.anthropic.chat.options.max-tokens`, and defaults to `32000`.
-    Move an override of the former key to the new one, otherwise it no longer takes effect.
+    Set the value `chat-completions` to keep the previous endpoint and keys, for example for Ollama, LiteLLM or another OpenAI compatible gateway without a Responses API.
+    Anthropic and `chat-completions` keep `max-tokens`.
+- **Companion with OpenRouter:** OpenRouter has a configuration of its own and is no longer configured through `spring.ai.openai` with the OpenRouter base URL.
+    Set `spring.ai.model.chat: openrouter`, move the API key to `spring.ai.openrouter.api-key`, and move the settings to `spring.ai.openrouter.responses`, see [OpenRouter](../../../deploy-and-configure/configuration/explore/dataplatform/application-full.md#openrouter).
 
 ### eccenca Marketplace
 
