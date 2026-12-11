@@ -136,6 +136,6 @@ With the eccenca Corporate Memory Power-BI-Connector you can load data from SELE
         - It is recommended to rename this automatic generated name to a more speaking one. Right click on “Invoked Function” or select “Invoked Function” and press F2.
         - Rename the table (e.g. to “_search via regex match”). Click “Close & Apply“ to save changes.
         ![regex-search](22-1-3-regex-search.png)
-        ???+ hint
+        ???+ tip
             You can call the function multi times with different parameter values to get different result tables into Power BI.
         - Start using your data in transformations, dashboards and analytics

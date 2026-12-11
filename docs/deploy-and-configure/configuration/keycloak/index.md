@@ -71,7 +71,7 @@ This is configured in the Explore backend (DataPlatform) configuration or as an 
 
 To import a pre-configured `cmem` client for using the web interface, follow these steps:
 
-!!! quote inline end ""
+!!! info inline end ""
 
     ![Dialog import cmem client](import-client-cmem.png)
 
