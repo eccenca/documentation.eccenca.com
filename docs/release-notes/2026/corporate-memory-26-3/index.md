@@ -49,7 +49,7 @@ This release delivers the following component versions:
 - [eccenca Corporate Memory 26.3.0](#eccenca-corporate-memory-2630)
     - [eccenca DataIntegration v26.3.0](#eccenca-dataintegration-v2630)
     - [eccenca Explore v26.3.0](#eccenca-explore-v2630)
-    - [eccenca Marketplace v26.3.2](#eccenca-marketplace-v2632)
+    - [eccenca Marketplace v26.3.3](#eccenca-marketplace-v2633)
     - [eccenca Corporate Memory Control (cmemc) v26.3.0](#eccenca-corporate-memory-control-cmemc-v2630)
     - eccenca Graph Insights v20.1.0
     - eccenca n8n Community Node v0.4.2
@@ -423,10 +423,16 @@ We are pleased to announce the release of Explore v26.3, which reworks Companion
 - The search and the list of access conditions returned at most 100 access conditions.
 - Titles of system resources could not be resolved when `resolveTitlesFallbackToOverallContext` was set to `false` in the configuration of an application view.
 
-## eccenca Marketplace v26.3.2
+## eccenca Marketplace v26.3.3
 
 We are excited to announce the release of eccenca Marketplace v26.3, which resolves version constraints between packages on publishing and installation, adds a view of the packages installed in Corporate Memory together with their update status, and lets project packages ship Explore application views.
 The settings of the service are described in [Marketplace configuration](../../../deploy-and-configure/configuration/marketplace/index.md), and the manifest fields in [Development and Publication of Marketplace Packages](../../../develop/marketplace-packages/development/index.md#manifest).
+
+**v26.3.3 of Marketplace adds the following new features:**
+
+- The `version_constraint` of a dependency accepts `==`.
+    On a marketplace package dependency, `==x.y.z` is satisfied by that release and its packaging revisions, of which the newest is installed, and `==x.y.z-N` by that packaging revision alone.
+    On a Python package dependency, `==x.y` requires exactly that version.
 
 **v26.3.2 of Marketplace ships the following security updates:**
 
