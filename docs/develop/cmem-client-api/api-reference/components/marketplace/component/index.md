@@ -30,7 +30,7 @@ facade delegates to them.
 **Attributes:**
 
 - [**LICENSE_HEADER**](#cmem_client.components.marketplace.component.LICENSE_HEADER) – Header carrying the encrypted license on outbound marketplace requests.
-- [**MARKETPLACE_CACHE_DIR**](#cmem_client.components.marketplace.component.MARKETPLACE_CACHE_DIR) –
+- [**MARKETPLACE_CACHE_DIR**](#cmem_client.components.marketplace.component.MARKETPLACE_CACHE_DIR) – Default cache directory: ``eccenca-marketplace`` in ``XDG_CACHE_HOME``, None without that and a home directory.
 
 ## `LICENSE_HEADER` {#cmem_client.components.marketplace.component.LICENSE_HEADER}
 
@@ -43,8 +43,10 @@ Header carrying the encrypted license on outbound marketplace requests.
 ## `MARKETPLACE_CACHE_DIR` {#cmem_client.components.marketplace.component.MARKETPLACE_CACHE_DIR}
 
 ```python
-MARKETPLACE_CACHE_DIR = xdg_cache_home() / 'eccenca-marketplace'
+MARKETPLACE_CACHE_DIR = _default_cache_dir()
 ```
+
+Default cache directory: ``eccenca-marketplace`` in ``XDG_CACHE_HOME``, None without that and a home directory.
 
 ## `Marketplace` {#cmem_client.components.marketplace.component.Marketplace}
 
@@ -62,7 +64,7 @@ and writing downloaded content to the filesystem.
 
 - **_client** (<code>[Client](../../../client/index.md#cmem_client.client.Client)</code>) – The Corporate Memory client instance used for HTTP communication.
 - **_marketplace_url** (<code>[HttpUrl](../../../models/url/index.md#cmem_client.models.url.HttpUrl)</code>) – Default marketplace server URL for package operations.
-- **_cache_dir** (<code>Path | None</code>) – Directory to use for cached downloads.
+- **_cache_dir** (<code>Path | None</code>) – Directory to use for cached downloads, or None to disable caching.
 
 **Functions:**
 
@@ -70,12 +72,17 @@ and writing downloaded content to the filesystem.
 - [**download_package**](#cmem_client.components.marketplace.component.Marketplace.download_package) – Download a package from the marketplace server to a specified directory.
 - [**get_available_packages**](#cmem_client.components.marketplace.component.Marketplace.get_available_packages) – Get the available packages from the marketplace server.
 - [**get_available_packages_page**](#cmem_client.components.marketplace.component.Marketplace.get_available_packages_page) – Get a filtered, sorted and paginated page of packages from the marketplace server.
+- [**get_configured_marketplaces**](#cmem_client.components.marketplace.component.Marketplace.get_configured_marketplaces) – List the marketplaces the local marketplace is configured to install from.
 - [**get_dependencies_from_package**](#cmem_client.components.marketplace.component.Marketplace.get_dependencies_from_package) – Get the dependencies declared by a package version.
 - [**get_health**](#cmem_client.components.marketplace.component.Marketplace.get_health) – Report version and health of the local marketplace, the one beside Corporate Memory.
+- [**get_install_source**](#cmem_client.components.marketplace.component.Marketplace.get_install_source) – Tell which marketplace `install_package()` takes a package from by default.
 - [**get_manifest_from_package**](#cmem_client.components.marketplace.component.Marketplace.get_manifest_from_package) – Get the manifest of a package version.
 - [**get_marketplace_keycloak_token**](#cmem_client.components.marketplace.component.Marketplace.get_marketplace_keycloak_token) – Get the marketplace keycloak token from the marketplace server provided keycloak instance.
+- [**get_name**](#cmem_client.components.marketplace.component.Marketplace.get_name) – Get the name the marketplace server gives itself.
 - [**get_package**](#cmem_client.components.marketplace.component.Marketplace.get_package) – Get the metadata of a single package from the marketplace server.
 - [**get_versions_from_package**](#cmem_client.components.marketplace.component.Marketplace.get_versions_from_package) – Get the available versions of a package from the marketplace server.
+- [**install_package**](#cmem_client.components.marketplace.component.Marketplace.install_package) – Let the local marketplace install a package into Corporate Memory.
+- [**install_package_archive**](#cmem_client.components.marketplace.component.Marketplace.install_package_archive) – Let the local marketplace install a package archive into Corporate Memory.
 - [**set_license_token**](#cmem_client.components.marketplace.component.Marketplace.set_license_token) – Set the license token (``x-eccenca-auth``) to send to a marketplace target.
 - [**upload_package**](#cmem_client.components.marketplace.component.Marketplace.upload_package) – Upload a local package to the marketplace server.
 
@@ -83,7 +90,10 @@ and writing downloaded content to the filesystem.
 
 - **client** (<code>[Client](../../../client/index.md#cmem_client.client.Client)</code>) – The Corporate Memory client instance.
 - **marketplace_url** (<code>[HttpUrl](../../../models/url/index.md#cmem_client.models.url.HttpUrl) | str</code>) – Default marketplace server URL. Defaults to the public eccenca Marketplace.
-- **cache_dir** (<code>Path | None</code>) – Directory to use for cached downloads. If set to None, caching is disabled.
+- **cache_dir** (<code>Path | None</code>) – Directory to use for cached downloads. Defaults to ``eccenca-marketplace`` in
+``XDG_CACHE_HOME``. The cache is used on a best-effort basis: it is created on the first
+download, and a download falls back to a temporary directory when it cannot be written.
+If set to None, caching is disabled and the cache directory is never accessed.
 - **credentials** (<code>[BaseCredentials](../../../models/credentials/index.md#cmem_client.models.credentials.BaseCredentials) | None</code>) – The credentials used to authenticate with the marketplace server. Setting this attribute
 is needed for write operations on the server.
 - **timeout** (<code>int</code>) – The timeout to wait for a response from the marketplace server. Defaults to 30 seconds.
@@ -97,7 +107,9 @@ attached as ``x-eccenca-auth`` to outbound requests. Defaults to
 cache_dir: Path | None
 ```
 
-Get the cache directory.
+Get the cache directory, or None if caching is disabled.
+
+The directory may not exist yet: it is created on the first download which uses it.
 
 ### `credentials` {#cmem_client.components.marketplace.component.Marketplace.credentials}
 
@@ -138,16 +150,22 @@ requested package version. If no version is specified, downloads the latest
 available version. The package is saved with the naming convention:
 {package_id}-v{version}.cpa
 
-If the package already exists in the cache, it will be reused instead of
-re-downloading.
+Without a path, the package is taken from the cache directory if it is there, and a
+downloaded package is stored in it. The cache is optional: when it is disabled
+(``cache_dir`` is None, or ``use_cache`` is False) or cannot be written, the package is
+downloaded into a temporary directory of this component instead, which is removed when
+the component is garbage collected or the interpreter exits.
 
 **Parameters:**
 
 - **package_id** (<code>PackageIdentifier</code>) – Marketplace package identifier (e.g., "semanticarts-gist-vocab").
 - **path** (<code>Path | None</code>) – Target directory where the package will be saved. If None, uses the
-cache directory. Must be a directory, not a file path.
+cache directory or a temporary directory. Must be a directory, not a file path.
 - **package_version** (<code>PackageVersionIdentifier | None</code>) – Specific version to download. If None, downloads the latest version.
-- **use_cache** (<code>bool</code>) – If True, use cached version if available instead of downloading.
+- **use_cache** (<code>bool</code>) – If True, reuse a package which is already there instead of downloading it.
+If False, the package is always downloaded, and without a path the cache
+
+directory is neither read nor written.
 
 **Returns:**
 
@@ -156,7 +174,8 @@ cache directory. Must be a directory, not a file path.
 
 **Raises:**
 
-- <code>MarketplaceReadError</code> – If the marketplace server request fails or the package/version is not found.
+- <code>MarketplaceReadError</code> – If the marketplace server request fails, the package/version is not found,
+or no temporary directory can be created for the download.
 
 ### `get_available_packages` {#cmem_client.components.marketplace.component.Marketplace.get_available_packages}
 
@@ -201,6 +220,25 @@ the language filter unset.
 
 - <code>MarketplaceReadError</code> – If the marketplace server request fails.
 
+### `get_configured_marketplaces` {#cmem_client.components.marketplace.component.Marketplace.get_configured_marketplaces}
+
+```python
+get_configured_marketplaces()
+```
+
+List the marketplaces the local marketplace is configured to install from.
+
+These are the marketplaces `install_package()` accepts as `marketplace_url`, in
+the configured order. The local marketplace itself is not among them.
+
+**Returns:**
+
+- <code>list[[HttpUrl](../../../models/url/index.md#cmem_client.models.url.HttpUrl)]</code> – The URLs of the configured marketplaces, none if there is none configured.
+
+**Raises:**
+
+- <code>MarketplaceReadError</code> – If the local marketplace cannot be asked.
+
 ### `get_dependencies_from_package` {#cmem_client.components.marketplace.component.Marketplace.get_dependencies_from_package}
 
 ```python
@@ -237,6 +275,31 @@ serves as its health probe; the configured `marketplace_url` does not matter her
 
 - <code>[MarketplaceStatus](../../../models/status/index.md#cmem_client.models.status.MarketplaceStatus)</code> – The status of the local marketplace: UP with its version, or DOWN with the
 - <code>[MarketplaceStatus](../../../models/status/index.md#cmem_client.models.status.MarketplaceStatus)</code> – error of a failing request, instead of raising.
+
+### `get_install_source` {#cmem_client.components.marketplace.component.Marketplace.get_install_source}
+
+```python
+get_install_source(package_id)
+```
+
+Tell which marketplace `install_package()` takes a package from by default.
+
+Follows the rule of the local marketplace: a package it hosts itself is installed
+from there, any other package from the first marketplace it is configured with.
+
+**Parameters:**
+
+- **package_id** (<code>PackageIdentifier</code>) – Marketplace package identifier.
+
+**Returns:**
+
+- <code>[HttpUrl](../../../models/url/index.md#cmem_client.models.url.HttpUrl)</code> – The URL of the local marketplace if it hosts the package, otherwise the URL
+- <code>[HttpUrl](../../../models/url/index.md#cmem_client.models.url.HttpUrl)</code> – of the first marketplace it is configured with.
+
+**Raises:**
+
+- <code>MarketplaceReadError</code> – If the local marketplace cannot be asked, or neither
+hosts the package nor is configured with another marketplace.
 
 ### `get_manifest_from_package` {#cmem_client.components.marketplace.component.Marketplace.get_manifest_from_package}
 
@@ -284,6 +347,32 @@ When no credentials parameter is given, it uses the class attribute of the marke
 **Raises:**
 
 - <code>MarketplaceAuthError</code> – If no token could be provided.
+
+### `get_name` {#cmem_client.components.marketplace.component.Marketplace.get_name}
+
+```python
+get_name(timeout=None)
+```
+
+Get the name the marketplace server gives itself.
+
+Reads `api/info` of the marketplace at the configured `marketplace_url`, which
+needs no authentication. This is the name the user interface of a marketplace
+shows for the marketplaces it offers as package sources.
+
+**Parameters:**
+
+- **timeout** (<code>float | None</code>) – Seconds to wait for the answer. If None, the timeout of the
+component is used.
+
+**Returns:**
+
+- <code>str</code> – The name of the marketplace.
+
+**Raises:**
+
+- <code>MarketplaceReadError</code> – If the marketplace server request fails or times out,
+or the response names no marketplace.
 
 ### `get_package` {#cmem_client.components.marketplace.component.Marketplace.get_package}
 
@@ -341,6 +430,75 @@ are added per-request by the individual methods that require them.
 **Returns:**
 
 - <code>Client</code> – The httpx.Client instance configured for the marketplace component.
+
+### `install_package` {#cmem_client.components.marketplace.component.Marketplace.install_package}
+
+```python
+install_package(package_id, package_version=None, marketplace_url=None, replace=False, force_dependencies=False)
+```
+
+Let the local marketplace install a package into Corporate Memory.
+
+The installation is run by the marketplace beside Corporate Memory, the one at
+`client.config.url_marketplace`, on behalf of the account of this client. This
+component only sends the request, so the configured `marketplace_url` and the
+cache directory do not matter here. Unlike
+`client.marketplace_packages.import_item()`, nothing is downloaded or resolved by
+this client, and `client.marketplace_packages` is not refreshed afterwards.
+
+Without a marketplace URL, a package the local marketplace hosts itself is taken
+from there, any other package from the first marketplace it is configured with.
+
+**Parameters:**
+
+- **package_id** (<code>PackageIdentifier</code>) – Marketplace package identifier.
+- **package_version** (<code>PackageVersionIdentifier | None</code>) – The version to install. If None, the latest version is installed.
+- **marketplace_url** (<code>[HttpUrl](../../../models/url/index.md#cmem_client.models.url.HttpUrl) | str | None</code>) – The marketplace to install from, one of those the local
+marketplace is configured with. If None, the local marketplace chooses.
+- **replace** (<code>bool</code>) – Replace the package if it is installed already.
+- **force_dependencies** (<code>bool</code>) – Upgrade or downgrade installed dependencies which violate a
+version constraint, and install although an installed package is broken by it.
+
+**Returns:**
+
+- <code>[PackageInstallation](../../../models/package/index.md#cmem_client.models.package.PackageInstallation)</code> – The identifier of the installed package and the installed packages the
+- <code>[PackageInstallation](../../../models/package/index.md#cmem_client.models.package.PackageInstallation)</code> – installation broke.
+
+**Raises:**
+
+- <code>MarketplacePackagesImportError</code> – If the marketplace refused or failed the
+installation, or could not be reached.
+
+### `install_package_archive` {#cmem_client.components.marketplace.component.Marketplace.install_package_archive}
+
+```python
+install_package_archive(path, replace=False, force_dependencies=False)
+```
+
+Let the local marketplace install a package archive into Corporate Memory.
+
+The archive is uploaded to the marketplace beside Corporate Memory, the one at
+`client.config.url_marketplace`, which installs it on behalf of the account of this
+client. The marketplace package dependencies of the archive are installed from the
+packages that marketplace hosts itself. `client.marketplace_packages` is not
+refreshed afterwards.
+
+**Parameters:**
+
+- **path** (<code>Path</code>) – Path of the package archive (.cpa) to install.
+- **replace** (<code>bool</code>) – Replace the package if it is installed already.
+- **force_dependencies** (<code>bool</code>) – Upgrade or downgrade installed dependencies which violate a
+version constraint, and install although an installed package is broken by it.
+
+**Returns:**
+
+- <code>[PackageInstallation](../../../models/package/index.md#cmem_client.models.package.PackageInstallation)</code> – The identifier of the installed package and the installed packages the
+- <code>[PackageInstallation](../../../models/package/index.md#cmem_client.models.package.PackageInstallation)</code> – installation broke.
+
+**Raises:**
+
+- <code>MarketplacePackagesImportError</code> – If the archive cannot be read, or the
+marketplace refused or failed the installation, or could not be reached.
 
 ### `license_issuer_url` {#cmem_client.components.marketplace.component.Marketplace.license_issuer_url}
 
