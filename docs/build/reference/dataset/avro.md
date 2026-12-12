@@ -27,7 +27,7 @@ Avro supports **schema evolution** and **efficient serialization**, enabling Spa
 
 ### Example
 
-An Avro dataset in CMEM Build might look conceptually like this:
+An Avro dataset in eccenca Corporate Memory's Build component might look conceptually like this:
 
 | transaction_id | customer_id | amount | timestamp          |
 |----------------|-------------|--------|------------------|

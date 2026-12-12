@@ -12,7 +12,7 @@ tags:
 
 
 
-The Knowledge Graph plugin is a dataset for reading and writing RDF to a knowledge graph embedded in Corporate Memory.
+The Knowledge Graph plugin is a dataset for reading and writing RDF to a knowledge graph embedded in eccenca Corporate Memory.
 
 ## Description
 
