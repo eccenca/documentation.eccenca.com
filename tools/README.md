@@ -17,6 +17,6 @@ supported entry points and pass the right options.
 | `check-zensical-output` | `task check:output` | Inspect the built `site/` and fail if a feature we reimplemented for Zensical regressed |
 | `image-widths` | `task check:images` | List raster images that print below 150 ppi in pages that are not generated; `--fix` writes the `width="NN%"` their pixels support in the 16 cm print column |
 | `localize-bundle-assets` | `task build` | Rewrite the third-party asset URLs Zensical bakes into its JavaScript bundle to the vendored copies |
-| `update-icons` | `task update:icons` | Fetch the eccenca icon set from the gui-elements repository |
+| `update-icons` | `task update:icons` | Fetch the eccenca icon set from the gui-elements repository; icons added by hand are kept |
 | `update-di-reference` | `task update:di-reference` | Generate the task and operator reference pages from a running Corporate Memory |
 | `update-integrations` | `task update:integrations` | Render the integrations page from `data/integrations.yml` |
