@@ -170,7 +170,7 @@ The email text message
 
 ### With HTML formatting
 
-When enabled, the email text message will be HTML formatted. Otherwise, it's treated as plain text.
+When enabled, the email text message will be HTML formatted; otherwise, plain text.
 
 - ID: `withHTMLFormatting`
 - Datatype: `boolean`

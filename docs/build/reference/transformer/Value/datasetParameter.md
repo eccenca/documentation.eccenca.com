@@ -1,6 +1,6 @@
 ---
 title: "Dataset parameter"
-description: "Reads a meta data parameter from a dataset in Corporate Memory. If authentication is enabled, workbench.superuser must be configured."
+description: "Reads a meta data parameter from a dataset in eccenca Corporate Memory. If authentication is enabled, workbench.superuser must be configured."
 icon: octicons/cross-reference-24
 tags:
     - TransformOperator
@@ -12,7 +12,7 @@ tags:
 
 
 
-Reads a meta data parameter from a dataset in Corporate Memory. If authentication is enabled, workbench.superuser must be configured.
+Reads a meta data parameter from a dataset in eccenca Corporate Memory. If authentication is enabled, workbench.superuser must be configured.
 
 
 ## Parameter

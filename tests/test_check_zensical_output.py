@@ -97,3 +97,60 @@ def test_check_redirects_fails_without_redirect_maps(tmp_path):
 
     assert len(guard.failures) == 1
     assert "no redirect_maps" in guard.failures[0]
+
+
+def release_notes(docs, years):
+    """Write the `.pages` files of a release notes section, newest first"""
+    section = docs / "release-notes"
+    section.mkdir(parents=True)
+    (section / ".pages").write_text(
+        "nav:\n" + "".join(f'    - "{year}": "{year}"\n' for year in years), encoding="utf-8"
+    )
+    for year, releases in years.items():
+        (section / year).mkdir()
+        (section / year / ".pages").write_text(
+            "nav:\n" + "".join(f"    - {label}: {slug}\n" for label, slug in releases), encoding="utf-8"
+        )
+
+
+def redirect_config(tmp_path, target):
+    path = tmp_path / "mkdocs.yml"
+    maps = f"        release-notes/index.md: {target}\n"
+    path.write_text("plugins:\n  - redirects:\n      redirect_maps:\n" + maps, encoding="utf-8")
+    return path
+
+
+YEARS = {
+    "2026": [("v26.3.0", "corporate-memory-26-3"), ("v26.2.8", "corporate-memory-26-2")],
+    "2025": [("v25.3.4", "corporate-memory-25-3")],
+}
+
+
+def test_newest_release_notes_follows_the_pages_order(tmp_path):
+    """Test that the newest release notes are the first entry of the first year"""
+    release_notes(tmp_path, YEARS)
+    assert guard.newest_release_notes(tmp_path) == "release-notes/2026/corporate-memory-26-3/index.md"
+
+
+def test_check_latest_release_notes_accepts_the_newest(tmp_path):
+    """Test that a redirect to the newest release notes passes"""
+    release_notes(tmp_path / "docs", YEARS)
+    config = redirect_config(tmp_path, "release-notes/2026/corporate-memory-26-3/index.md")
+    guard.check_latest_release_notes(config, tmp_path / "docs")
+    assert guard.failures == []
+
+
+def test_check_latest_release_notes_rejects_an_older_release(tmp_path):
+    """Test that a redirect left on the previous release fails"""
+    release_notes(tmp_path / "docs", YEARS)
+    config = redirect_config(tmp_path, "release-notes/2026/corporate-memory-26-2/index.md")
+    guard.check_latest_release_notes(config, tmp_path / "docs")
+    assert len(guard.failures) == 1
+    assert "corporate-memory-26-3" in guard.failures[0]
+
+
+def test_check_latest_release_notes_rejects_a_missing_redirect(tmp_path, config):
+    """Test that a configuration without the stable link fails"""
+    release_notes(tmp_path / "docs", YEARS)
+    guard.check_latest_release_notes(config, tmp_path / "docs")
+    assert len(guard.failures) == 1

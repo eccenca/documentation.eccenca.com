@@ -20,9 +20,9 @@ This plugin **parses and normalizes geolocations**.
 
 The term "geolocation" means two things. Usually, it is used primarily as a noun referring to the **process** or technique of _determining the physical location_ of a person or an item, e.g. by means of GPS or IP addresses. On the other hand – and this is the meaning of the word that _we_'ll use – it is also used to describe the _actual location_ that is identified.
 
-In short: For our purposes, the term "geolocation" won't be the act of _geoloca**ting**_, but the _outcome_ of this act: the _geoloca**tion**_, the physical or actual _location_.
+In short: For our purposes, the term "geolocation" is not the act of _geoloca**ting**_, but the _outcome_ of this act: the _geoloca**tion**_, the physical or actual _location_.
 
-This plugin takes thus a given geolocation and normalizes it into a standard-conforming geolocation. This is the same principle as in the parsing and normalization of _geocoordinates_, but with the difference that, now, the input isn't numerical, but textual. A geolocation is, in our case, one of the following input possibilities: A **continent**, a **country**, a **state** or a **city**.
+This plugin takes thus a given geolocation and normalizes it into a standard-conforming geolocation. This is the same principle as in the parsing and normalization of _geocoordinates_, but with the difference that, now, the input is textual rather than numerical. A geolocation is, in our case, one of the following input possibilities: A **continent**, a **country**, a **state** or a **city**.
 
 ## How does this plugin work?
 
@@ -52,7 +52,7 @@ The `continent` parameter refers to a _continent code_. Although these contintne
 | Asia          | AS   |                                                                   |
 | Europe        | EU   |                                                                   |
 | North America | NA   |                                                                   |
-| Oceania       | OC   | We don't use the alternative `UA`                                 |
+| Oceania       | OC   | The alternative `UA` is not used                                  |
 | South America | SA   |                                                                   |
 
 ##### Country and Numeric Country

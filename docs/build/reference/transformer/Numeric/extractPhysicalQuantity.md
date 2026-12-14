@@ -1,6 +1,6 @@
 ---
 title: "Extract physical quantity"
-description: "Extracts physical quantities, such as length or weight values. Values are expected to be formatted as `{Number}{UnitPrefix}{Symbol}` and are converted to the base unit."
+description: "Extracts physical quantities, such as length or weight values. Values are expected to be formatted as '{Number}{UnitPrefix}{Symbol}' and are converted to the base unit."
 icon: octicons/cross-reference-24
 tags:
     - TransformOperator
