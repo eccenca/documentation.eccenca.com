@@ -64,8 +64,7 @@ ORDER BY ASC(?groupOrder) ASC(?propertyOrder)
     shui:selectResultTemplateBody """{% set group = \"empty\" %}{% for result in results %}{% if group !=  result.group %}{% set group = result.group %}
 ## {{ group }}
 
-!!! info
-    {{result.groupcomment}}{% endif %}
+{{result.groupcomment}}{% endif %}
 
 ### {{ result.property }}
 
@@ -133,9 +132,7 @@ ORDER BY ASC(?groupOrder) ASC(?propertyOrder)
     shui:selectResultTemplateBody """{% set group = \"empty\" %}{% for result in results %}{% if group !=  result.group %}{% set group = result.group %}
 ## {{ group }}
 
-!!! info
-
-    {{result.groupcomment}}{% endif %}
+{{result.groupcomment}}{% endif %}
 
 ### {{ result.property }}
 
