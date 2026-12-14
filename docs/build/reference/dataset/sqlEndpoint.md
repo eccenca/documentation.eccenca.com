@@ -70,7 +70,7 @@ Conceptually, these tables can be **consumed by other workflows or plugins** wit
 | Querying                        | SQL / JDBC queries                                                                                    | Optional SQL for filtering/projection                               | Handled via workflow transformations in Spark                           |
 | Caching                         | Optional in-memory caching                                                                            | Handled by Spark                                                    | Handled by Spark                                                        |
 | Integration with workflows      | Directly exposes workflow outputs                                                                     | Consumed as a Spark-optimized dataset                               | Consumed as a Spark-optimized dataset                                   |
-| Best use case in CMEM workflows | Queryable exposure of workflow or transformation results for external clients or downstream workflows | Ingesting structured Hive tables with optional filtering/projection | Ingesting row-oriented sequence files, often for large-scale processing |
+| Best use case in eccenca Corporate Memory workflows | Queryable exposure of workflow or transformation results for external clients or downstream workflows | Ingesting structured Hive tables with optional filtering/projection | Ingesting row-oriented sequence files, often for large-scale processing |
 
 
 ## Parameter

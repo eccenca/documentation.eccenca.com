@@ -40,7 +40,7 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Execute Catalog Query](cmem_plugin_querycatalog-ExecuteCatalogQuery.md) | Run a query stored in a query catalog and hand on its result. |
  | [Execute commands via SSH](cmem_plugin_ssh-Execute.md) | Execute a command on an SSH server. |
  | [Execute Instructions](cmem_plugin_llm-ExecuteInstructions.md) | Prompt a large language model once per entity and add the answer to the entity. |
- | [Execute REST requests](eccencaRestOperator.md) | REST operator that fetches and optionally merges data from a REST endpoint. It supports executing multiple requests either via input entities that each overwrite config parameters or via paging. If you only need to download a single file, the "Download file" operator might be the better option. Most features are currently only supported for JSON REST APIs. By default the output of this operator is one entity per response with a single property 'result' that holds the response body. Responses of multiple requests are merged into a single JSON array if the 'Parse JSON' operator is connected or the Accept header starts with 'application/json'. Alternatively the response/s can be written to the file of a connected file-based dataset, either as a merged JSON file (JSON dataset) or, if the dataset file ends in '.zip', one file per response inside a ZIP file. |
+ | [Execute REST requests](eccencaRestOperator.md) | Sends REST requests and returns the responses as entities or writes them to a file. |
  | [Execute Spark function](SparkFunction.md) | Applies a specified Scala function to a specified field. |
  | [Extract from PDF files](cmem_plugin_pdf_extract-pdf_extract-PdfExtract.md) | Extract text and tables from PDF files |
  | [Generate base36 IRDIs](cmem_plugin_irdi-workflow-irdi_plugin-IrdiPlugin.md) | Create unique ECLASS IRDIs. |
@@ -91,7 +91,7 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Send Mattermost messages](cmem_plugin_mattermost.md) | Post messages to Mattermost users and channels through a bot account. |
  | [Send ntfy attachment](cmem_plugin_ntfy-SendAttachment.md) | Send a file as an attachment to a topic on an ntfy server. |
  | [Send ntfy message](cmem_plugin_ntfy-SendMessage.md) | Send a push notification to a topic on an ntfy server. |
- | [Set execution variable](setExecutionVariableOperator.md) | Sets an execution variable to the first value of the (single) input and passes the input through unchanged. The variable is written to the 'execution' scope and can be read downstream as 'execution.<name>'. Only works while running inside a workflow execution. |
+ | [Set execution variable](setExecutionVariableOperator.md) | Sets an execution variable to the first value of the (single) input and passes the input through unchanged. The variable is written to the 'execution' scope. To read it downstream, prefix its name with 'execution.', for example 'execution.myVariable'. Only works while running inside a workflow execution. |
  | [Set or Overwrite parameters](cmem_plugin_parameters-ParametersPlugin.md) | Connect this task to a config port of another task in order to set or overwrite the parameter values of this task. |
  | [Set parameters](setParameters.md) | Set and overwrite parameters of a task. |
  | [SHACL validation with pySHACL](shacl-pyshacl.md) | Performs SHACL validation with pySHACL. |
@@ -116,5 +116,5 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Validate Entities](cmem_plugin_validation-validate-ValidateEntities.md) | Use a JSON schema to validate entities or a JSON dataset. |
  | [Validate Knowledge Graph](cmem_plugin_validation-validate-ValidateGraph.md) | Use SHACL shapes to validate resources in a Knowledge Graph. |
  | [Validate OWL consistency](cmem_plugin_reason-plugin_validate-ValidatePlugin.md) | Validates the consistency of an OWL ontology. |
- | [Validate XML](validateXsdOperator.md) | Validates an XML dataset against a provided XML schema (XSD) file. Any errors are written to the output. Can be used in conjunction with the `Cancel Workflow` operator in order to stop the workflow if errors have been found. |
+ | [Validate XML](validateXsdOperator.md) | Validates an XML dataset against a provided XML schema (XSD) file. Any errors are written to the output. Can be used in conjunction with the 'Cancel Workflow' operator in order to stop the workflow if errors have been found. |
  | [XSLT](xsltOperator.md) | A task that converts an XML resource via an XSLT script and writes the transformed output into a file resource. |

@@ -1,6 +1,6 @@
 ---
 title: "Execute REST requests"
-description: "REST operator that fetches and optionally merges data from a REST endpoint. It supports executing multiple requests either via input entities that each overwrite config parameters or via paging. If you only need to download a single file, the 'Download file' operator might be the better option. Most features are currently only supported for JSON REST APIs. By default the output of this operator is one entity per response with a single property 'result' that holds the response body. Responses of multiple requests are merged into a single JSON array if the 'Parse JSON' operator is connected or the Accept header starts with 'application/json'. Alternatively the response/s can be written to the file of a connected file-based dataset, either as a merged JSON file (JSON dataset) or, if the dataset file ends in '.zip', one file per response inside a ZIP file."
+description: "Sends REST requests and returns the responses as entities or writes them to a file."
 icon: octicons/cross-reference-24
 tags:
     - WorkflowTask
@@ -11,6 +11,12 @@ tags:
 <!-- This file was generated - DO NOT CHANGE IT MANUALLY -->
 
 
+
+Sends requests to a REST endpoint and returns the responses as entities or writes them to a file.
+To send multiple requests, provide parameter overrides in the input entities or use paging. Paging
+and response merging are available for JSON responses.
+
+For a single file download, consider the **Download file** operator.
 
 ## Core parameter overview
 
@@ -430,4 +436,10 @@ If this is non-empty, a property is created in the root JSON object (if it exist
 
 ## Advanced Parameter
 
-`None`
+### Fallback encoding
+
+Encoding for successful responses with a missing or empty charset, including JSON. Leave blank to use ISO-8859-1 for text/* and UTF-8 for other media types.
+
+- ID: `fallbackEncoding`
+- Datatype: `string`
+- Default Value: `None`

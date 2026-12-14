@@ -27,7 +27,7 @@ Parquet supports optimizations such as **column pruning** and **predicate pushdo
 
 ### Example
 
-A Parquet dataset in CMEM Build might look conceptually like this:
+A Parquet dataset in eccenca Corporate Memory's Build component might look conceptually like this:
 
 | transaction_id | customer_id | amount | timestamp          |
 |----------------|-------------|--------|------------------|
@@ -35,7 +35,7 @@ A Parquet dataset in CMEM Build might look conceptually like this:
 | 2              | 1002        | 200.50 | 2025-11-01 09:30 |
 | 3              | 1003        | 75.25  | 2025-11-01 11:20 |
 
-This dataset could be stored in a file `transactions.parquet` and used in workflows where only certain columns or filtered rows are needed. Spark can read only the relevant columns or rows matching a condition, thanks to Parquet’s **column pruning** and **predicate pushdown** optimizations, making transformations efficient even at large scale.
+This dataset could be stored in a file `transactions.parquet` and used in workflows where only certain columns or filtered rows are needed. Spark can read only the relevant columns or rows matching a condition, due to Parquet’s **column pruning** and **predicate pushdown** optimizations, making transformations efficient even at large scale.
 
 ### Reference
 

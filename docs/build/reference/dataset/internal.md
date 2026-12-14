@@ -1,6 +1,6 @@
 ---
 title: "Internal dataset"
-description: "Dataset for storing entities between workflow steps. The underlying dataset type can be configured using the `dataset.internal.*` configuration parameters."
+description: "Dataset for storing entities between workflow steps. The underlying dataset type can be configured using the 'dataset.internal.*' configuration parameters."
 icon: octicons/cross-reference-24
 tags:
     - Dataset
@@ -12,7 +12,7 @@ tags:
 
 
 
-Dataset for storing entities between workflow steps. The underlying dataset type can be configured using the `dataset.internal.*` configuration parameters.
+Dataset for storing entities between workflow steps. The underlying dataset type can be configured using the 'dataset.internal.*' configuration parameters.
 
 
 ## Parameter

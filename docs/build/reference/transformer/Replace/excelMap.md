@@ -1,6 +1,6 @@
 ---
 title: "Excel map"
-description: "Replaces values based on a map of values read from a file in Open XML format (XLSX). The XLSX file may contain several sheets of the form: `mapFrom,mapTo <source string>,<target string>` and more. An empty string can be created in Excel and alternatives by inserting `=''` in the input line of a cell. If there are multiple values for a single key, all values will be returned for the given key. Note that the mapping table will be cached in memory. If the Excel file is updated (even while transforming), the map will be reloaded within seconds."
+description: "Replaces input values using a mapping table in an XLSX workbook."
 icon: octicons/cross-reference-24
 tags:
     - TransformOperator
@@ -12,22 +12,28 @@ tags:
 
 
 
-Replaces values based on a map of values read from a file in Open XML format (XLSX).
-The XLSX file may contain several sheets of the form:
+Replaces input values using a mapping table in an XLSX workbook.
 
-```text
+## Mapping table
+
+The workbook can contain multiple sheets. Select one using the **Sheet name** parameter. The first
+sheet is used by default.
+
+Put the source values in the first column and the replacement values in the second column. The
+operator skips the header row by default.
+
+```csv
 mapFrom,mapTo
 <source string>,<target string>
 ```
 
-and more.
+Use the formula `=""` to enter an empty string in a cell. If a source value appears in multiple rows,
+the operator returns all distinct replacement values for that source.
 
-An empty string can be created in Excel and alternatives by inserting `=""` in the input line of a cell.
+## Caching
 
-If there are multiple values for a single key, all values will be returned for the given key.
-
-Note that the mapping table will be cached in memory. If the Excel file is updated (even while transforming), the map will be reloaded within seconds.
-
+The operator caches the mapping table in memory. It checks for workbook changes every few seconds
+while running and reloads the mapping when the workbook changes.
 
 
 ## Parameter

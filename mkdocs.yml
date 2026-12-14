@@ -329,6 +329,10 @@ plugins:
         develop/packages/development/index.md: develop/marketplace-packages/development/index.md
         # yamllint disable-line rule:line-length
         develop/packages/development/tutorial/index.md: develop/marketplace-packages/development/tutorial/index.md
+        # A stable link to the newest release notes (CMEM-8555), linked from the
+        # eccenca website as latest/release-notes/. Point it at the first entry of
+        # the newest year when release notes are added; check:output fails otherwise.
+        release-notes/index.md: release-notes/2026/corporate-memory-26-3/index.md
         # Release notes were regrouped into year directories; the flat paths
         # below are what external links and search results still point at.
         release-notes/corporate-memory-19-10/index.md: release-notes/2019/corporate-memory-19-10/index.md
