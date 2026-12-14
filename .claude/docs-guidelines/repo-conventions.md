@@ -115,6 +115,14 @@ somewhere else, which also catches a regression in Zensical's redirect output.
 
 Do not write `index.html` stubs under `docs/`.
 
+### The stable link to the newest release notes
+
+`release-notes/index.md` redirects to the newest release notes, so `latest/release-notes/` always opens them.
+The eccenca website links there.
+When release notes for a new version are added, point this redirect at them in the same change.
+The newest release notes are the first entry of the newest year in the `.pages` files under `docs/release-notes/`.
+`task check:output` fails when the redirect points anywhere else.
+
 ## Links
 
 - Relative links to the target `index.md`: `[Property Shapes](property-shapes/index.md)`, `[cmemc](../../automate/cmemc-command-line-interface/index.md)`.
