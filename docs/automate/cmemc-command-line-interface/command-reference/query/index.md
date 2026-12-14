@@ -216,7 +216,7 @@ cmemc query cancel QUERY_ID
 
 
 
-With this command, you can cancel a running query. Depending on the backend triple store, this will result in a broken result stream (stardog, neptune and virtuoso) or a valid result stream with incomplete results (graphdb)
+With this command, you can cancel a running query. Depending on the backend triple store, this will result in a broken result stream or a valid result stream with incomplete results.
 
 
 

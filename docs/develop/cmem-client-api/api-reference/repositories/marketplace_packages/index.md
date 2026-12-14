@@ -220,8 +220,10 @@ Used internally to skip re-descending into a package a dependency cycle leads
 back to -- it is already being installed higher up this chain. Should not be
 set manually.
 
-- [**use_cache**](#cmem_client.repositories.marketplace_packages.MarketplacePackagesImportConfig.use_cache) (<code>bool</code>) – Weather to use the cache directory to look packages up which have already been downloaded.
-To prevent the cache entirely, set this up in the marketplace component.
+- [**use_cache**](#cmem_client.repositories.marketplace_packages.MarketplacePackagesImportConfig.use_cache) (<code>bool</code>) – Whether a package which has already been downloaded is reused from the cache directory,
+and a downloaded one is stored there. If False, the cache directory is neither read nor written
+and packages are downloaded into a temporary directory. To disable the cache for every
+installation, set ``cache_dir`` of the marketplace component to None.
 - [**ignore_lock**](#cmem_client.repositories.marketplace_packages.MarketplacePackagesImportConfig.ignore_lock) (<code>bool</code>) – If set to True, ignore the lock mechanism.
 - [**force_dependencies**](#cmem_client.repositories.marketplace_packages.MarketplacePackagesImportConfig.force_dependencies) (<code>bool</code>) – If True, an installed dependency whose version violates the
 constraint a package declares on it is upgraded or downgraded to a version which

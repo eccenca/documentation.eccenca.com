@@ -159,6 +159,48 @@ def check_redirects(site: Path, config: Path) -> None:
         report("redirects", True, f"/{source_url} -> {shown}", required=True)
 
 
+def first_nav_entry(pages_file: Path) -> str | None:
+    """Return the path of the first `nav` entry of a `.pages` file, e.g. `2026` or `corporate-memory-26-3`."""
+    if not pages_file.is_file():
+        return None
+    nav = (yaml.safe_load(pages_file.read_text(encoding="utf-8")) or {}).get("nav") or []
+    if not nav:
+        return None
+    entry = nav[0]
+    return str(next(iter(entry.values()))) if isinstance(entry, dict) else str(entry)
+
+
+def newest_release_notes(docs: Path) -> str | None:
+    """Return the docs/ path of the newest release notes, read from the `.pages` order of their section."""
+    year = first_nav_entry(docs / "release-notes" / ".pages")
+    if year is None:
+        return None
+    release = first_nav_entry(docs / "release-notes" / year / ".pages")
+    if release is None:
+        return None
+    return f"release-notes/{year}/{release}/index.md"
+
+
+def check_latest_release_notes(config: Path, docs: Path) -> None:
+    """The stable link release-notes/ must redirect to the newest release notes.
+
+    The eccenca website links to latest/release-notes/, so a redirect left on the
+    previous release would silently send readers to outdated notes.
+    """
+    newest = newest_release_notes(docs)
+    if newest is None:
+        report("latest-release-notes", False, f"no release notes listed in {docs}/release-notes/.pages", required=True)
+        return
+    target = redirect_maps(config).get("release-notes/index.md") if config.is_file() else None
+    if target is None:
+        detail = f"no redirect for release-notes/index.md, expected {newest}"
+        report("latest-release-notes", False, detail, required=True)
+    elif target != newest:
+        report("latest-release-notes", False, f"release-notes/ redirects to {target}, expected {newest}", required=True)
+    else:
+        report("latest-release-notes", True, f"release-notes/ -> {newest}", required=True)
+
+
 def check_comments(site: Path, pages: list[Path]) -> None:
     """Giscus replaces the meta plugin's global `comments: true`.
 
@@ -348,6 +390,7 @@ def check_zensical_output(site_dir: str, config_file: str) -> None:
     print(f"Checking {len(pages)} HTML files in {site}/\n")
 
     check_redirects(site, Path(config_file))
+    check_latest_release_notes(Path(config_file), DOCS_DIR)
     check_comments(site, pages)
     check_external_assets(pages)
     check_tag_chip_links(site, pages)

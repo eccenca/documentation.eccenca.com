@@ -33,6 +33,8 @@ tags:
 | [admin client](admin/client/index.md) | [list](admin/client/index.md#admin-client-list) | List client accounts. |
 | [admin client](admin/client/index.md) | [secret](admin/client/index.md#admin-client-secret) | Get or generate a new secret for a client account. |
 | [admin client](admin/client/index.md) | [open](admin/client/index.md#admin-client-open) | Open clients in the browser. |
+| [admin companion](admin/companion/index.md) | [export](admin/companion/index.md#admin-companion-export) | Backup the companion conversation history to a ZIP archive. |
+| [admin companion](admin/companion/index.md) | [import](admin/companion/index.md#admin-companion-import) | Restore the companion conversation history from a ZIP archive. |
 | [admin logs](admin/logs/index.md) | [list](admin/logs/index.md#admin-logs-list) | List the most recent log lines of the jobs. |
 | [admin logs](admin/logs/index.md) | [status](admin/logs/index.md#admin-logs-status) | Get the state of the in-memory log buffers. |
 | [admin metrics](admin/metrics/index.md) | [get](admin/metrics/index.md#admin-metrics-get) | Get sample data of a metric. |

@@ -21,6 +21,7 @@ marketplace server offers are browsed through ``client.marketplace``.
 **Classes:**
 
 - [**Package**](#cmem_client.models.package.Package) – Installed marketplace package.
+- [**PackageInstallation**](#cmem_client.models.package.PackageInstallation) – Outcome of an installation the marketplace beside Corporate Memory ran.
 - [**PackageInstallationMetadata**](#cmem_client.models.package.PackageInstallationMetadata) – Metadata about how and when a marketplace package was installed.
 - [**PackageLock**](#cmem_client.models.package.PackageLock) – Package lock.
 - [**PackageMetadata**](#cmem_client.models.package.PackageMetadata) – Package metadata.
@@ -90,6 +91,37 @@ model_config = ConfigDict(arbitrary_types_allowed=True, str_strip_whitespace=Tru
 
 ```python
 package_version: PackageVersion
+```
+
+## `PackageInstallation` {#cmem_client.models.package.PackageInstallation}
+
+Bases: <code>[Model](../../models/base/index.md#cmem_client.models.base.Model)</code>
+
+Outcome of an installation the marketplace beside Corporate Memory ran.
+
+**Attributes:**
+
+- [**package_id**](#cmem_client.models.package.PackageInstallation.package_id) (<code>str</code>) – Identifier of the installed package.
+- [**broken_dependants**](#cmem_client.models.package.PackageInstallation.broken_dependants) (<code>list[BrokenDependant]</code>) – The installed packages whose version constraint the installation
+broke. Only ever filled when the dependencies were forced: without that, such
+an installation is refused instead.
+
+### `broken_dependants` {#cmem_client.models.package.PackageInstallation.broken_dependants}
+
+```python
+broken_dependants: list[BrokenDependant] = Field(default_factory=list)
+```
+
+### `model_config` {#cmem_client.models.package.PackageInstallation.model_config}
+
+```python
+model_config = ConfigDict(extra='allow', populate_by_name=True)
+```
+
+### `package_id` {#cmem_client.models.package.PackageInstallation.package_id}
+
+```python
+package_id: str
 ```
 
 ## `PackageInstallationMetadata` {#cmem_client.models.package.PackageInstallationMetadata}
