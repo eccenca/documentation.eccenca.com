@@ -84,6 +84,13 @@ For an overview of all configuration options of Tentris, refer to the [Tentris d
 At startup, Explore reads the version of Tentris and writes it to its log.
 `cmemc admin status` shows it as the store version, for example `TENTRIS/1.7.0`.
 
+### License  <!-- tentris setup -->
+
+Tentris needs a license file.
+eccenca provides it together with the license for eccenca Corporate Memory.
+Pass it to Tentris with the option `--license <path>`.
+The Tentris Docker image reads the license from `/config/tentris-license.toml`.
+
 ### Configuration  <!-- tentris setup -->
 
 Set the store type to `tentris` and point Explore to the Tentris server in the Explore configuration (`application.yml`):
