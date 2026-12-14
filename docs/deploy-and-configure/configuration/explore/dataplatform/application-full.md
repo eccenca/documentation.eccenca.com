@@ -502,6 +502,8 @@ Endpoint for mcp sse protocol (prefix must be dataplatform)
 | Valid values | string |
 | Environment | SPRING_AI_MCP_SERVER_SSE_ENDPOINT |
 
+#### Model provider selection
+
 ***Property: spring.ai.model.chat***
 
 This configures the possible chat models for interacting with the companion.
@@ -527,6 +529,8 @@ under `spring.ai.openrouter` and speaks the OpenAI protocol, so everything below
 | Required | false |
 | Valid values | string |
 | Environment | SPRING_AI_MODEL_EMBEDDING |
+
+#### Anthropic
 
 ***Property: spring.ai.anthropic.api-key***
 
@@ -578,6 +582,8 @@ all of them. NONE switches caching off.
 | Required | false |
 | Valid values | NONE, TOOLS_ONLY, SYSTEM_ONLY, SYSTEM_AND_TOOLS, CONVERSATION_HISTORY |
 | Environment | SPRING_AI_ANTHROPIC_CHAT_CACHE_OPTIONS_STRATEGY |
+
+#### OpenAI
 
 ***Property: spring.ai.openai.api-key***
 
@@ -766,6 +772,8 @@ them `model`, `reasoning-effort` and `max-output-tokens`.
 | Valid values | string |
 | Environment | SPRING_AI_OPENROUTER_RESPONSES_EXTRA_BODY_CACHE_CONTROL_TYPE |
 
+#### Azure OpenAI
+
 ***Property: spring.ai.azure.openai.endpoint***
 
 
@@ -775,6 +783,8 @@ them `model`, `reasoning-effort` and `max-output-tokens`.
 | Required | false |
 | Valid values | string |
 | Environment | SPRING_AI_AZURE_OPENAI_ENDPOINT |
+
+#### Mistral AI
 
 ***Property: spring.ai.mistral-ai.api-key***
 
@@ -797,6 +807,8 @@ The model that answers when a named model of the companion names none.
 | Required | false |
 | Valid values | string |
 | Environment | SPRING_AI_MISTRAL_AI_CHAT_MODEL |
+
+#### Ollama
 
 ***Property: spring.ai.ollama.chat.model***
 
