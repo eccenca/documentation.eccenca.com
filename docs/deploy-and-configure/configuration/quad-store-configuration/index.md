@@ -71,3 +71,57 @@ This section covers only limitations and options which have a direct impact on t
 ### Configuration  <!-- graphdb setup -->
 
 No specific configuration changes are needed in order to run with GraphDB.
+
+## Tentris setup
+
+This section covers the options that have a direct impact on the interoperability between Explore and Tentris.
+For an overview of all configuration options of Tentris, refer to the [Tentris documentation](https://docs.tentris.io/).
+
+### Compatibility  <!-- tentris setup -->
+
+- Tentris 1.7.0 - Explore v26.3 supports Tentris 1.7.0.
+
+At startup, Explore reads the version of Tentris and writes it to its log.
+`cmemc admin status` shows it as the store version, for example `TENTRIS/1.7.0`.
+
+### Configuration  <!-- tentris setup -->
+
+Set the store type to `tentris` and point Explore to the Tentris server in the Explore configuration (`application.yml`):
+
+```yaml
+store:
+  type: tentris
+  tentris:
+    host: "tentris.example.com"
+    port: 9080
+```
+
+The following options apply to `store.tentris`:
+
+- `host` - The host name of the Tentris server.
+    Required.
+- `port` - The port of the Tentris server.
+    Default: `9080`.
+- `sslEnabled` - Connect to Tentris with HTTPS instead of HTTP.
+    Default: `false`.
+- `enableQueryStreaming` - Send queries to the streaming endpoint `/stream` of Tentris instead of `/sparql`.
+    Default: `true`.
+- `graphListQuery` - The query Explore uses to list the graphs of the store.
+    Default: `SELECT distinct ?g {graph ?g {?s ?p ?o}}`.
+
+The general store options, such as `store.owlImportsResolution` and `store.authorization`, apply to Tentris the same way as to the other stores, see [Store configuration](../explore/dataplatform/application-full.md#store-configuration).
+
+#### Default graph mode
+
+Set the default graph mode of Tentris to `union`.
+Tentris then treats the union of all graphs as the default graph, which matches the behavior of GraphDB.
+With the Tentris default `standalone`, queries that name no graph with `GRAPH` or `FROM` return no results, for example in the query editor of Explore.
+
+Set the option in the Tentris configuration file (`tentris-server-config.toml`):
+
+```toml
+[serve]
+default-graph-mode = "union"
+```
+
+With the Tentris Docker image, set the environment variable `TENTRIS_DEFAULT_GRAPH_MODE=union` instead.
