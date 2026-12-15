@@ -21,7 +21,7 @@ The upstream `_README.md` that states this does not belong in this repository; d
 Check before editing any file:
 
 ```bash
-head -5 <file> | grep -i "generated"
+grep -liE "DO NOT CHANGE IT MANUALLY|Auto-Generated\. Do not edit directly" <file>
 ```
 
 Generators (see `Taskfile.yml`):
