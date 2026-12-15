@@ -13,7 +13,7 @@ Ensure to add the suggested parameters to the corresponding subsections of the c
 
 ### Compatibility
 
-- **Virtuoso 7.2.4.2** - Explore is compatible with [Virtuoso 7.2.4.2](https://github.com/openlink/virtuoso-opensource/releases/tag/v7.2.4.2). Compatibility with other versions is not guaranteed.
+- **Virtuoso 8.3** - Explore v26.3 supports Virtuoso 8.3 and later.
 
 ### Configuration
 
@@ -21,7 +21,9 @@ The following options apply to the Virtuoso configuration file `virtuoso.ini`. 
 
 #### SSL support
 
-Mandatory configuration if `sparqlEndpoints.virtuoso[i].sslEnabled=true`. The server must have a valid certificate, which must be trusted by the system where Explore backend (DataPlatform) runs. In this case, the `sparqlEndpoints.virtuoso[i].port` property must point to the `SSLServerPort`.
+Mandatory configuration if `store.virtuoso.ssl-enabled` is `true`.
+The server must have a valid certificate, which must be trusted by the system where Explore backend (DataPlatform) runs.
+In this case, `store.virtuoso.port` must point to the `SSLServerPort`.
 
 ```conf
 [Parameters]
@@ -67,13 +69,14 @@ For an overview of all configuration options of GraphDB, refer to the [GraphDB d
 
 ### Compatibility  <!-- graphdb setup -->
 
-- GraphDB 11.5.3 - Explore v26.3 supports GraphDB 11.5.3.
+- GraphDB 11 - Explore v26.3 supports GraphDB 11.x, verified with GraphDB 11.5.3.
 
 At startup, Explore reads the version of GraphDB and writes it to its log.
 `cmemc admin status` shows it as the store version, for example `GraphDB/11.5.3 RDF4J/12`.
 
 ### Configuration  <!-- graphdb setup -->
 
+GraphDB needs no specific configuration for Explore: Explore creates its repository and its search connector itself.
 The connection to GraphDB is configured in the Explore configuration, see [GraphDB](../explore/dataplatform/application-graphdb-full.md).
 
 #### Repository
