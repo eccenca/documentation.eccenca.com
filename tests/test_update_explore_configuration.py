@@ -1,9 +1,13 @@
 """Test the Explore backend configuration reference updater"""
 
+import pytest
+from click import ClickException
+
 from tools.update_explore_configuration import (
     DEFAULT_FRONT_MATTER,
     MARKER,
     front_matter_of,
+    parse_job,
     render_page,
     strip_marker,
 )
@@ -121,3 +125,30 @@ def test_render_page_is_idempotent() -> None:
     first = render_page(FRONT_MATTER, BODY_26_3)
     second = render_page(front_matter_of(first), BODY_26_3)
     assert second == first
+
+
+def test_parse_job_accepts_a_bare_id() -> None:
+    """The plain job id passes through."""
+    assert parse_job("337598") == "337598"
+    assert parse_job("  337598\n") == "337598"
+
+
+def test_parse_job_accepts_an_artifact_browse_url() -> None:
+    """The URL pasted out of the GitLab artifact browser works too."""
+    url = (
+        "https://gitlab.eccenca.com/elds/explore/-/jobs/337598"
+        "/artifacts/browse/backend/src/webapp/build/configdoc/"
+    )
+    assert parse_job(url) == "337598"
+
+
+def test_parse_job_accepts_a_plain_job_url() -> None:
+    """So does the job page itself."""
+    assert parse_job("https://gitlab.eccenca.com/elds/explore/-/jobs/337598") == "337598"
+
+
+def test_parse_job_rejects_anything_else() -> None:
+    """A branch name or a typo is an error, not a request GitLab will 404 on."""
+    with pytest.raises(ClickException) as error:
+        parse_job("release/26.3")
+    assert "337598" in str(error.value)

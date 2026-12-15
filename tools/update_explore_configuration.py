@@ -2,6 +2,8 @@
 
 import re
 
+import click
+
 GITLAB_PROJECT = "elds%2Fexplore"
 ARTIFACT_DIR = "backend/src/webapp/build/configdoc"
 EXPECTED_JOB = "build_explore"
@@ -29,6 +31,24 @@ SOURCES = (
     (f"{ARTIFACT_DIR}/application-virtuoso-full.md", "application-virtuoso-full.md"),
     (f"{ARTIFACT_DIR}/application-http-full.md", "application-http-full.md"),
 )
+
+
+JOB_IN_URL = re.compile(r"/jobs/(\d+)")
+
+
+def parse_job(reference: str) -> str:
+    """The numeric job id, from a bare id or from any GitLab job URL."""
+    reference = reference.strip()
+    if reference.isdigit():
+        return reference
+    found = JOB_IN_URL.search(reference)
+    if not found:
+        raise click.ClickException(
+            f"Not a GitLab job id or job URL: {reference}\n"
+            "Expected 337598, or a URL such as "
+            "https://gitlab.eccenca.com/elds/explore/-/jobs/337598/artifacts/browse/"
+        )
+    return found.group(1)
 
 
 def front_matter_of(text: str) -> str:
