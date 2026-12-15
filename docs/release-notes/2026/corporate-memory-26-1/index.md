@@ -30,7 +30,7 @@ The highlights of this release are:
 This release delivers the following component versions:
 
 - eccenca DataIntegration v26.1.1
-- eccenca Explore v26.1.4
+- eccenca Explore v26.1.5
 - eccenca Corporate Memory Control (cmemc) v26.1.4
 - eccenca Graph Insights v19.2.1
 
@@ -117,9 +117,22 @@ We are excited to announce the release of DataIntegration v26.1, which expands M
 - Fixed cases where DI entity caches were not cleaned up.
 - Fixed cases where errors persisted after deleting the task from the project.
 
-## eccenca Explore v26.1.4
+## eccenca Explore v26.1.5
 
 We are pleased to announce the release of Explore v26.1, which introduces badges, a redesigned resource representation and table experience, versioning view, Companion improvements, and a broad platform refresh.
+
+**v26.1.5 of Explore adds the following new features:**
+
+- Added the property `proxy.serviceClausesEnabled` (default: `true`), which controls whether SPARQL queries and updates may contain `SERVICE` clauses.
+    Set it to `false` to prevent the execution of `SERVICE` clauses.
+
+**v26.1.5 of Explore introduces the following changes:**
+
+- Updated Spring Boot to 4.1.3.
+
+**v26.1.5 of Explore ships the following fixes:**
+
+- The query rewriting no longer removes group braces under certain conditions.
 
 **v26.1.4 of Explore ships the following security fixes:**
 
