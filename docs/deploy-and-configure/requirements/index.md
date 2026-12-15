@@ -6,7 +6,7 @@ icon: material/exclamation-thick
 # Requirements
 
 This page lists software and hardware requirements for eccenca Corporate Memory deployments.
-For a general overview of a deployment setup refer to the [System Architecture](../system-architecture/index.md).
+For a general overview of a deployment setup refer to the [System Architecture](../system-architecture/index.md).
 
 ## Minimal Setup
 
@@ -18,7 +18,7 @@ A minimal single-node deployment for testing/evaluation purposes means:
 Depending on how much RAM is dedicated to the triple store, Knowledge Graphs up to several million triples can be built and served.
 
 - Operating System / Hardware
-    - Bare metal server or VM with Debian based linux OS (see [Installation](./../installation/index.md) for details)
+    - Bare metal server or VM with Debian based linux OS (see [Installation](./../installation/index.md) for details)
     - 16 GB RAM
     - 100 GB free disk space (10 GB for docker images + data + logs over time)
     - docker and docker compose (we deliver an orchestration including all needed components)
@@ -37,7 +37,7 @@ The following numbers are based on existing customer deployments running Knowled
 |                       Component | CPU             | Memory           |
 | ------------------------------: | :-------------- | :--------------- |
 |                 eccenca Explore | \>= 2 cores[^u] | \>= 4 GB RAM     |
-| eccenca Build (DataIntegration) | \>= 4 cores[^w] | \>= 8 GB RAM[^w] |
+| eccenca Build | \>= 4 cores[^w] | \>= 8 GB RAM[^w] |
 |          eccenca Graph Insights | \>= 4 cores     | \>= 20 GB RAM    |
 |             Triple / Quad Store | \>= 8 cores[^u] | \>= 16 GB RAM[^t] |
 |   Keycloak incl. PostgreSQL[^c] | 2 cores         | \>= 2 GB RAM     |
@@ -73,6 +73,6 @@ cmemc is supported by the following Python versions: [![Python Version](https://
 There is also a [docker image](../../automate/cmemc-command-line-interface/invocation/docker-image/index.md) available.
 
 [^u]: Needs to be scaled with concurrent users.
-[^w]: Depends on the Build (DataIntegration) workflows.
+[^w]: Depends on the Build workflows.
 [^t]: Needs to be scaled with the amount of triples.
 [^c]: In cloud deployments, this could / will be a cloud service.
