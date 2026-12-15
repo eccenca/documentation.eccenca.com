@@ -11,6 +11,7 @@ from typing import List, Annotated, Self
 import click
 from cmem.cmempy import config
 from cmem.cmempy.api import send_request
+from cmem.cmempy.workspace.python import list_packages, list_plugins
 from jinja2 import Environment, PackageLoader, select_autoescape, StrictUndefined
 from pydantic import (
     BaseModel,
@@ -35,6 +36,49 @@ def code_span(match: re.Match) -> str:
     """A fenced block's content as a code span, delimited by two backticks when it holds one."""
     content = re.sub(r"\s+", " ", match.group(1)).strip()
     return f"`` {content} ``" if "`" in content else f"`{content}`"
+
+
+def normalized_name(name: str) -> str:
+    """A package name normalized for comparison, as PEP 503 defines it."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+class PythonPackageError(Exception):
+    """A Python plugin cannot be traced back to an installed package."""
+
+
+class PythonPackageIndex:
+    """Which installed Python package a Python plugin comes from.
+
+    The deployment answers this in two halves. The plugin list names the import
+    package of every Python plugin - sometimes the module below it as well,
+    `cmem_plugin_validation.validate_entities` - and the package list names the
+    installed distributions, `cmem-plugin-validation`. The two are matched by
+    their normalized names, dropping one trailing segment at a time until a
+    distribution matches.
+    """
+
+    def __init__(self, plugins: list[dict], packages: list[dict]) -> None:
+        self.distributions = {normalized_name(package["name"]): package for package in packages}
+        self.import_packages = {plugin["id"]: plugin["packageName"] for plugin in plugins}
+
+    def resolve(self, plugin_id: str) -> tuple[str, str] | None:
+        """The name and version of the package a plugin comes from, or None when it cannot be traced."""
+        import_package = self.import_packages.get(plugin_id)
+        if import_package is None:
+            return None
+        segments = import_package.split(".")
+        while segments:
+            distribution = self.distributions.get(normalized_name(".".join(segments)))
+            if distribution:
+                return distribution["name"], distribution["version"]
+            segments.pop()
+        return None
+
+
+def get_python_package_index() -> PythonPackageIndex:
+    """Read the Python plugin and package lists of the deployment."""
+    return PythonPackageIndex(plugins=list_plugins()["plugins"], packages=list_packages())
 
 
 def write_pages_file(path: Path, content: str) -> None:
@@ -109,6 +153,8 @@ class PluginDescription(BaseModel):
     tags: list[str] = Field(default_factory=list)
     pluginType: str | None = None
     relatedPlugins: list[PluginReference] = Field(default_factory=list)
+    package_name: str | None = None
+    package_version: str | None = None
 
     @model_validator(mode="after")
     def move_advanced_properties(self) -> Self:
@@ -179,6 +225,30 @@ def get_plugin_descriptions() -> dict[str, list[PluginDescription]]:
         plugins_of_type.sort(key=lambda p: p.title.lower())
         plugins[type_id] = plugins_of_type
     return plugins
+
+def assign_python_packages(plugins: dict[str, list[PluginDescription]], index: PythonPackageIndex) -> None:
+    """Record the package name and version of every Python plugin that gets a page.
+
+    Raises on every Python plugin the deployment cannot trace back to an installed
+    package, so that a page never claims an install command it cannot name.
+    """
+    unresolved = []
+    for plugins_of_type in plugins.values():
+        for plugin in plugins_of_type:
+            if plugin.backendType != "python" or plugin.is_deprecated:
+                continue
+            resolved = index.resolve(plugin.pluginId)
+            if resolved is None:
+                unresolved.append(plugin.pluginId)
+                continue
+            plugin.package_name, plugin.package_version = resolved
+    if unresolved:
+        raise PythonPackageError(
+            f"No installed Python package found for {', '.join(sorted(unresolved))}. "
+            "The deployment still registers these plugins but no longer provides the package "
+            "they come from - reinstall it, or reload the plugin registry, and run again."
+        )
+
 
 class RelatedPluginReferenceError(Exception):
     """A relatedPlugins reference points at a plugin with no resolvable page."""
@@ -343,6 +413,7 @@ def update_di_reference(output_dir):
     """Update DI Reference documentation."""
     basedir = Path(output_dir)
     plugins = get_plugin_descriptions()
+    assign_python_packages(plugins, get_python_package_index())
 
     click.echo(f"Dump plugins descriptions to {(plugins_json := Path('data/plugins.json'))}")
     plugins_dump: dict[str, dict] = {}

@@ -5,6 +5,10 @@ import yaml
 from tools.update_di_reference import (
     PluginDescription,
     PluginReference,
+    PythonPackageError,
+    PythonPackageIndex,
+    assign_python_packages,
+    normalized_name,
     RelatedPluginReferenceError,
     get_plugin_descriptions,
     resolve_related_plugin_links,
@@ -291,3 +295,112 @@ def test_create_umbrella_pages_writes_pages_files_as_yaml_documents(tmp_path):
         assert content.startswith("---\n")
         assert content.endswith("\n") and not content.endswith("\n\n")
         assert "nav" in yaml.safe_load(content)
+
+
+def _make_python_plugin(plugin_id, package_name=None, package_version=None, **kwargs):
+    """Build a Python plugin description, with the package already resolved unless a test resolves it itself."""
+    plugin = _make_plugin(plugin_id, **kwargs)
+    plugin.backendType = "python"
+    plugin.package_name = package_name
+    plugin.package_version = package_version
+    return plugin
+
+
+_PACKAGES = [
+    {"name": "cmem-plugin-validation", "version": "1.3.2"},
+    {"name": "cmem-plugin-uuid", "version": "3.1.0"},
+    {"name": "PyYAML", "version": "6.0.5"},
+]
+
+_PLUGINS = [
+    # the import package carries the module below it
+    {"id": "cmem_plugin_validation-validate-ValidateEntities", "packageName": "cmem_plugin_validation.validate_entities"},
+    # the import package is the distribution, spelled with underscores
+    {"id": "cmem_plugin_uuid-plugin_uuid-UUID4", "packageName": "cmem_plugin_uuid"},
+]
+
+
+def _make_index():
+    return PythonPackageIndex(plugins=_PLUGINS, packages=_PACKAGES)
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("cmem-plugin-validation", "cmem-plugin-validation"),
+        ("cmem_plugin_validation", "cmem-plugin-validation"),
+        ("PyYAML", "pyyaml"),
+        ("zope.interface", "zope-interface"),
+    ],
+)
+def test_normalized_name_follows_pep_503(name, expected):
+    assert normalized_name(name) == expected
+
+
+def test_python_package_index_resolves_an_import_package_spelled_with_underscores():
+    assert _make_index().resolve("cmem_plugin_uuid-plugin_uuid-UUID4") == ("cmem-plugin-uuid", "3.1.0")
+
+
+def test_python_package_index_drops_the_module_below_the_import_package():
+    # listPlugins reports `cmem_plugin_validation.validate_entities` as the package
+    # of this plugin; the distribution installed is `cmem-plugin-validation`.
+    assert _make_index().resolve("cmem_plugin_validation-validate-ValidateEntities") == ("cmem-plugin-validation", "1.3.2")
+
+
+def test_python_package_index_resolves_nothing_for_an_unknown_plugin():
+    assert _make_index().resolve("cmem_plugin_missing-Task") is None
+
+
+def test_python_package_index_resolves_nothing_when_the_distribution_is_not_installed():
+    index = PythonPackageIndex(plugins=[{"id": "orphan", "packageName": "cmem_plugin_orphan"}], packages=_PACKAGES)
+    assert index.resolve("orphan") is None
+
+
+def test_assign_python_packages_records_name_and_version():
+    plugin = _make_python_plugin("cmem_plugin_uuid-plugin_uuid-UUID4")
+    assign_python_packages({"transformer": [plugin]}, _make_index())
+    assert (plugin.package_name, plugin.package_version) == ("cmem-plugin-uuid", "3.1.0")
+
+
+def test_assign_python_packages_leaves_scala_plugins_alone():
+    plugin = _make_plugin("regexExtract")
+    assign_python_packages({"transformer": [plugin]}, _make_index())
+    assert plugin.package_name is None
+
+
+def test_assign_python_packages_skips_deprecated_plugins():
+    plugin = _make_python_plugin("cmem_plugin_missing-Task", description="deprecated, do not use")
+    assert plugin.is_deprecated
+    assign_python_packages({"transformer": [plugin]}, _make_index())
+
+
+def test_assign_python_packages_raises_for_an_unresolvable_plugin():
+    plugin = _make_python_plugin("cmem_plugin_missing-Task")
+    with pytest.raises(PythonPackageError, match="cmem_plugin_missing-Task"):
+        assign_python_packages({"transformer": [plugin]}, _make_index())
+
+
+def test_create_plugin_markdown_names_the_python_package(tmp_path):
+    plugin = _make_python_plugin(
+        "cmem_plugin_validation-validate-ValidateEntities",
+        package_name="cmem-plugin-validation",
+        package_version="1.3.2",
+        plugin_type="customtask",
+    )
+    plugin_paths = {plugin.pluginId: f"customtask/{plugin.pluginId}.md"}
+
+    create_plugin_markdown(plugin, tmp_path, plugin_paths)
+
+    written = (tmp_path / "customtask" / f"{plugin.pluginId}.md").read_text()
+    assert "[cmem-plugin-validation](https://pypi.org/project/cmem-plugin-validation/)" in written
+    assert "version 1.3.2" in written
+    assert "`cmemc admin workspace python install cmem-plugin-validation`" in written
+
+
+def test_create_plugin_markdown_writes_no_python_box_for_a_scala_plugin(tmp_path):
+    plugin = _make_plugin("regexExtract", plugin_type="transformer", main_category="Extract")
+    create_plugin_markdown(plugin, tmp_path, {"regexExtract": "transformer/Extract/regexExtract.md"})
+
+    written = (tmp_path / "transformer" / "Extract" / "regexExtract.md").read_text()
+    assert "Python Plugin" not in written
+    assert "pypi.org" not in written
