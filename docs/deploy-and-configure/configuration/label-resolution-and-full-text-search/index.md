@@ -7,11 +7,11 @@ This resolution and, by extension, the full text search is configurable for diff
 
 ## Configuration
 
-eccenca Explore backend (DataPlatform) offers three configuration options:
+The eccenca Explore backend offers three configuration options:
 
-- `labelProperties` (line 2) 
-- `languagePreferences` (line 6) and 
-- `languagePreferencesAnyLangFallback` (line 10).
+- `labelProperties` (line 2)
+- `languagePreferences` (line 6) and
+- `languagePreferencesAnyLangFallback` (line 10).
 
 ``` yaml linenums="1"
 proxy:
@@ -28,12 +28,12 @@ These properties define not only which properties and languages should be consid
 
 The retrieval process can be simplified to the following procedure:
 
-- When `languagePreferencesAnyLangFallback` is `true`, the **property order takes precedence over the language order**. For each property, Explore backend (DataPlatform) first tries the configured languages in their listed order and then any other language. Only if that property has no value does it continue with the next property.
+- When `languagePreferencesAnyLangFallback` is `true`, the **property order takes precedence over the language order**. For each property, the Explore backend first tries the configured languages in their listed order and then any other language. Only if that property has no value does it continue with the next property.
 - Consequently, for a resource with the settings above, the candidates are tried in this order:
     1. An English, German, or untagged value for `rdfs:label` is searched, in that order.
     2. If none exists, an `rdfs:label` in any other language is used.
     3. The same language lookup is repeated for `skos:prefLabel` and then for `skos:notation`.
-    4. If no configured property has a value, Explore backend (DataPlatform) tries to create a prefixed URI; otherwise, the last segment of the resource identifier is used.
+    4. If no configured property has a value, the Explore backend tries to create a prefixed URI; otherwise, the last segment of the resource identifier is used.
 
 Additionally, in case more than one label could be retrieved for the same property and language, for example by conflicting values, the alphabetically first entry is used.
 

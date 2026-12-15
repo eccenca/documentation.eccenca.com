@@ -628,7 +628,7 @@ nav:
           - Docker Orchestration:
               - deploy-and-configure/configuration/docker-orchestration/index.md
           - Build:
-              - Build (DataIntegration): deploy-and-configure/configuration/dataintegration/index.md
+              - Build: deploy-and-configure/configuration/dataintegration/index.md
               - Adding JDBC drivers:
                   - deploy-and-configure/configuration/dataintegration/jdbc/index.md
               - Activity Reference:

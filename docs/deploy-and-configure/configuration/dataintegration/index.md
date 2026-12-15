@@ -2,18 +2,18 @@
 tags:
     - Configuration
 ---
-# Build (DataIntegration)
+# Build
 
-This section is intended to be a reference for all available eccenca Build (DataIntegration) configuration options.
-The configuration format is based on [HOCON](https://github.com/typesafehub/config).
+This section is intended to be a reference for all available eccenca Build configuration options.
+The configuration format is based on [HOCON](https://github.com/typesafehub/config).
 
 The following sections introduce the most important configuration parameters.
-The entire list of available configuration parameters can be found in the `dataintegration.conf` file found in the release package.
+The entire list of available configuration parameters can be found in the `dataintegration.conf` file found in the release package.
 
 ## OAuth
 
-Authorization in eccenca Build (DataIntegration) is based on OAuth.
-Typically, the eccenca Explore backend (DataPlatform) is used as an OAuth endpoint, but external endpoints can be used as well.
+Authorization in eccenca Build is based on OAuth.
+Typically, the Explore backend is used as an OAuth endpoint, but external endpoints can be used as well.
 The Authorization Code Grant workflow is used for retrieving the OAuth token, secured with PKCE (see [PKCE for the browser login](#pkce-for-the-browser-login)).
 The default configuration is the following:
 
@@ -107,14 +107,14 @@ This OAuth login has expired or was already used. Start a new login.
 
 ## Explore Configuration
 
-eccenca Build (DataIntegration) can only be run by OAuth users that are granted the `https://vocab.eccenca.com/auth/Action/Build` action by the Explore component (aka DataPlatform/DataManager).
-An example condition can be seen at [Access Conditions > Access to Build (DataIntegration)](../access-conditions/index.md#access-to-dataintegration)
+eccenca Build can only be run by OAuth users that are granted the `https://vocab.eccenca.com/auth/Action/Build` action in Explore.
+An example condition can be seen at [Access Conditions > Access to Build](../access-conditions/index.md#access-to-build)
 
 In the shown example, the users also get access to all graphs in the RDF store.
-This is not a requirement for working with Build (DataIntegration).
+This is not a requirement for working with Build.
 Access may also be restricted to graphs that the data integration users are allowed to work with.
 
-In order to activate OAuth using the eccenca Explore (DataPlatform), the following minimal configuration is required:
+In order to activate OAuth using the Explore backend, the following minimal configuration is required:
 
 ``` conf linenums="1"
 eccencaDataPlatform.url = "http://localhost:9090"
@@ -126,7 +126,7 @@ Add `oauth.clientSecret` only for a confidential client, see [Client secret](#cl
 
 ### Super User
 
-By default, the workspace is loaded the first time a user opens eccenca Build (DataIntegration) in the browser using their credentials.
+By default, the workspace is loaded the first time a user opens eccenca Build in the browser using their credentials.
 Any scheduler that is part of a project must be started manually.
 
 By configuring a super user, the workspace will be loaded at startup.
@@ -161,7 +161,7 @@ The following sections describe the available workspace provider plugins and how
 
 When running in eccenca Corporate Memory, by default the workspace is held in the RDF store configured in the eccenca Explore.
 
-The workspace is held using the eccenca Explore backend (DataPlatform), i.e., it requires the `eccencaDataPlatform.url` parameter to be configured.
+The workspace is held using the Explore backend, i.e., it requires the `eccencaDataPlatform.url` parameter to be configured.
 
 This workspace can be configured using the following parameter:
 
@@ -174,7 +174,7 @@ This workspace can be configured using the following parameter:
 
 By default, prefixes are loaded from all installed vocabularies. Only one of loadAllVocabularyPrefixes and loadInstalledVocabularyPrefixes can be set to true.
 
-The corresponding configuration in your `dataintegration.conf` looks like the following:
+The corresponding configuration in your `dataintegration.conf` looks like the following:
 
 ```conf
 eccencaDataPlatform.url = <DATAPLATFORM_URL>
@@ -216,9 +216,9 @@ workspace.provider.fileWorkspaceProvider = {
 
 ### Hybrid workspace - fileAndDataPlatform
 
-The so called hybrid workspace holds the workspace in the filesystem and in eccenca Explore backend (DataPlatform) simultaneously. Each time a task is updated, it is written to both the filesystem and to the project RDF graph. In addition, on each (re)load of the Workspace, the contents of the file based workspace are pushed to the RDF store, to make sure that both workspace backends stay synchronized. Contents of the file system may be changed manually (reload the workspace afterwards). Contents of the RDF store are supposed to be read only and will be overwritten on reload.
+The so called hybrid workspace holds the workspace in the filesystem and in the Explore backend simultaneously. Each time a task is updated, it is written to both the filesystem and to the project RDF graph. In addition, on each (re)load of the Workspace, the contents of the file based workspace are pushed to the RDF store, to make sure that both workspace backends stay synchronized. Contents of the file system may be changed manually (reload the workspace afterwards). Contents of the RDF store are supposed to be read only and will be overwritten on reload.
 
-The workspace is held using the eccenca Explore backend (DataPlatform), i.e., it requires the `eccencaDataPlatform.url` parameter to be configured.
+The workspace is held using the Explore backend, i.e., it requires the `eccencaDataPlatform.url` parameter to be configured.
 
 This workspace can be configured using the following parameter:
 
@@ -228,11 +228,11 @@ This workspace can be configured using the following parameter:
 | loadAllVocabularyPrefixes | boolean | Load prefixes defined by all known vocabularies. | false |
 | loadInstalledVocabularyPrefixes | boolean | Load prefixes defined by vocabularies that are actually loaded in the RDF store. | true |
 | vocabularyGraph | String | The graph that contains the vocabulary meta data. | <https://ns.eccenca.com/example/data/vocabs/> |
-| failOnDataPlatformError | boolean | If true, whenever an update is triggered that has been pushed to the xml backend, but failed to be pushed to the Explore backend (DataPlatform), the entire request fails. If false, an update error in the Explore backend (DataPlatform) will only log a warning. | false |
+| failOnDataPlatformError | boolean | If true, whenever an update is triggered that has been pushed to the xml backend, but failed to be pushed to the Explore backend, the entire request fails. If false, an update error in the Explore backend will only log a warning. | false |
 
 By default, prefixes are loaded from all installed vocabularies. Only one of loadAllVocabularyPrefixes and loadInstalledVocabularyPrefixes can be set to true.
 
-The corresponding configuration in your `dataintegration.conf` looks like the following:
+The corresponding configuration in your `dataintegration.conf` looks like the following:
 
 ```conf linenums="1"
 eccencaDataPlatform.url = <DATAPLATFORM_URL>
@@ -327,7 +327,7 @@ workspace.repository.projectFile = {
 
 ### Shared Directory - sharedFileRepository
 
-Alternatively, all resources across all Build (DataIntegration) projects can be held in a single directory on the file system.
+Alternatively, all resources across all Build projects can be held in a single directory on the file system.
 
 This plugin can be configured using the following parameter:
 
@@ -335,7 +335,7 @@ This plugin can be configured using the following parameter:
 |-|-|-|-|
 | dir | String | The directory to which the resources are persisted. | no default |
 
-The corresponding configuration in your `dataintegration.conf` looks like the following:
+The corresponding configuration in your `dataintegration.conf` looks like the following:
 
 ```conf linenums="1"
 workspace.repository.plugin = sharedFileRepository
@@ -439,11 +439,11 @@ For this S3 plugin make sure the account has at least these permissions attached
 
 ### S3 Bucket, Shared Directory - s3
 
-Holds all resources shared across all your Build (DataIntegration) projects in a single S3 bucket.
+Holds all resources shared across all your Build projects in a single S3 bucket.
 
-The available configuration options are the same as for `projectS3` .
+The available configuration options are the same as for `projectS3` .
 
-The corresponding configuration in your `dataintegration.conf` looks like the following:
+The corresponding configuration in your `dataintegration.conf` looks like the following:
 
 ```conf linenums="1"
 workspace.repository.plugin = s3 # resources shared across projects
@@ -517,13 +517,13 @@ workspace.reportManager.fileExecutionReportManager = {
 
 ## Internal Datasets
 
-Internal datasets hold intermediate results during the execution of a Build (DataIntegration) Workflow. The type of internal dataset that is used can be configured. By default, an in memory dataset is used for storing data between tasks:
+Internal datasets hold intermediate results during the execution of a Build Workflow. The type of internal dataset that is used can be configured. By default, an in memory dataset is used for storing data between tasks:
 
 ```conf linenums="1"
 dataset.internal.plugin = inMemory
 ```
 
-Alternatively, the internal data can also be held in the eccenca Explore backend (DataPlatform):
+Alternatively, the internal data can also be held in the Explore backend:
 
 ```conf linenums="1"
 dataset.internal.plugin = eccencaDataPlatform
@@ -532,7 +532,7 @@ dataset.internal.eccencaDataPlatform = {
 }
 ```
 
-If the eccenca Explore backend (DataPlatform) is not available, an external store may also be specified:
+If the Explore backend is not available, an external store may also be specified:
 
 ```conf linenums="1"
 dataset.internal.plugin = sparqlEndpoint
@@ -547,7 +547,7 @@ dataset.internal.sparqlEndpoint = {
 
 ## Timeouts
 
-Build (DataIntegration) has a number of timeouts to maintain operation while connection issues or problems in other applications occur. The following sections list the most important global timeouts.
+Build has a number of timeouts to maintain operation while connection issues or problems in other applications occur. The following sections list the most important global timeouts.
 
 ??? note
     In addition to these global timeouts, many datasets, such as the Knowledge Graph dataset, do provide additional timeout parameters. Refer to the documentation of datasets for individual timeout mechanisms of different datasets.
@@ -573,17 +573,17 @@ The idle timeout specifies the maximum inactivity time of a HTTP(S) connection:
 play.server.http.idleTimeout = 10m
 ```
 
-The connection will be closed after it has been open for the configured idle timeout, without any request or response being written. This timeout mechanism can be disabled, by setting the timeout to `"infinite"`.
+The connection will be closed after it has been open for the configured idle timeout, without any request or response being written. This timeout mechanism can be disabled, by setting the timeout to `"infinite"`.
 
-### Explore backend (DataPlatform) timeouts
+### Explore backend timeouts
 
-As Build (DataIntegration) depends on the Explore backend (DataPlatform) for managing the Knowledge Graph, it will query the health of Explore backend (DataPlatform) as part of its own health check. The timeout to wait for Explore backend (DataPlatform)'s response to a health request can be configured:
+As Build depends on the Explore backend for managing the Knowledge Graph, it will query the health of the Explore backend as part of its own health check. The timeout to wait for Explore backend's response to a health request can be configured:
 
 ```conf linenums="1"
 healthCheck.dataplatform.timeout = 10000 # milliseconds
 ```
 
-In addition, there is a timeout when requesting authorization information from the eccenca Explore backend (DataPlatform), which is fixed to 61 seconds.
+In addition, there is a timeout when requesting authorization information from the Explore backend, which is fixed to 61 seconds.
 
 ### RDF store timeouts
 
@@ -664,7 +664,7 @@ provenance.persistWorkflowProvenancePlugin.plugin = rdfWorkflowProvenance
 
 ## Project access control
 
-By default, every user who is allowed to use eccenca Build (DataIntegration) can access all projects.
+By default, every user who is allowed to use eccenca Build can access all projects.
 Project access control restricts individual projects to the members of selected user groups.
 It is disabled by default and is enabled with the following parameter:
 
@@ -693,10 +693,10 @@ In Keycloak, a **Group Membership** mapper adds the `groups` claim to the token,
 
 ### Groups offered for selection
 
-The default group provider `dpAccessControlGroupProvider` requests the known groups from the eccenca Explore backend (DataPlatform).
+The default group provider `dpAccessControlGroupProvider` requests the known groups from the Explore backend.
 These are the groups of users who have already logged in and the groups that are used in access conditions.
 Only groups whose IRI starts with `http://eccenca.com/` are offered, and they are shown without this prefix.
-If the request fails, for example because the account is not allowed to manage access conditions, the groups that are already assigned to Build (DataIntegration) projects are offered instead.
+If the request fails, for example because the account is not allowed to manage access conditions, the groups that are already assigned to Build projects are offered instead.
 
 In addition, the selection always contains the groups of the current user and the groups already assigned to the project.
 The list can therefore be incomplete.
@@ -713,15 +713,15 @@ Otherwise, a project whose groups no longer match any user cannot be opened or c
 
 ## Logging
 
-Logging for eccenca Build (DataIntegration) is based on the [Logback](https://logback.qos.ch/) logging framework. There are two ways to change the logging behavior from the default, the first is to provide a logback.xml file, the second is to set various logging properties in the `dataintegration.conf` file.
+Logging for eccenca Build is based on the [Logback](https://logback.qos.ch/) logging framework. There are two ways to change the logging behavior from the default, the first is to provide a logback.xml file, the second is to set various logging properties in the `dataintegration.conf` file.
 
 ### Logback Configuration File
 
-The `logback.xml` file can be added to the `${ELDS_HOME}/etc/dataintegration/conf/` folder, from where it is read on application start-up and replaces the default logging config.
+The `logback.xml` file can be added to the `${ELDS_HOME}/etc/dataintegration/conf/` folder, from where it is read on application start-up and replaces the default logging config.
 
 #### Configuration Example
 
-The following example `logback.xml` file defines a rolling file strategy where files are rotated on a time base (1 day) with a limit of 7 files, which means that the logging files contain a log history of a maximum of 1 week.
+The following example `logback.xml` file defines a rolling file strategy where files are rotated on a time base (1 day) with a limit of 7 files, which means that the logging files contain a log history of a maximum of 1 week.
 
 ```XML
 <?xml version="1.0" encoding="UTF-8"?>
@@ -746,7 +746,7 @@ The following example `logback.xml` file defines a rolling file strategy where
 
 ### Logging Properties
 
-For debugging purposes and smaller adaptions it is possible to change log levels for any logger in the Build (DataIntegration) config file. There are following possibilities:
+For debugging purposes and smaller adaptions it is possible to change log levels for any logger in the Build config file. There are following possibilities:
 
 ```conf linenums="1"
 # The following log level properties will overwrite the config from the logback.xml file
@@ -773,12 +773,12 @@ logging.level {
 
 ## Plugin Configuration
 
-The plugin architecture of eccenca Build (DataIntegration) allows to configure certain characteristics of the application, e.g. the persistence backend for the workspace.\
-A full list over all plugins are given in the eccenca Build (DataIntegration) user manual in the sections *Plugin Reference* as well as *Activity Reference*.
+The plugin architecture of eccenca Build allows to configure certain characteristics of the application, e.g. the persistence backend for the workspace.\
+A full list over all plugins are given in the eccenca Build user manual in the sections *Plugin Reference* as well as *Activity Reference*.
 
 ### Blacklisting Plugins
 
-In some cases the usage of specific plugins might pose a risk. In order to avoid to load a specific plugin, it can be blacklisted in the configuration file by setting the `pluginRegistry.plugins.{pluginID}.enabled`  config parameter to false. The parameter takes a comma-separated list of plugin IDs. The corresponding plugins will not be loaded into the plugin registry and can thus not be selected or executed anymore. The plugin ID for each plugin can be found in the *Plugin Reference* and *Activity Reference* section of the eccenca Build (DataIntegration) user manual.
+In some cases the usage of specific plugins might pose a risk. In order to avoid to load a specific plugin, it can be blacklisted in the configuration file by setting the `pluginRegistry.plugins.{pluginID}.enabled`  config parameter to false. The parameter takes a comma-separated list of plugin IDs. The corresponding plugins will not be loaded into the plugin registry and can thus not be selected or executed anymore. The plugin ID for each plugin can be found in the *Plugin Reference* and *Activity Reference* section of the eccenca Build user manual.
 
 Example config:
 
@@ -792,7 +792,7 @@ pluginRegistry {
 
 ## Spark Configuration
 
-The following chapters describe configuration options relevant for the execution of eccenca Build (DataIntegration) workflows on Spark. All options regarding the execution of Build (DataIntegration) on Spark are set in the `dataintegration.conf` file. The option to define SparkExecutor as the execution engine is `execution.manager.plugin` and needs to be changed from the default value:
+The following chapters describe configuration options relevant for the execution of eccenca Build workflows on Spark. All options regarding the execution of Build on Spark are set in the `dataintegration.conf` file. The option to define SparkExecutor as the execution engine is `execution.manager.plugin` and needs to be changed from the default value:
 
 ```conf linenums="1"
 execution.manager.plugin = LocalExecutionManager
@@ -806,9 +806,9 @@ execution.manager.plugin = SparkExecutionManager
 
 ### Execution in Spark client Mode
 
-Spark provides a simple standalone cluster manager. You can launch a [standalone](http://spark.apache.org/docs/latest/spark-standalone.html) cluster either manually, by starting a master and workers by hand, or by using the provided launch scripts. Spark can still run alongside Hive, Hadoop and other services in this mode. But in general this mode is preferred if only Spark applications are running in a cluster. When multiple cluster applications are running in parallel (e.g. different databases, interpreters or any software running on top of Yarn) or more advanced monitoring is needed the execution with Yarn is often recommended.
+Spark provides a simple standalone cluster manager. You can launch a [standalone](http://spark.apache.org/docs/latest/spark-standalone.html) cluster either manually, by starting a master and workers by hand, or by using the provided launch scripts. Spark can still run alongside Hive, Hadoop and other services in this mode. But in general this mode is preferred if only Spark applications are running in a cluster. When multiple cluster applications are running in parallel (e.g. different databases, interpreters or any software running on top of Yarn) or more advanced monitoring is needed the execution with Yarn is often recommended.
 
-For running Build (DataIntegration) in client mode the following configuration can be used
+For running Build in client mode the following configuration can be used
 
 ```conf linenums="1"
 spark.interpreter.options = {
@@ -826,9 +826,9 @@ spark.interpreter.options = {
 
 ### Execution in cluster mode
 
-#### Build (DataIntegration) application configuration
+#### Build application configuration
 
-Cluster mode is supported with Apache Yarn only at the moment. To run Build (DataIntegration) in cluster mode the following configuration can be used:
+Cluster mode is supported with Apache Yarn only at the moment. To run Build in cluster mode the following configuration can be used:
 
 ```conf linenums="1"
 spark.interpreter.options = {
@@ -844,11 +844,11 @@ spark.interpreter.options = {
 }
 ```
 
-#### Build (DataIntegration) cluster deployment configuration
+#### Build cluster deployment configuration
 
-In cluster mode one should keep in mind that, normally, Build (DataIntegration) will generate a jar and a project export. These artifacts can be copied or send to a cluster and will be executed there via the `spark-submit` command. That means the data processing is running in its own remote process separate from the Build (DataIntegration) application.
+In cluster mode one should keep in mind that, normally, Build will generate a jar and a project export. These artifacts can be copied or send to a cluster and will be executed there via the `spark-submit` command. That means the data processing is running in its own remote process separate from the Build application.
 
-An assembly jar and a workflow can be exported by an activity that belongs to each defined workflow. The activity can be configured in the `dataintegration.conf` . There are 3 phases of a deployment: staging, transform, loading and 3 types of artifact compositions as well as some other options deciding the target of the export. First the specified resource are copied to the configured resource folder of a project or a temp folder (staging) and then an action decides how the files are deployed.
+An assembly jar and a workflow can be exported by an activity that belongs to each defined workflow. The activity can be configured in the `dataintegration.conf` . There are 3 phases of a deployment: staging, transform, loading and 3 types of artifact compositions as well as some other options deciding the target of the export. First the specified resource are copied to the configured resource folder of a project or a temp folder (staging) and then an action decides how the files are deployed.
 
 *Artifacts (spark.deployment.options.artifact):*
 
@@ -858,7 +858,7 @@ An assembly jar and a workflow can be exported by an activity that belongs to ea
 
 The artifacts are copied to the configured resource folder off the project the activity belongs to.
 
-*Types (`spark.deployment.options.[phase].type, e.g. spark.deployment.options.staging.type="env-script"` ):*
+*Types (`spark.deployment.options.[phase].type, e.g. spark.deployment.options.staging.type="env-script"` ):*
 
 - 'script' A shell script is called to copy the files to the cluster (can be user supplied, contain auth, prepare a DataFactory activity etc.)
 - 'copy' The resource are copied to a specified folder
@@ -868,9 +868,9 @@ The artifacts are copied to the configured resource folder off the project the a
 
 *Other options:*
 
-- `spark.deployment.options.[phase].[typeName]` Depending on the selected deployment type this contains one or more (separated by a comma) targeted local file system or HDFS paths or location of the scripts to run\
-    e.g. `spark.deployment.options.staging.type ="script"` and `spark.deployment.options.staging.script="/scripts/script.sh"`
-- `spark.deployment.options.overwriteExecution` Boolean value that decides if the ExecuteSparkWorkflow action is overwritten by the deployment action and will run this instead.
+- `spark.deployment.options.[phase].[typeName]` Depending on the selected deployment type this contains one or more (separated by a comma) targeted local file system or HDFS paths or location of the scripts to run\
+    e.g. `spark.deployment.options.staging.type ="script"` and `spark.deployment.options.staging.script="/scripts/script.sh"`
+- `spark.deployment.options.overwriteExecution` Boolean value that decides if the ExecuteSparkWorkflow action is overwritten by the deployment action and will run this instead.
 
 *Example:*
 
@@ -895,7 +895,7 @@ be set to false on the second run to avoid re-uploading artifacts.
 
 #### Configuration of the assembly jar
 
-In cluster mode, usually, we run a Spark Job by submitting an assembly jar to the cluster. This can be seen a command line version of Build (DataIntegration) and can also be used manually with 'spark-submit'. In this case the configuration in the environment the jar runs in should look like this (options are set by the spark-submit configuration and parameters):
+In cluster mode, usually, we run a Spark Job by submitting an assembly jar to the cluster. This can be seen a command line version of Build and can also be used manually with 'spark-submit'. In this case the configuration in the environment the jar runs in should look like this (options are set by the spark-submit configuration and parameters):
 
 ```conf linenums="1"
 spark.interpreter.options = {
@@ -925,7 +925,7 @@ In this mode the parameters and Spark settings appended to the 'spark-submit' co
 
 ##### General Settings
 
-The SqlEndpoint dataset is a table or view behaving analog to a table in a relational database like MySQL. When data is written to an SqlEndpoint dataset, a JDBC server is started and can be queried with any JDBC client. In Build (DataIntegration) the SqlEndpoint dataset behaves like any other dataset. It can be used as a target for workflows, be profiled, used as a source for an operation or workflow etc. There are a two of configuration options that are relevant for the JDBC endpoints:
+The SqlEndpoint dataset is a table or view behaving analog to a table in a relational database like MySQL. When data is written to an SqlEndpoint dataset, a JDBC server is started and can be queried with any JDBC client. In Build the SqlEndpoint dataset behaves like any other dataset. It can be used as a target for workflows, be profiled, used as a source for an operation or workflow etc. There are a two of configuration options that are relevant for the JDBC endpoints:
 
 ```conf linenums="1"
 spark.sql.options = {
@@ -990,39 +990,39 @@ The authentication provider class name is `com.eccenca.di.sql.endpoint.security
 
 ```
 
-Check the Hive documentation for details: [Hive admin manual](https://cwiki.apache.org/confluence/display/Hive/AdminManual+Configuration#AdminManualConfiguration-ConfigurationVariables) or the documentation of a Hadoop Distribution (MapR, Hortenworks or AWS and Azure in he cloud etc.). Hadoop distributions usually provides instructions for configuring secure endpoints.
+Check the Hive documentation for details: [Hive admin manual](https://cwiki.apache.org/confluence/display/Hive/AdminManual+Configuration#AdminManualConfiguration-ConfigurationVariables) or the documentation of a Hadoop Distribution (MapR, Hortenworks or AWS and Azure in he cloud etc.). Hadoop distributions usually provides instructions for configuring secure endpoints.
 
-Integration with various authentication providers can be configured and is mostly set up in `hive-site.xml` .
+Integration with various authentication providers can be configured and is mostly set up in `hive-site.xml` .
 
 #### SqlEndpoint Dataset Parameters
 
-The dataset only requires that the `tableNamePrefix` parameters is given. This will be used as the prefix for the names of the generated tables. When a set of Entities is *written* to the endpoint *a view is generated for each entity type* (defined by an `rdf_type` attribute). That means that the mapping or data source that are used as input for the SqlEndpoint need to have a type or require a user defined type mapping.
+The dataset only requires that the `tableNamePrefix` parameters is given. This will be used as the prefix for the names of the generated tables. When a set of Entities is *written* to the endpoint *a view is generated for each entity type* (defined by an `rdf_type` attribute). That means that the mapping or data source that are used as input for the SqlEndpoint need to have a type or require a user defined type mapping.
 
-The operator has a *compatibility mode*. Using it will avoid complex types such as Arrays. When arrays exit in the input they are converted to a String using the given `arraySeperator`.
+The operator has a *compatibility mode*. Using it will avoid complex types such as Arrays. When arrays exit in the input they are converted to a String using the given `arraySeperator`.
 
 #### SqlEndpoint Activity
 
-The activity will *start* automatically, when the SqlEndpoint is used as a data sink and Build (DataIntegration) is configured to make the SqlEndpoint accessible remotely.
+The activity will *start* automatically, when the SqlEndpoint is used as a data sink and Build is configured to make the SqlEndpoint accessible remotely.
 
-When the activity is started and *running* it returns the server status and JDBC Url as its value.
+When the activity is started and *running* it returns the server status and JDBC Url as its value.
 
-*Stopping* the activity will drop all views generated by the activity. It can be *restarted* by rerunning the workflow containing it as a sink.
+*Stopping* the activity will drop all views generated by the activity. It can be *restarted* by rerunning the workflow containing it as a sink.
 
 #### Remote Client Configuration (via JDBC and ODBC)
 
-Within Build (DataIntegration) the SqlEndpoint can be used as a source or sink like any other dataset. If the *startThriftServer* option is set to `true` access via JDBC or ODBC is possible.
+Within Build the SqlEndpoint can be used as a source or sink like any other dataset. If the *startThriftServer* option is set to `true` access via JDBC or ODBC is possible.
 
-[ODBC](https://en.wikipedia.org/wiki/Open_Database_Connectivity) and [JDBC](https://en.wikipedia.org/wiki/Java_Database_Connectivity) drivers can be used to connect to relational databases. These drivers are used by clients like, Excel, PowerBI or other BI tools and transform standard SQL-queries to Hive-QL queries and handle the respective query results. Hive-QL support a subset of the SQL-92 standard. Depending on the complexity of the driver it -- in case of a simple driver -- supports the same subset or more modern standards. JDBC drivers are similar to ODBC ones, but serve as connectors for Java applications. When selecting a version of a driver the client operating system and its type (32bit/64 bit) are the most important factors. The version of the client drivers sometimes is the same as the servers. When no version of a driver is given the newest driver of the vendor should work, as it *should* be backwards compatible.
+[ODBC](https://en.wikipedia.org/wiki/Open_Database_Connectivity) and [JDBC](https://en.wikipedia.org/wiki/Java_Database_Connectivity) drivers can be used to connect to relational databases. These drivers are used by clients like, Excel, PowerBI or other BI tools and transform standard SQL-queries to Hive-QL queries and handle the respective query results. Hive-QL support a subset of the SQL-92 standard. Depending on the complexity of the driver it -- in case of a simple driver -- supports the same subset or more modern standards. JDBC drivers are similar to ODBC ones, but serve as connectors for Java applications. When selecting a version of a driver the client operating system and its type (32bit/64 bit) are the most important factors. The version of the client drivers sometimes is the same as the servers. When no version of a driver is given the newest driver of the vendor should work, as it *should* be backwards compatible.
 
 Any JDBC or ODBC client can connect to a JDBC endpoint provided by an SqlEndpoint dataset. SqlEndpoint uses the same query processing as Hive, therefore the requirements for the client are:
 
-- A JDBC driver compatible with *Hive 1.2.1* (platform independent driver org.apache.hive.jdbc.HiveDriver is needed) or
-    - Hive 1.2.1 is [ODPi](https://github.com/odpi/specs/blob/master/ODPi-Runtime.md) runtime compliant
-- A JDBC driver compatible with *Spark 2.3.3*
+- A JDBC driver compatible with *Hive 1.2.1* (platform independent driver org.apache.hive.jdbc.HiveDriver is needed) or
+    - Hive 1.2.1 is [ODPi](https://github.com/odpi/specs/blob/master/ODPi-Runtime.md) runtime compliant
+- A JDBC driver compatible with *Spark 2.3.3*
 - A Hive ODBC driver (ODBC driver for the client architecture and operating system needed)
 
-A detailed instruction to connect to a Hive or SqlEndpoint endpoint with various tools (e.g. SQuirreL, beeline, SQL Developer, ...) can be found at [Apache HiveServer2 Clients](https://cwiki.apache.org/confluence/display/Hive/HiveServer2+Clients).\
-The multi platform database client [DBeaver](https://dbeaver.io/) can connect to the SQLEndpoint out of the box.
+A detailed instruction to connect to a Hive or SqlEndpoint endpoint with various tools (e.g. SQuirreL, beeline, SQL Developer, ...) can be found at [Apache HiveServer2 Clients](https://cwiki.apache.org/confluence/display/Hive/HiveServer2+Clients).\
+The multi platform database client [DBeaver](https://dbeaver.io/) can connect to the SQLEndpoint out of the box.
 
 ### Partitioning and merging of data sets
 

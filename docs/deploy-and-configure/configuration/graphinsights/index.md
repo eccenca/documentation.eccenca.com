@@ -272,7 +272,7 @@ information.
 
 ### OAuth configuration
 
-Graph Insights requires authentication similar to Explore and Build (DataIntegration).
+Graph Insights requires authentication similar to Explore and Build.
 There is the need for a client to authenticate in a browser and a second client to allow inter-component communication.
 
 For convenience, by default we use the same clients as for the rest of the application:

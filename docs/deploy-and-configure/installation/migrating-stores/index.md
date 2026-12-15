@@ -10,7 +10,7 @@ tags:
 ## Introduction
 
 This page describes how to move an eccenca Corporate Memory deployment from one knowledge graph store to another, for example from OpenLink Virtuoso to Ontotext GraphDB.
-The result is a deployment on the new store with the same knowledge graphs and Build (DataIntegration) projects as before.
+The result is a deployment on the new store with the same knowledge graphs and Build projects as before.
 
 The migration runs between two deployments: the existing one (source) and a new one on the target store (target).
 The content moves with [cmemc](../../../automate/cmemc-command-line-interface/index.md).
@@ -22,7 +22,7 @@ The following parts of a deployment are affected:
 | --- | --- | --- |
 | Knowledge graphs, including the query catalog, shapes and the workspace configuration | the store | export and import with cmemc |
 | Build projects | graphs in the store, plus resource files held by Build | export and import with cmemc |
-| Connection to the store | the configuration of Explore backend (DataPlatform) | configure for the target store |
+| Connection to the store | the configuration of the Explore backend | configure for the target store |
 | Connection of Build to the store | none, Build accesses the store through Explore backend | no change |
 
 ## Prerequisites
@@ -43,7 +43,7 @@ The following parts of a deployment are affected:
 1. Set up a Corporate Memory deployment as described in the [installation scenarios](../index.md).
 2. Configure Explore backend for the target store.
    The `store` section of the configuration selects the store with `store.type` and holds the store-specific settings.
-   See the store-specific configuration pages under [Explore backend (DataPlatform)](../../configuration/explore/dataplatform/index.md).
+   See the store-specific configuration pages under [Explore backend](../../configuration/explore/dataplatform/index.md).
 3. Leave the Build configuration as it is.
    With the default `backend` workspace provider, Build keeps its workspace in the store through Explore backend, see [Workspace Providers](../../configuration/dataintegration/index.md#workspace-providers).
 

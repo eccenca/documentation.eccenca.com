@@ -1,6 +1,6 @@
 ---
 nav:
-    - Build (DataIntegration): index.md
+    - Build: index.md
     - Adding JDBC drivers: jdbc
     - Activity Reference: activity-reference
 

@@ -67,10 +67,10 @@ apache configuration template
 </VirtualHost>
 ```
 
-Information about the runtime environment which is used to run Explore and Build (DataIntegration), is hidden.
+Information about the runtime environment which is used to run Explore and Build, is hidden.
 
 !!! note
-    Keep in mind that you have to adjust the location paths/URLs in the Explore and Build (DataIntegration) configuration files.
+    Keep in mind that you have to adjust the location paths/URLs in the Explore and Build configuration files.
 
 ## Linked Data delivery mode
 
@@ -78,10 +78,10 @@ TODO: What is this section? Still relevant? Also rename to explore?
 
 The Linked Data delivery mode is able to serve data that uses the same namespace as the configured domain name as resolvable URIs including content negotiation.
 
-Therefore you can use the following template (e.g.: <https://corporate-memory.example.com>):
+Therefore you can use the following template (e.g.: <https://corporate-memory.example.com>):
 
-- <https://dataplatform.corporate-memory.example.com> (DataPlatform)
-- <https://dataplatform.corporate-memory.example.com/vocabulary/example/> (a custom vocabulary)
+- <https://dataplatform.corporate-memory.example.com> (Explore backend)
+- <https://dataplatform.corporate-memory.example.com/vocabulary/example/> (a custom vocabulary)
 - with HTTPS enforcement (recommended)
 
 apache sample config for linked data delivery
@@ -111,7 +111,7 @@ apache sample config for linked data delivery
   # Everything else is just plain proxied
   RewriteRule "^/(.*)$" "http://DATAPLATFORM_SERVICE_HOST:8080/$1" [P]
 
-  # Reverse proxy only needed for login via browser (e.g. with DataManager)
+  # Reverse proxy only needed for login via browser (for example in Explore)
   ProxyPassReverse "/" "http://DATAPLATFORM_SERVICE_HOST:8080/"
 
   # ssl-config

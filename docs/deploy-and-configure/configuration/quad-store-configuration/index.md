@@ -21,7 +21,7 @@ The following options apply to the Virtuoso configuration file `virtuoso.ini`. 
 
 #### SSL support
 
-Mandatory configuration if `sparqlEndpoints.virtuoso[i].sslEnabled=true`. The server must have a valid certificate, which must be trusted by the system where Explore backend (DataPlatform) runs. In this case, the `sparqlEndpoints.virtuoso[i].port` property must point to the `SSLServerPort`.
+Mandatory configuration if `sparqlEndpoints.virtuoso[i].sslEnabled=true`. The server must have a valid certificate, which must be trusted by the system where Explore backend runs. In this case, the `sparqlEndpoints.virtuoso[i].port` property must point to the `SSLServerPort`.
 
 ```conf
 [Parameters]
