@@ -22,9 +22,9 @@ Some are used as part of a workflow, others control Corporate Memory from the ou
     ---
 
     Use the [Execute Instructions](../../build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md) or [Create Embeddings](../../build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md) task
-to interact with any
-[Anthropic / Claude provided Large Language Models](https://docs.claude.com/en/docs/about-claude/models/overview)
-(LLMs).
+    to interact with any
+    [Anthropic / Claude provided Large Language Models](https://docs.claude.com/en/docs/about-claude/models/overview)
+    (LLMs).
 
 
 - :simple-googlegemini:{ .lg .middle } Antigravity CLI
@@ -32,7 +32,7 @@ to interact with any
     ---
 
     Connect the [Antigravity CLI](https://antigravity.google/docs/cli) (`agy`) to the Corporate Memory MCP
-servers with a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
+    servers with a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
 
 
 - :other-apify:{ .lg .middle } Apify
@@ -40,7 +40,7 @@ servers with a bearer token, see [Agent Integration](../../automate/agent-integr
     ---
 
     Use the [Run Apify actor](../../build/reference/customtask/cmem_plugin_apify-RunActor.md) task to run web scrapers and other
-[Apify](https://apify.com) actors, and process the resulting dataset in a workflow.
+    [Apify](https://apify.com) actors, and process the resulting dataset in a workflow.
 
 
 - :other-apacheavro:{ .lg .middle } Avro
@@ -55,7 +55,7 @@ servers with a bearer token, see [Agent Integration](../../automate/agent-integr
     ---
 
     Use the [Execute Instructions](../../build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md) or [Create Embeddings](../../build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md) task
-to interact with any [Azure AI Foundry provided Large Language Models](https://ai.azure.com/catalog) (LLMs).
+    to interact with any [Azure AI Foundry provided Large Language Models](https://ai.azure.com/catalog) (LLMs).
 
 
 - :material-file-outline:{ .lg .middle } Binary Files
@@ -63,7 +63,7 @@ to interact with any [Azure AI Foundry provided Large Language Models](https://a
     ---
 
     Use the [Binary file](../../build/reference/dataset/binaryFile.md) dataset to read and write files of any format, such as images or
-PDF documents, as well as to compress and decompress ZIP archives.
+    PDF documents, as well as to compress and decompress ZIP archives.
 
 
 - :other-ckan:{ .lg .middle } CKAN
@@ -71,8 +71,8 @@ PDF documents, as well as to compress and decompress ZIP archives.
     ---
 
     [Download the files](../../build/reference/customtask/cmem_plugin_ckan-Download.md) of a dataset from a
-[CKAN](https://ckan.org) service, or
-[publish files](../../build/reference/customtask/cmem_plugin_ckan-Upload.md) as the resources of a CKAN dataset.
+    [CKAN](https://ckan.org) service, or
+    [publish files](../../build/reference/customtask/cmem_plugin_ckan-Upload.md) as the resources of a CKAN dataset.
 
 
 - :simple-claude:{ .lg .middle } Claude Code
@@ -80,8 +80,8 @@ PDF documents, as well as to compress and decompress ZIP archives.
     ---
 
     Connect [Claude Code](https://claude.com/product/claude-code) to the Corporate Memory MCP servers and let it
-inspect, author and run projects, datasets, transformations and workflows, see
-[Agent Integration](../../automate/agent-integration/index.md).
+    inspect, author and run projects, datasets, transformations and workflows, see
+    [Agent Integration](../../automate/agent-integration/index.md).
 
 
 - :fontawesome-brands-openai:{ .lg .middle } Codex
@@ -89,7 +89,7 @@ inspect, author and run projects, datasets, transformations and workflows, see
     ---
 
     Connect [Codex](https://developers.openai.com/codex/cli/) to the Corporate Memory MCP servers with an OAuth
-sign-in or a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
+    sign-in or a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
 
 
 - :fontawesome-solid-file-csv:{ .lg .middle } CSV
@@ -97,7 +97,7 @@ sign-in or a bearer token, see [Agent Integration](../../automate/agent-integrat
     ---
 
     Comma-separated values (CSV) is a text data format which can be processed
-(read and write) with the [CSV Dataset](../../build/reference/dataset/csv.md).
+    (read and write) with the [CSV Dataset](../../build/reference/dataset/csv.md).
 
 
 - :simple-databricks:{ .lg .middle } Databricks
@@ -112,12 +112,12 @@ sign-in or a bearer token, see [Agent Integration](../../automate/agent-integrat
     ---
 
     Manage [Marketplace Packages](../../develop/marketplace-packages/index.md) in workflows:
-[build package archives](../../build/reference/customtask/cmem_plugin_packages-BuildPackages.md),
-[bump their version](../../build/reference/customtask/cmem_plugin_packages-BumpVersions.md),
-[publish](../../build/reference/customtask/cmem_plugin_packages-PublishPackages.md) them to a Marketplace Server
-such as [eccenca.market](https://eccenca.market), and
-[install](../../build/reference/customtask/cmem_plugin_packages-InstallPackages.md) or
-[uninstall](../../build/reference/customtask/cmem_plugin_packages-UninstallPackages.md) them on an instance.
+    [build package archives](../../build/reference/customtask/cmem_plugin_packages-BuildPackages.md),
+    [bump their version](../../build/reference/customtask/cmem_plugin_packages-BumpVersions.md),
+    [publish](../../build/reference/customtask/cmem_plugin_packages-PublishPackages.md) them to a Marketplace Server
+    such as [eccenca.market](https://eccenca.market), and
+    [install](../../build/reference/customtask/cmem_plugin_packages-InstallPackages.md) or
+    [uninstall](../../build/reference/customtask/cmem_plugin_packages-UninstallPackages.md) them on an instance.
 
 
 - :material-email-outline:{ .lg .middle } eMail / SMTP / IMAP
@@ -125,7 +125,7 @@ such as [eccenca.market](https://eccenca.market), and
     ---
 
     Send plain text or HTML formatted [eMail messages](../../build/reference/customtask/SendEMail.md) using an SMTP server,
-or [Get emails](../../build/reference/customtask/cmem-plugin-email-GetEmails.md) including their attachments from an IMAP mailbox.
+    or [Get emails](../../build/reference/customtask/cmem-plugin-email-GetEmails.md) including their attachments from an IMAP mailbox.
 
 
 - :material-file-excel:{ .lg .middle } Excel
@@ -140,9 +140,9 @@ or [Get emails](../../build/reference/customtask/cmem-plugin-email-GetEmails.md)
     ---
 
     [Search addresses](../../build/reference/customtask/SearchAddresses.md) looks up locations from textual descriptions with a configurable
-geocoding service, such as [Nominatim](https://nominatim.org/),
-[Photon](https://photon.komoot.io/) or the
-[French Base Adresse Nationale](https://adresse.data.gouv.fr/).
+    geocoding service, such as [Nominatim](https://nominatim.org/),
+    [Photon](https://photon.komoot.io/) or the
+    [French Base Adresse Nationale](https://adresse.data.gouv.fr/).
 
 
 - :simple-github:{ .lg .middle } GitHub
@@ -150,8 +150,8 @@ geocoding service, such as [Nominatim](https://nominatim.org/),
     ---
 
     [List](../../build/reference/customtask/cmem_plugin_git-List.md) and
-[download](../../build/reference/customtask/cmem_plugin_git-Download.md) files from a GitHub repository, or
-[commit](../../build/reference/customtask/cmem_plugin_git-Upload.md) the results of a workflow back into it.
+    [download](../../build/reference/customtask/cmem_plugin_git-Download.md) files from a GitHub repository, or
+    [commit](../../build/reference/customtask/cmem_plugin_git-Upload.md) the results of a workflow back into it.
 
 
 - :simple-gitlab:{ .lg .middle } GitLab
@@ -159,8 +159,8 @@ geocoding service, such as [Nominatim](https://nominatim.org/),
     ---
 
     [List](../../build/reference/customtask/cmem_plugin_git-List.md) and
-[download](../../build/reference/customtask/cmem_plugin_git-Download.md) files from a GitLab repository, or
-[commit](../../build/reference/customtask/cmem_plugin_git-Upload.md) the results of a workflow back into it.
+    [download](../../build/reference/customtask/cmem_plugin_git-Download.md) files from a GitLab repository, or
+    [commit](../../build/reference/customtask/cmem_plugin_git-Upload.md) the results of a workflow back into it.
 
 
 - :material-google-drive:{ .lg .middle } Google Drive
@@ -217,8 +217,8 @@ geocoding service, such as [Nominatim](https://nominatim.org/),
     ---
 
     [Send](../../build/reference/customtask/cmem_plugin_kafka-SendMessages.md) and
-[receive messages](../../build/reference/customtask/cmem_plugin_kafka-ReceiveMessages.md) to and from a Kafka topic,
-on a plain broker as well as on a [Confluent Cloud](https://confluent.cloud) cluster.
+    [receive messages](../../build/reference/customtask/cmem_plugin_kafka-ReceiveMessages.md) to and from a Kafka topic,
+    on a plain broker as well as on a [Confluent Cloud](https://confluent.cloud) cluster.
 
 
 - :simple-kubernetes:{ .lg .middle } Kubernetes
@@ -240,7 +240,7 @@ on a plain broker as well as on a [Confluent Cloud](https://confluent.cloud) clu
     ---
 
     Send workflow reports or any other message to users and groups in Mattermost with
-the [Send Mattermost messages](../../build/reference/customtask/cmem_plugin_mattermost.md) task.
+    the [Send Mattermost messages](../../build/reference/customtask/cmem_plugin_mattermost.md) task.
 
 
 - :material-microsoft:{ .lg .middle } Microsoft SQL
@@ -255,9 +255,9 @@ the [Send Mattermost messages](../../build/reference/customtask/cmem_plugin_matt
     ---
 
     Use the [Execute Instructions](../../build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md) or [Create Embeddings](../../build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md) task
-to interact with any
-[Mistral AI provided Large Language Models](https://docs.mistral.ai/models/)
-(LLMs) through their OpenAI-compatible endpoint.
+    to interact with any
+    [Mistral AI provided Large Language Models](https://docs.mistral.ai/models/)
+    (LLMs) through their OpenAI-compatible endpoint.
 
 
 - :simple-mistralai:{ .lg .middle } Mistral Vibe
@@ -265,7 +265,7 @@ to interact with any
     ---
 
     Connect [Mistral Vibe](https://github.com/mistralai/mistral-vibe) to the Corporate Memory MCP servers with
-an OAuth sign-in or a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
+    an OAuth sign-in or a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
 
 
 - :fontawesome-solid-file-csv:{ .lg .middle } Multi CSV ZIP
@@ -273,7 +273,7 @@ an OAuth sign-in or a bearer token, see [Agent Integration](../../automate/agent
     ---
 
     Use the [Multi CSV ZIP](../../build/reference/dataset/multiCsv.md) dataset to read and write multiple CSV files
-from and to a single ZIP archive.
+    from and to a single ZIP archive.
 
 
 - :simple-mysql:{ .lg .middle } MySQL
@@ -288,8 +288,8 @@ from and to a single ZIP archive.
     ---
 
     Get data and trigger eccenca Corporate Memory build workflows with the
-[n8n Community Node](../../automate/n8n-node/index.md), which is published in the
-[n8n-nodes-corporate-memory repository](https://github.com/eccenca/n8n-nodes-corporate-memory).
+    [n8n Community Node](../../automate/n8n-node/index.md), which is published in the
+    [n8n-nodes-corporate-memory repository](https://github.com/eccenca/n8n-nodes-corporate-memory).
 
 
 - :simple-neo4j:{ .lg .middle } Neo4J
@@ -304,8 +304,8 @@ from and to a single ZIP archive.
     ---
 
     Use a Nextcloud instance to [list](../../build/reference/customtask/cmem_plugin_nextcloud-List.md) and
-[download files](../../build/reference/customtask/cmem_plugin_nextcloud-Download.md) to process
-them, or [upload files](../../build/reference/customtask/cmem_plugin_nextcloud-Upload.md) created with Corporate Memory.
+    [download files](../../build/reference/customtask/cmem_plugin_nextcloud-Download.md) to process
+    them, or [upload files](../../build/reference/customtask/cmem_plugin_nextcloud-Upload.md) created with Corporate Memory.
 
 
 - :material-microsoft-office:{ .lg .middle } Office 365
@@ -313,9 +313,9 @@ them, or [upload files](../../build/reference/customtask/cmem_plugin_nextcloud-U
     ---
 
     Use the [Excel (OneDrive, Office365)](../../build/reference/dataset/office365preadsheet.md) to read and write to Excel workbooks in Office 365, or
-[list](../../build/reference/customtask/cmem_plugin_office365-List.md),
-[download](../../build/reference/customtask/cmem_plugin_office365-Download.md) and
-[upload](../../build/reference/customtask/cmem_plugin_office365-Upload.md) files in Microsoft OneDrive or Sites.
+    [list](../../build/reference/customtask/cmem_plugin_office365-List.md),
+    [download](../../build/reference/customtask/cmem_plugin_office365-Download.md) and
+    [upload](../../build/reference/customtask/cmem_plugin_office365-Upload.md) files in Microsoft OneDrive or Sites.
 
 
 - :simple-ollama:{ .lg .middle } Ollama
@@ -323,7 +323,7 @@ them, or [upload files](../../build/reference/customtask/cmem_plugin_nextcloud-U
     ---
 
     Use the [Execute Instructions](../../build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md) or [Create Embeddings](../../build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md) task
-to interact with Ollama provided Large Language Models (LLMs).
+    to interact with Ollama provided Large Language Models (LLMs).
 
 
 - :fontawesome-brands-openai:{ .lg .middle } OpenAI
@@ -331,7 +331,7 @@ to interact with Ollama provided Large Language Models (LLMs).
     ---
 
     Use the [Execute Instructions](../../build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md) or [Create Embeddings](../../build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md) task
-to interact with any [OpenAI provided Large Language Models](https://platform.openai.com/docs/models) (LLMs).
+    to interact with any [OpenAI provided Large Language Models](https://platform.openai.com/docs/models) (LLMs).
 
 
 - :octicons-ai-model-24:{ .lg .middle } OpenRouter
@@ -339,7 +339,7 @@ to interact with any [OpenAI provided Large Language Models](https://platform.op
     ---
 
     Use the [Execute Instructions](../../build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md) or [Create Embeddings](../../build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md) task
-to interact with any [OpenRouter provided Large Language Models](https://openrouter.ai/models) (LLMs).
+    to interact with any [OpenRouter provided Large Language Models](https://openrouter.ai/models) (LLMs).
 
 
 - :other-apacheorc:{ .lg .middle } ORC
@@ -361,7 +361,7 @@ to interact with any [OpenRouter provided Large Language Models](https://openrou
     ---
 
     Read PDF documents with the [Binary file](../../build/reference/dataset/binaryFile.md) dataset and use
-[Extract from PDF files](../../build/reference/customtask/cmem_plugin_pdf_extract-pdf_extract-PdfExtract.md) to get their text and tables.
+    [Extract from PDF files](../../build/reference/customtask/cmem_plugin_pdf_extract-pdf_extract-PdfExtract.md) to get their text and tables.
 
 
 - :black_large_square:{ .lg .middle } pgvector
@@ -369,7 +369,7 @@ to interact with any [OpenRouter provided Large Language Models](https://openrou
     ---
 
     Store vector embeddings into [pgvector](https://github.com/pgvector/pgvector)
-using the [Search Vector Embeddings](../../build/reference/customtask/cmem_plugin_pgvector-Search.md).
+    using the [Search Vector Embeddings](../../build/reference/customtask/cmem_plugin_pgvector-Search.md).
 
 
 - :simple-postgresql:{ .lg .middle } PostgreSQL
@@ -384,7 +384,7 @@ using the [Search Vector Embeddings](../../build/reference/customtask/cmem_plugi
     ---
 
     Leverage Knowledge Graphs in PowerBI with the
-[Corporate Memory Power-BI-Connector](../../consume/consuming-graphs-in-power-bi/index.md).
+    [Corporate Memory Power-BI-Connector](../../consume/consuming-graphs-in-power-bi/index.md).
 
 
 - :other-qlever:{ .lg .middle } Qlever
@@ -399,9 +399,9 @@ using the [Search Vector Embeddings](../../build/reference/customtask/cmem_plugi
     ---
 
     Use the [RDF file](../../build/reference/dataset/file.md) dataset to read and write files in the RDF formats
-([N-Quads](https://www.w3.org/TR/n-quads/), [N-Triples](https://www.w3.org/TR/n-triples/),
-[Turtle](https://www.w3.org/TR/turtle/), [RDF/XML](https://www.w3.org/TR/rdf-syntax-grammar/) or
-[RDF/JSON](https://www.w3.org/TR/rdf-json/)).
+    ([N-Quads](https://www.w3.org/TR/n-quads/), [N-Triples](https://www.w3.org/TR/n-triples/),
+    [Turtle](https://www.w3.org/TR/turtle/), [RDF/XML](https://www.w3.org/TR/rdf-syntax-grammar/) or
+    [RDF/JSON](https://www.w3.org/TR/rdf-json/)).
 
 
 - :other-redash:{ .lg .middle } Redash
@@ -409,7 +409,7 @@ using the [Search Vector Embeddings](../../build/reference/customtask/cmem_plugi
     ---
 
     Leverage Knowledge Graphs in Redash with the integrated
-[Corporate Memory Redash-Connector](../../consume/consuming-graphs-with-redash/index.md).
+    [Corporate Memory Redash-Connector](../../consume/consuming-graphs-with-redash/index.md).
 
 
 - :material-application-braces-outline:{ .lg .middle } REST
@@ -424,7 +424,7 @@ using the [Search Vector Embeddings](../../build/reference/customtask/cmem_plugi
     ---
 
     Interact with Salesforce data, such as [Create/Update Salesforce Objects](../../build/reference/customtask/cmem_plugin_salesforce-workflow-operations-SobjectCreate.md) or
-execute a [SOQL query (Salesforce)](../../build/reference/customtask/cmem_plugin_salesforce-SoqlQuery.md).
+    execute a [SOQL query (Salesforce)](../../build/reference/customtask/cmem_plugin_salesforce-SoqlQuery.md).
 
 
 - :simple-snowflake:{ .lg .middle } Snowflake
@@ -453,9 +453,9 @@ execute a [SOQL query (Salesforce)](../../build/reference/customtask/cmem_plugin
     ---
 
     Interact with SSH servers: [list](../../build/reference/customtask/cmem_plugin_ssh-List.md),
-[download](../../build/reference/customtask/cmem_plugin_ssh-Download.md) and
-[upload](../../build/reference/customtask/cmem_plugin_ssh-Upload.md) files, or
-[execute commands](../../build/reference/customtask/cmem_plugin_ssh-Execute.md) on them.
+    [download](../../build/reference/customtask/cmem_plugin_ssh-Download.md) and
+    [upload](../../build/reference/customtask/cmem_plugin_ssh-Upload.md) files, or
+    [execute commands](../../build/reference/customtask/cmem_plugin_ssh-Execute.md) on them.
 
 
 - :other-tentris:{ .lg .middle } Tentris
@@ -491,7 +491,7 @@ execute a [SOQL query (Salesforce)](../../build/reference/customtask/cmem_plugin
     ---
 
     Load and write data to XML files with the [XML](../../build/reference/dataset/xml.md) dataset as well as
-[Parse XML](../../build/reference/customtask/XmlParserOperator.md) from external services.
+    [Parse XML](../../build/reference/customtask/XmlParserOperator.md) from external services.
 
 
 - :simple-yaml:{ .lg .middle } YAML

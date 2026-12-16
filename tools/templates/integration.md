@@ -2,5 +2,5 @@
 
     ---
 
-    {{integration.content}}
+    {{integration.content | indent(4)}}
 
