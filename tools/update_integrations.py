@@ -34,7 +34,10 @@ def get_plugin_placeholder(plugin_file: Path) -> object:
     for pluginId, plugin in plugins.items():
         attribute_id = plugin.pluginId.replace("-", "_")
         attribute_id_ref = plugin.pluginId.replace("-", "_") + "_ref"
-        plugin_link = f"../../build/reference/{plugin.pluginType}/{plugin.pluginId}.md"
+        # Transformer pages sit in a directory per category, every other type directly
+        # below its own - the same split build_plugin_paths() makes when writing them.
+        page = f"{plugin.main_category}/{plugin.pluginId}" if plugin.pluginType == "transformer" else plugin.pluginId
+        plugin_link = f"../../build/reference/{plugin.pluginType}/{page}.md"
         setattr(placeholders, attribute_id, f"[{plugin.title}]({plugin_link})")
         setattr(placeholders, attribute_id_ref, plugin_link)
     return placeholders
