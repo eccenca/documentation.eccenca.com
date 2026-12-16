@@ -393,8 +393,30 @@ def test_create_plugin_markdown_names_the_python_package(tmp_path):
 
     written = (tmp_path / "customtask" / f"{plugin.pluginId}.md").read_text()
     assert "[cmem-plugin-validation](https://pypi.org/project/cmem-plugin-validation/)" in written
-    assert "version 1.3.2" in written
+    assert "The documentation here is from version 1.3.2." in written
     assert "`cmemc admin workspace python install cmem-plugin-validation`" in written
+    # No second person in the note (style guide 3.1).
+    assert "you" not in written
+
+
+@pytest.mark.parametrize(
+    "plugin_type, path, expected",
+    [
+        # a custom workflow task is a task
+        ("customtask", "customtask/plugin.md", "This task is part of the"),
+        # a transformer is not - the same note serves both plugin types
+        ("transformer", "transformer/Extract/plugin.md", "This operator is part of the"),
+    ],
+)
+def test_create_plugin_markdown_names_the_plugin_after_its_type(tmp_path, plugin_type, path, expected):
+    plugin = _make_python_plugin(
+        "plugin", package_name="cmem-plugin-uuid", package_version="3.1.0",
+        plugin_type=plugin_type, main_category="Extract",
+    )
+
+    create_plugin_markdown(plugin, tmp_path, {"plugin": path})
+
+    assert expected in (tmp_path / path).read_text()
 
 
 def test_create_plugin_markdown_writes_no_python_box_for_a_scala_plugin(tmp_path):

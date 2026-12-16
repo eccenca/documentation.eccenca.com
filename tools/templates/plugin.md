@@ -11,13 +11,13 @@ tags:{% for tag in plugin.tags %}
 {% if plugin.backendType == "python" -%}
 !!! note inline end "Python Plugin"
 
-    This operator is part of the
+    This {{ "task" if plugin.pluginType == "customtask" else "operator" }} is part of the
     [{{plugin.package_name}}](https://pypi.org/project/{{plugin.package_name}}/)
-    Python plugin package, version {{plugin.package_version}}.
+    Python plugin package.
 
-    Install it with cmemc:
+    Install it with cmemc: `cmemc admin workspace python install {{plugin.package_name}}`
 
-    `cmemc admin workspace python install {{plugin.package_name}}`
+    The documentation here is from version {{plugin.package_version}}.
 {%- endif %}
 
 {{ plugin.markdownDocumentation if plugin.markdownDocumentation else plugin.description }}
