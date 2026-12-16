@@ -386,7 +386,7 @@ We are pleased to announce the release of Explore v26.3, which reworks Companion
 - **Business Knowledge Editor:**
     - Removed redundant query invalidations when a visualization is saved.
 - **Other:**
-    - Added support for GraphDB 11.5.3 and Tentris 1.1.
+    - Added support for GraphDB 11.5.3 and Tentris 1.7.
     - Upgraded to Spring Boot 4.2.0, Spring AI 2.1.0 and Jena 6.3.0.
     - Improved the checks of the IRI when a new graph is created.
     - Several accessibility improvements.
