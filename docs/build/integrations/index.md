@@ -143,6 +143,12 @@ Some are used as part of a workflow, others control Corporate Memory from the ou
     geocoding service, such as [Nominatim](https://nominatim.org/),
     [Photon](https://photon.komoot.io/) or the
     [French Base Adresse Nationale](https://adresse.data.gouv.fr/).
+    [Geocode addresses](../../build/reference/transformer/Uncategorized/cmem_plugin_geocoding-Geocode.md),
+    [reverse geocode coordinates](../../build/reference/transformer/Uncategorized/cmem_plugin_geocoding-ReverseGeocode.md) and
+    [search an area](../../build/reference/transformer/Uncategorized/cmem_plugin_geocoding-AreaSearch.md) with those services, with the
+    geocoder of the German [Federal Agency for Cartography and Geodesy](https://www.bkg.bund.de/),
+    with the French [Géoplateforme](https://geoservices.ign.fr/), or with any OGC Web Feature
+    Service that serves address features.
 
 
 - :simple-github:{ .lg .middle } GitHub
@@ -168,6 +174,14 @@ Some are used as part of a workflow, others control Corporate Memory from the ou
     ---
 
     Use the [Excel (Google Drive)](../../build/reference/dataset/googlespreadsheet.md) to read and write to Excel workbooks in Google Drive.
+
+
+- :material-map-marker-path:{ .lg .middle } GPS and geo files
+
+    ---
+
+    Read GPX, KML, KMZ, GeoJSON and GML files as GeoSPARQL RDF with
+    [Import GPS and geo data](../../build/reference/customtask/cmem_plugin_gps-ImportGeoData.md).
 
 
 - :other-graphdb:{ .lg .middle } GraphDB
@@ -266,6 +280,19 @@ Some are used as part of a workflow, others control Corporate Memory from the ou
 
     Connect [Mistral Vibe](https://github.com/mistralai/mistral-vibe) to the Corporate Memory MCP servers with
     an OAuth sign-in or a bearer token, see [Agent Integration](../../automate/agent-integration/index.md).
+
+
+- :simple-modelcontextprotocol:{ .lg .middle } Model Context Protocol
+
+    ---
+
+    Reach a [Model Context Protocol](https://modelcontextprotocol.io/) server from a workflow:
+    [call one of its tools](../../build/reference/customtask/cmem_plugin_mcp-CallTool.md),
+    [read one of its resources](../../build/reference/customtask/cmem_plugin_mcp-ReadResource.md), or list the
+    [tools](../../build/reference/customtask/cmem_plugin_mcp-ListTools.md) and
+    [resources](../../build/reference/customtask/cmem_plugin_mcp-ListResources.md) it offers.
+    Corporate Memory serves MCP servers of its own as well, see
+    [Agent Integration](../../automate/agent-integration/index.md).
 
 
 - :fontawesome-solid-file-csv:{ .lg .middle } Multi CSV ZIP
@@ -484,6 +511,16 @@ Some are used as part of a workflow, others control Corporate Memory from the ou
     ---
 
     Load and write Knowledge Graphs to an external Openlink Virtuoso store by using the [SPARQL endpoint](../../build/reference/dataset/sparqlEndpoint.md) dataset. Query data from Virtuoso by using the SPARQL [Construct](../../build/reference/customtask/sparqlCopyOperator.md), [Select](../../build/reference/customtask/sparqlSelectOperator.md) and [Update](../../build/reference/customtask/sparqlUpdateOperator.md) tasks. Virtuoso can be used as the integrated Quad Store as well (beta).
+
+
+- :material-spider-web:{ .lg .middle } Web pages
+
+    ---
+
+    [Crawl web pages](../../build/reference/customtask/cmem_plugin_scrape-Crawl.md) by fetching URLs and following their
+    links, then [extract entities from the HTML](../../build/reference/customtask/cmem_plugin_scrape-Extract.md) with CSS
+    or XPath selectors, in a workflow task or as a
+    [transformation](../../build/reference/transformer/Extract/cmem_plugin_scrape-ExtractTransform.md).
 
 
 - :material-xml:{ .lg .middle } XML

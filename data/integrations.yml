@@ -269,6 +269,31 @@ integrations:
       geocoding service, such as [Nominatim](https://nominatim.org/),
       [Photon](https://photon.komoot.io/) or the
       [French Base Adresse Nationale](https://adresse.data.gouv.fr/).
+      [Geocode addresses]({{p.cmem_plugin_geocoding_Geocode_ref}}),
+      [reverse geocode coordinates]({{p.cmem_plugin_geocoding_ReverseGeocode_ref}}) and
+      [search an area]({{p.cmem_plugin_geocoding_AreaSearch_ref}}) with those services, with the
+      geocoder of the German [Federal Agency for Cartography and Geodesy](https://www.bkg.bund.de/),
+      with the French [Géoplateforme](https://geoservices.ign.fr/), or with any OGC Web Feature
+      Service that serves address features.
+
+  - name: Model Context Protocol
+    icon: ":simple-modelcontextprotocol:"
+    content: |
+      Reach a [Model Context Protocol](https://modelcontextprotocol.io/) server from a workflow:
+      [call one of its tools]({{p.cmem_plugin_mcp_CallTool_ref}}),
+      [read one of its resources]({{p.cmem_plugin_mcp_ReadResource_ref}}), or list the
+      [tools]({{p.cmem_plugin_mcp_ListTools_ref}}) and
+      [resources]({{p.cmem_plugin_mcp_ListResources_ref}}) it offers.
+      Corporate Memory serves MCP servers of its own as well, see
+      [Agent Integration](../../automate/agent-integration/index.md).
+
+  - name: Web pages
+    icon: ":material-spider-web:"
+    content: |
+      [Crawl web pages]({{p.cmem_plugin_scrape_Crawl_ref}}) by fetching URLs and following their
+      links, then [extract entities from the HTML]({{p.cmem_plugin_scrape_Extract_ref}}) with CSS
+      or XPath selectors, in a workflow task or as a
+      [transformation]({{p.cmem_plugin_scrape_ExtractTransform_ref}}).
 
   - name: n8n
     icon: ":simple-n8n:"
@@ -332,6 +357,12 @@ integrations:
     icon: ":other-apacheorc:"
     content: |
       Use the {{p.orc}} dataset to read and write files in the [ORC](https://orc.apache.org/) format.
+
+  - name: GPS and geo files
+    icon: ":material-map-marker-path:"
+    content: |
+      Read GPX, KML, KMZ, GeoJSON and GML files as GeoSPARQL RDF with
+      {{p.cmem_plugin_gps_ImportGeoData}}.
 
   - name: RDF
     icon: ":simple-semanticweb:"
