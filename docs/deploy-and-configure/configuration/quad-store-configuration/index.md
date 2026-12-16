@@ -13,7 +13,7 @@ Ensure to add the suggested parameters to the corresponding subsections of the c
 
 ### Compatibility
 
-- **Virtuoso 7.2.4.2** - Explore is compatible with [Virtuoso 7.2.4.2](https://github.com/openlink/virtuoso-opensource/releases/tag/v7.2.4.2). Compatibility with other versions is not guaranteed.
+- **Virtuoso 8.3** - Explore v26.3 supports Virtuoso 8.3 and later.
 
 ### Configuration
 
@@ -21,7 +21,9 @@ The following options apply to the Virtuoso configuration file `virtuoso.ini`. 
 
 #### SSL support
 
-Mandatory configuration if `sparqlEndpoints.virtuoso[i].sslEnabled=true`. The server must have a valid certificate, which must be trusted by the system where Explore backend runs. In this case, the `sparqlEndpoints.virtuoso[i].port` property must point to the `SSLServerPort`.
+Mandatory configuration if `store.virtuoso.ssl-enabled` is `true`.
+The server must have a valid certificate, which must be trusted by the system where the Explore backend runs.
+In this case, `store.virtuoso.port` must point to the `SSLServerPort`.
 
 ```conf
 [Parameters]
@@ -62,15 +64,40 @@ ResultSetMaxRows = 0 # default 10000
 
 ## GraphDB setup
 
-This section covers only limitations and options which have a direct impact on the interoperability between Explore and GraphDB. For an overview of all configuration options of GraphDB refer to the official [GraphDB documentation](http://graphdb.ontotext.com/documentation/).
+This section covers the options that have a direct impact on the interoperability between Explore and GraphDB.
+For an overview of all configuration options of GraphDB, refer to the [GraphDB documentation](https://graphdb.ontotext.com/documentation/).
 
 ### Compatibility  <!-- graphdb setup -->
 
-- GraphDB 9.2.0 - Explore is compatible with [GraphDB version 9.2.0](http://graphdb.ontotext.com/documentation/standard/release-notes.html#graphdb-9-2-0). Compatibility with newer versions is not guaranteed.
+- GraphDB 11 - Explore v26.3 supports GraphDB 11.x, verified with GraphDB 11.5.3.
+
+At startup, Explore reads the version of GraphDB and writes it to its log.
+`cmemc admin status` shows it as the store version, for example `GraphDB/11.5.3 RDF4J/12`.
 
 ### Configuration  <!-- graphdb setup -->
 
-No specific configuration changes are needed in order to run with GraphDB.
+GraphDB needs no specific configuration for Explore: Explore creates its repository and its search connector itself.
+The connection to GraphDB is configured in the Explore configuration, see [GraphDB](../explore/dataplatform/application-graphdb-full.md).
+
+#### Repository
+
+Explore creates its repository in GraphDB at startup if it does not exist yet (`store.graphdb.create-repository-on-startup`, default `true`).
+The repository uses the ruleset `empty`, so GraphDB infers no statements, and has the context index and the literal index switched on.
+A repository that is created in GraphDB beforehand needs the same settings.
+
+#### Full-text search
+
+Explore runs its searches on a Lucene connector of GraphDB, by default `http://www.ontotext.com/connectors/lucene/instance#cmembaseindex` (`store.graphdb.gdbBaseIndex`).
+Explore creates this connector and keeps it in sync with `proxy.labelProperties`.
+
+#### Data upload
+
+Explore uploads files to GraphDB in one of two ways:
+
+- Directly through the Graph Store API of GraphDB, which is the default (`store.graphdb.useDirectTransfer: true`).
+- Through the import of the GraphDB Workbench (`store.graphdb.useDirectTransfer: false`).
+    Explore writes the files to a directory that GraphDB reads as well.
+    Set this directory in `store.graphdb.importDirectory`.
 
 ## Tentris setup
 
