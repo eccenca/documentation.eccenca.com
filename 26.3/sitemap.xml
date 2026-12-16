@@ -316,6 +316,12 @@
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_auth-workflow-auth-OAuth2/</loc>
       </url>
       <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_calendar-AnnotateHolidays/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_calendar-GenerateCalendar/</loc>
+      </url>
+      <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_ckan-Download/</loc>
       </url>
       <url>
@@ -331,10 +337,22 @@
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_git-Upload/</loc>
       </url>
       <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_gps-ImportGeoData/</loc>
+      </url>
+      <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_graph_insights-Update/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_graphql-Query/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_graphsigning-CreateGraphSignature/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_graphsigning-RemoveGraphSignature/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_graphsigning-VerifyGraphSignature/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_hetzner-ListResources/</loc>
@@ -374,6 +392,18 @@
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_mattermost/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_mcp-CallTool/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_mcp-ListResources/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_mcp-ListTools/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_mcp-ReadResource/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_nextcloud-Download/</loc>
@@ -473,6 +503,12 @@
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_salesforce-workflow-operations-SobjectCreate/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_scrape-Crawl/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_scrape-Extract/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/customtask/cmem_plugin_shapes-plugin_shapes-ShapesPlugin/</loc>
@@ -1135,6 +1171,9 @@
         <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Excel/Excel_VARPA/</loc>
       </url>
       <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Extract/cmem_plugin_scrape-ExtractTransform/</loc>
+      </url>
+      <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Extract/regexExtract/</loc>
       </url>
       <url>
@@ -1352,6 +1391,15 @@
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Uncategorized/cmem_plugin_currencies-transform/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Uncategorized/cmem_plugin_geocoding-AreaSearch/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Uncategorized/cmem_plugin_geocoding-Geocode/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Uncategorized/cmem_plugin_geocoding-ReverseGeocode/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/build/reference/transformer/Uncategorized/cmem_plugin_random-GenerateValues/</loc>
