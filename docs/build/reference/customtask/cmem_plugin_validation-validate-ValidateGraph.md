@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-validation](https://pypi.org/project/cmem-plugin-validation/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-validation`
+
+    This documentation is based on plugin version 1.3.3.
 
 
 Starts a graph validation process which verifies that resources in a specific graph are valid
@@ -35,7 +39,8 @@ Every resource is validated regardless of the outcome. The task can then either:
 - Report violations only as warnings, allowing follow-up tasks to run based on the results.
 
 The error handling behavior is configurable through the **Fail workflow on violations**
-parameter.
+parameter. If the validation process itself ends with an error or is cancelled on the server,
+the task fails regardless of this parameter.
 
 
 ## Parameter

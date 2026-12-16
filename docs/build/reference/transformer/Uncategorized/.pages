@@ -1,5 +1,8 @@
 ---
 nav:
     - "Convert currency values": cmem_plugin_currencies-transform.md
+    - "Find addresses in area": cmem_plugin_geocoding-AreaSearch.md
+    - "Geocode address": cmem_plugin_geocoding-Geocode.md
     - "jq": cmem-plugin-jq-transform.md
     - "Random value": cmem_plugin_random-GenerateValues.md
+    - "Reverse geocode point": cmem_plugin_geocoding-ReverseGeocode.md

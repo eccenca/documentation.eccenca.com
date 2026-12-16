@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-mattermost](https://pypi.org/project/cmem-plugin-mattermost/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-mattermost`
+
+    This documentation is based on plugin version 2.5.0.
 
 This task posts messages to Mattermost. Every message is sent by a bot
 account, so recipients see it as coming from the bot rather than from the

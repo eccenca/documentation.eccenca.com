@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-random](https://pypi.org/project/cmem-plugin-random/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-random`
+
+    This documentation is based on plugin version 0.7.1.
 
 This workflow task selects X random entities from an input dataset
 using the standard pseudo-random generator (reservoir sampling).

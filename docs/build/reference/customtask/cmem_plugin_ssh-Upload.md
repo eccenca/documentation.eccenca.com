@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-ssh](https://pypi.org/project/cmem-plugin-ssh/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-ssh`
+
+    This documentation is based on plugin version 2.0.1.
 
 
 Uploads the files it receives to a directory on an SSH server.

@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This operator is part of the
+    [cmem-plugin-currencies](https://pypi.org/project/cmem-plugin-currencies/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-currencies`
+
+    This documentation is based on plugin version 0.11.0.
 
 
 This transform plugin allows you to convert currencies from one currency to another.
@@ -73,7 +77,7 @@ Set date (e.g.YYYY-MM-DD) to convert currencies based on historic rates.
 
 - ID: `date`
 - Datatype: `string`
-- Default Value: `2026-12-11`
+- Default Value: `2026-12-15`
 
 
 

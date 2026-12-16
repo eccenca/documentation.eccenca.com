@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-hetzner](https://pypi.org/project/cmem-plugin-hetzner/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-hetzner`
+
+    This documentation is based on plugin version 0.6.0.
 
 
 This workflow operator inventories the resources actually provisioned in a

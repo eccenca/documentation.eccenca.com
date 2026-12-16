@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This operator is part of the
+    [cmem-plugin-ulid](https://pypi.org/project/cmem-plugin-ulid/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-ulid`
+
+    This documentation is based on plugin version 2.1.0.
 
 
 ULID is a proposed identifier scheme, which produces time-based, random

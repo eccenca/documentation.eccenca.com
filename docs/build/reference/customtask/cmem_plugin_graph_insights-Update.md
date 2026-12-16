@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-graph-insights](https://pypi.org/project/cmem-plugin-graph-insights/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-graph-insights`
+
+    This documentation is based on plugin version 0.7.1.
 
 This workflow task creates or updates [Graph Insights](https://go.eccenca.com/feature/explore-graph-insights?lang=en&origin=cmem-plugin-graph-insights)
     snapshots for a specified graph in your system.

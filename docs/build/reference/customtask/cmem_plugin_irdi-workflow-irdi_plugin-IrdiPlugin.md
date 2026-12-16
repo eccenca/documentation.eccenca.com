@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-irdi](https://pypi.org/project/cmem-plugin-irdi/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-irdi`
+
+    This documentation is based on plugin version 0.9.1.
 
 Create unique
 [ECLASS](https://eclass.eu/support/technical-specification/structure-and-elements/irdi) IRDIs.

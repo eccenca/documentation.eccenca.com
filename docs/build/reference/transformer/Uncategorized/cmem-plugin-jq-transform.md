@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This operator is part of the
+    [cmem-plugin-jq](https://pypi.org/project/cmem-plugin-jq/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-jq`
+
+    This documentation is based on plugin version 0.8.1.
 
 
 This operator applies a jq filter to each value of a single input path and

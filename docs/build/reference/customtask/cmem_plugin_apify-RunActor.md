@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-apify](https://pypi.org/project/cmem-plugin-apify/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-apify`
+
+    This documentation is based on plugin version 1.0.1.
 
 
 This task drives [Apify](https://apify.com) from a workflow. It starts an actor
