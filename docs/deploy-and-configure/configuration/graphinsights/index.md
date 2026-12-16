@@ -66,7 +66,6 @@ In a Helm deployment, Graph Insights runs as an additional StatefulSet.
     The `values.yaml` of the chart contains this entry as a comment:
 
     ```yaml
-        # GraphInsights at /graphinsights path (if enabled).
         - path: /graphinsights
           pathType: Prefix
           serviceName: graphinsights
@@ -141,13 +140,18 @@ The Explore service with the extension is defined in `extensions/docker-compose.
 In **Helm deployments**, the section is the `.Values.graphinsights.enabled` block of `configuration-files/explore-application.yml`, where most of the configuration is inserted with Go templates.
 Some environment variables are set in `values.yaml` and rendered into the ConfigMap `templates/explore-configmap.yaml`.
 
+Explore connects to Graph Insights with the service client `explore-service` in its `application.yml`:
+
 ```yaml
-spring.security.oauth2.client.registration.explore-service:
-    client-id: cmem-service-account
-    client-secret: change-me
-    authorization-grant-type: client_credentials
-    provider: keycloak
+      explore-service:
+        client-id: ${EXPLORE_CMEM_SERVICE_CLIENT}
+        client-secret: ${EXPLORE_CMEM_SERVICE_CLIENT_SECRET}
+        authorization-grant-type: client_credentials
+        provider: keycloak
 ```
+
+The Docker orchestration sets these variables in `docker-compose.yml`, by default to `cmem-service-account`.
+The Helm chart sets them from `global.graphinsightsClientId` and `global.graphinsightsClientSecret` when Graph Insights is enabled, see [OAuth clients](#oauth-clients).
 
 ```yaml title="conf/explore/application-graphinsights.yml"
 semspect:
@@ -177,6 +181,9 @@ The service is defined in `extensions/docker-compose.graphinsights.yml`.
 In **Helm deployments**, the file is `configuration-files/cmem.integration.config.yml`, rendered into a ConfigMap and mounted into the Graph Insights StatefulSet.
 Environment variables are set in `values.yaml` and rendered into the ConfigMap `templates/graphinsights-configmap.yaml`.
 Memory, CPU and disk sizing are set in `values.yaml`.
+
+The file of the Docker orchestration is shown below.
+The file of the Helm chart differs in a few details, for example it reads the issuer from `OAUTH_ISSUER_URL` instead of `OAUTH_ISSUER_URI`.
 
 ```yaml title="conf/graphinsights/cmem.integration.config.yml"
 semspect:
@@ -267,16 +274,14 @@ See [Graph Insights sizing](../../requirements/graph-insights-sizing.md).
 ## OAuth clients
 
 Like Explore and Build, Graph Insights authenticates with two clients: one for signing in with the browser, and one for the communication between the components.
-By default, it uses the clients of Corporate Memory:
+The defaults differ between the deployments:
 
-- browser: `cmem`
-- communication between the components: `cmem-service-account`
+| Client | Docker orchestration | Helm chart |
+| --- | --- | --- |
+| browser | `cmem` | `graph-insights` |
+| communication between the components | `cmem-service-account` | `graph-insights-service-account` |
 
-The `cmem` realm that the Docker orchestration creates on a new Keycloak database also contains two separate clients for Graph Insights:
-
-- browser: `graph-insights`
-- communication between the components: `graph-insights-service-account`
-
+The `cmem` realm that the Docker orchestration creates on a new Keycloak database contains both pairs of clients.
 The redirect URI and the backchannel logout URL of `graph-insights` are already set.
 Use the separate clients when Graph Insights needs its own credentials, for example in production.
 
@@ -326,7 +331,8 @@ To switch to the separate clients:
 
 ### Helm
 
-In Helm deployments, set the clients in `values.yaml`:
+The Helm chart uses the separate clients by default.
+Set the secret of `graph-insights-service-account` in `values.yaml`, and check that both clients exist in the realm:
 
 ```yaml
 global:
@@ -339,6 +345,9 @@ global:
   # Default: "graph-insights" (must exist in your Keycloak realm if GraphInsights is enabled).
   oauthClientIdGraphInsights: graph-insights
 ```
+
+Explore uses the same service client for Graph Insights: the chart passes `graphinsightsClientId` and `graphinsightsClientSecret` to Explore as well.
+To use the clients of Corporate Memory instead, set `graphinsightsClientId` to `cmem-service-account` with its secret, and `oauthClientIdGraphInsights` to `cmem`.
 
 ### Existing Keycloak database
 
