@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-packages`
 
-    The documentation here is from version 1.1.1.
+    This documentation is based on plugin version 1.1.1.
 
 
 Uninstalls packages and their dependencies from Corporate Memory.

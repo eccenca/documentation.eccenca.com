@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-project-resources`
 
-    The documentation here is from version 0.8.0.
+    This documentation is based on plugin version 0.8.0.
 
 
 This plugin allows you to upload multiple local files to the next workflow task.

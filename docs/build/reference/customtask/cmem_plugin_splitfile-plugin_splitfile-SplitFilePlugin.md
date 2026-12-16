@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-splitfile`
 
-    The documentation here is from version 1.2.0.
+    This documentation is based on plugin version 1.2.0.
 
 A task splitting a text file into multiple parts with a specified size.
 

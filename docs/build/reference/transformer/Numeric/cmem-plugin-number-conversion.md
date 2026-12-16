@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-number-conversion`
 
-    The documentation here is from version 0.8.0.
+    This documentation is based on plugin version 0.8.0.
 
 Transform plugin allows users to easily convert numbers
     from one base to another. With support for binary, octal, decimal, and hexadecimal,

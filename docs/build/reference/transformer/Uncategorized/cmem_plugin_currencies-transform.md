@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-currencies`
 
-    The documentation here is from version 0.11.0.
+    This documentation is based on plugin version 0.11.0.
 
 
 This transform plugin allows you to convert currencies from one currency to another.

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-uuid`
 
-    The documentation here is from version 3.1.0.
+    This documentation is based on plugin version 3.1.0.
 
 Convert a UUID string with 32 hexadecimal digits to a 16-byte
     string containing the six integer fields in big-endian byte order, a 16-byte string

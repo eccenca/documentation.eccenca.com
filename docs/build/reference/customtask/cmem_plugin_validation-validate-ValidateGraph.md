@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-validation`
 
-    The documentation here is from version 1.3.3.
+    This documentation is based on plugin version 1.3.3.
 
 
 Starts a graph validation process which verifies that resources in a specific graph are valid

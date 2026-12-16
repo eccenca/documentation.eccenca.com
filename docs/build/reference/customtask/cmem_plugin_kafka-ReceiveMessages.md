@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-kafka`
 
-    The documentation here is from version 3.5.1.
+    This documentation is based on plugin version 3.5.1.
 
 
 This workflow operator uses the Kafka Consumer API

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-git`
 
-    The documentation here is from version 1.0.0.
+    This documentation is based on plugin version 1.0.0.
 
 
 This workflow task lists the files a git repository holds at one revision. It reads

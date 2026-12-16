@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-yaml`
 
-    The documentation here is from version 2.0.2.
+    This documentation is based on plugin version 2.0.2.
 
 
 This task reads YAML documents, converts each of them to JSON, and hands the result on

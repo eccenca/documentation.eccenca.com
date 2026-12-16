@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-nextcloud`
 
-    The documentation here is from version 1.6.0.
+    This documentation is based on plugin version 1.6.0.
 
 
 This workflow task uploads files to a specified Nextcloud service instance.

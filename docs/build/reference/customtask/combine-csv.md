@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-csvcombine`
 
-    The documentation here is from version 3.3.1.
+    This documentation is based on plugin version 3.3.1.
 
 Combines CSV files with the same structure to one dataset.
                      Files are identified by specifying a regex filter.

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-querycatalog`
 
-    The documentation here is from version 0.5.0.
+    This documentation is based on plugin version 0.5.0.
 
 
 This task runs a query that is stored in a query catalog, so a workflow references the

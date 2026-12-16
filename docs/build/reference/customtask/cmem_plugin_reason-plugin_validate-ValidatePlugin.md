@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-reason`
 
-    The documentation here is from version 3.0.0.
+    This documentation is based on plugin version 3.0.0.
 
 A task validating the consistency of an OWL ontology (or, in unsatisfiability mode, finding
 unsatisfiable classes) and generating an explanation for what was found. The plugin always

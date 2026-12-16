@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-random`
 
-    The documentation here is from version 0.7.1.
+    This documentation is based on plugin version 0.7.1.
 
 This workflow task selects X random entities from an input dataset
 using the standard pseudo-random generator (reservoir sampling).

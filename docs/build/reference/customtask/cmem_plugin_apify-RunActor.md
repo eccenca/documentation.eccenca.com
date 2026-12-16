@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-apify`
 
-    The documentation here is from version 1.0.1.
+    This documentation is based on plugin version 1.0.1.
 
 
 This task drives [Apify](https://apify.com) from a workflow. It starts an actor

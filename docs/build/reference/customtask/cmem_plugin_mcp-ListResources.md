@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-mcp`
 
-    The documentation here is from version 1.0.0.
+    This documentation is based on plugin version 1.0.0.
 
 Lists what a Model Context Protocol server exposes as resources, one
 entity per resource.

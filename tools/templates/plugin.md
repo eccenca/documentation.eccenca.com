@@ -17,7 +17,7 @@ tags:{% for tag in plugin.tags %}
 
     Install it with cmemc: `cmemc admin workspace python install {{plugin.package_name}}`
 
-    The documentation here is from version {{plugin.package_version}}.
+    This documentation is based on plugin version {{plugin.package_version}}.
 {%- endif %}
 
 {{ plugin.markdownDocumentation if plugin.markdownDocumentation else plugin.description }}

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-s3`
 
-    The documentation here is from version 1.0.0.
+    This documentation is based on plugin version 1.0.0.
 
 
 Writes the files that arrive on its input port into a bucket.

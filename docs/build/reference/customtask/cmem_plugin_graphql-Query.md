@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-graphql`
 
-    The documentation here is from version 7.0.1.
+    This documentation is based on plugin version 7.0.1.
 
 This task sends a GraphQL query or mutation to an endpoint and
 captures the response.

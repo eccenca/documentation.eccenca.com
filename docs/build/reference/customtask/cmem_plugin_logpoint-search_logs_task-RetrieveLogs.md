@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-logpoint`
 
-    The documentation here is from version 0.7.0.
+    This documentation is based on plugin version 0.7.0.
 
 
 This plugin integrates with Logpoint systems

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-parameters`
 
-    The documentation here is from version 2.3.0.
+    This documentation is based on plugin version 2.3.0.
 
 Connect this task to a config port of another task in order to set
 or overwrite the parameter values of this task.

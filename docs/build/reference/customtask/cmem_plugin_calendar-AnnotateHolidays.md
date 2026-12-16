@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-calendar`
 
-    The documentation here is from version 0.5.2.
+    This documentation is based on plugin version 0.5.2.
 
 
 Adds statutory holidays, holiday periods and working day claims to a calendar, from the

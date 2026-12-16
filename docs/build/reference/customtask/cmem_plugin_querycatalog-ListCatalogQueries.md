@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-querycatalog`
 
-    The documentation here is from version 0.5.0.
+    This documentation is based on plugin version 0.5.0.
 
 
 This task reads a query catalog and emits one entity for each query it holds,

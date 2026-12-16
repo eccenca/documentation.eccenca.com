@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-email`
 
-    The documentation here is from version 1.0.0.
+    This documentation is based on plugin version 1.0.0.
 
 
 This task connects to an IMAP server, searches a configurable mailbox folder

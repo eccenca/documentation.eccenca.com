@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-uuid`
 
-    The documentation here is from version 3.1.0.
+    This documentation is based on plugin version 3.1.0.
 
 UUIDv8 is a free-form / experimental UUID format defined in
 RFC 9562 §5.8. The 122 bits available outside the version and variant fields

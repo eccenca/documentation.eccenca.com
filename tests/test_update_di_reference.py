@@ -393,7 +393,7 @@ def test_create_plugin_markdown_names_the_python_package(tmp_path):
 
     written = (tmp_path / "customtask" / f"{plugin.pluginId}.md").read_text()
     assert "[cmem-plugin-validation](https://pypi.org/project/cmem-plugin-validation/)" in written
-    assert "The documentation here is from version 1.3.2." in written
+    assert "This documentation is based on plugin version 1.3.2." in written
     assert "`cmemc admin workspace python install cmem-plugin-validation`" in written
     # No second person in the note (style guide 3.1).
     assert "you" not in written

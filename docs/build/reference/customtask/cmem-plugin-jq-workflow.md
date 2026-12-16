@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-jq`
 
-    The documentation here is from version 0.8.1.
+    This documentation is based on plugin version 0.8.1.
 
 
 This task applies a jq filter to a JSON file and writes the transformed

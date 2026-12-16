@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-mcp`
 
-    The documentation here is from version 1.0.0.
+    This documentation is based on plugin version 1.0.0.
 
 Reads resources from a Model Context Protocol server and emits them as
 files, so everything that already consumes file entities - PDF extraction, CSV combination,

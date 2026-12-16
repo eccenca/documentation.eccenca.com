@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-mattermost`
 
-    The documentation here is from version 2.5.0.
+    This documentation is based on plugin version 2.5.0.
 
 This task posts messages to Mattermost. Every message is sent by a bot
 account, so recipients see it as coming from the bot rather than from the

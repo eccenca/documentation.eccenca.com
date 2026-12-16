@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-pdf-extract`
 
-    The documentation here is from version 2.1.1.
+    This documentation is based on plugin version 2.1.1.
 
 A task to extract text and tables from PDF files.
 

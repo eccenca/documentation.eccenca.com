@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-reason`
 
-    The documentation here is from version 3.0.0.
+    This documentation is based on plugin version 3.0.0.
 
 A task performing OWL reasoning. With an OWL ontology and/or a data graph as input the reasoning
 result is written to a specified graph. At least one of the two input graphs must be specified. With

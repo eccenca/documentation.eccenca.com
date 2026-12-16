@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-geocoding`
 
-    The documentation here is from version 1.1.0.
+    This documentation is based on plugin version 1.1.0.
 
 
 This transform asks a geocoding service for the places around a point and

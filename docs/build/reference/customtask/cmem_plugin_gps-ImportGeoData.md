@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-gps`
 
-    The documentation here is from version 0.5.0.
+    This documentation is based on plugin version 0.5.0.
 
 
 Reads GPS and geo files and turns them into RDF with GeoSPARQL geometries. The supported

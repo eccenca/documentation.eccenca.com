@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-shapes`
 
-    The documentation here is from version 4.5.2.
+    This documentation is based on plugin version 4.5.2.
 
 This workflow task generates SHACL (Shapes Constraint Language) node
 and property shapes by analyzing the instance data of a knowledge graph. The generated

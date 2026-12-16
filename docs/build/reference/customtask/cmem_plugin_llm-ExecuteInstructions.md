@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-llm`
 
-    The documentation here is from version 3.0.0.
+    This documentation is based on plugin version 3.0.0.
 
 
 Sends a prompt to a large language model once for every entity it receives, and adds the

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-auth`
 
-    The documentation here is from version 4.2.0.
+    This documentation is based on plugin version 4.2.0.
 
 Provide an OAuth2 access token for other tasks (via config port).
 

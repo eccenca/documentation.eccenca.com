@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-jira`
 
-    The documentation here is from version 0.8.1.
+    This documentation is based on plugin version 0.8.1.
 
 This workflow task sends a [JQL query](https://www.atlassian.com/software/jira/guides/jql/overview)
 to the [REST API (v2)](https://developer.atlassian.com/cloud/jira/platform/rest/v2/) of a given

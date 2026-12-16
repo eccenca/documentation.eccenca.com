@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-kubernetes`
 
-    The documentation here is from version 0.10.0.
+    This documentation is based on plugin version 0.10.0.
 
 
 This plugin enables execution of commands inside Kubernetes pods and captures their output.

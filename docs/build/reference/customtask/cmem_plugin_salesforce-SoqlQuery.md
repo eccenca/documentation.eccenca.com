@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-salesforce`
 
-    The documentation here is from version 2.2.1.
+    This documentation is based on plugin version 2.2.1.
 
 
 This task executes a custom Salesforce Object Query (SOQL)

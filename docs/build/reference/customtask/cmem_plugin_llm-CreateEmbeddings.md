@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-llm`
 
-    The documentation here is from version 3.0.0.
+    This documentation is based on plugin version 3.0.0.
 
 
 Turns the text an entity carries into a vector embedding and adds it to that entity, using an

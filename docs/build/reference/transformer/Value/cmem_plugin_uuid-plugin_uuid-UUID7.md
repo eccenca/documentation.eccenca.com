@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-uuid`
 
-    The documentation here is from version 3.1.0.
+    This documentation is based on plugin version 3.1.0.
 
 UUIDv7 features a time-ordered value field derived from the
 widely implemented and well known Unix Epoch timestamp source, the

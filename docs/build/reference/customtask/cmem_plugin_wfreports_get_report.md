@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-wfreports`
 
-    The documentation here is from version 0.7.1.
+    This documentation is based on plugin version 0.7.1.
 
 
 This workflow operator retrieves one execution report of a workflow and outputs it as a JSON

@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-irdi`
 
-    The documentation here is from version 0.9.1.
+    This documentation is based on plugin version 0.9.1.
 
 Create unique
 [ECLASS](https://eclass.eu/support/technical-specification/structure-and-elements/irdi) IRDIs.

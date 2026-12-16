@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-graph-insights`
 
-    The documentation here is from version 0.7.1.
+    This documentation is based on plugin version 0.7.1.
 
 This workflow task creates or updates [Graph Insights](https://go.eccenca.com/feature/explore-graph-insights?lang=en&origin=cmem-plugin-graph-insights)
     snapshots for a specified graph in your system.

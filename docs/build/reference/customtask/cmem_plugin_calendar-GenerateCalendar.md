@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-calendar`
 
-    The documentation here is from version 0.5.2.
+    This documentation is based on plugin version 0.5.2.
 
 
 Generates a calendar as a reference graph: one resource per day, week, month, quarter,

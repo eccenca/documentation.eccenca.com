@@ -19,7 +19,7 @@ tags:
 
     Install it with cmemc: `cmemc admin workspace python install cmem-plugin-ssh`
 
-    The documentation here is from version 2.0.1.
+    This documentation is based on plugin version 2.0.1.
 
 
 Uploads the files it receives to a directory on an SSH server.
