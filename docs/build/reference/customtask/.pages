@@ -2,13 +2,17 @@
 nav:
     - index.md
     - "Add project files": addProjectFiles.md
+    - "Annotate holidays and working days": cmem_plugin_calendar-AnnotateHolidays.md
     - "Build Packages": cmem_plugin_packages-BuildPackages.md
     - "Bump Version in Package Manifest": cmem_plugin_packages-BumpVersions.md
+    - "Call MCP tool": cmem_plugin_mcp-CallTool.md
     - "Cancel Workflow": CancelWorkflow.md
     - "Clear dataset": clearDataset.md
     - "Combine CSV files": combine-csv.md
     - "Concatenate to file": ConcatenateToFile.md
+    - "Crawl web pages": cmem_plugin_scrape-Crawl.md
     - "Create Embeddings": cmem_plugin_llm-CreateEmbeddings.md
+    - "Create Graph Signature": cmem_plugin_graphsigning-CreateGraphSignature.md
     - "Create or Update Graph Insights Snapshots": cmem_plugin_graph_insights-Update.md
     - "Create/Update Salesforce Objects": cmem_plugin_salesforce-workflow-operations-SobjectCreate.md
     - "Delete project files": deleteProjectFiles.md
@@ -27,8 +31,10 @@ nav:
     - "Execute Instructions": cmem_plugin_llm-ExecuteInstructions.md
     - "Execute REST requests": eccencaRestOperator.md
     - "Execute Spark function": SparkFunction.md
+    - "Extract entities from HTML": cmem_plugin_scrape-Extract.md
     - "Extract from PDF files": cmem_plugin_pdf_extract-pdf_extract-PdfExtract.md
     - "Generate base36 IRDIs": cmem_plugin_irdi-workflow-irdi_plugin-IrdiPlugin.md
+    - "Generate calendar": cmem_plugin_calendar-GenerateCalendar.md
     - "Generate random values": cmem_plugin_random-GenerateEntities.md
     - "Generate SHACL shapes from data": cmem_plugin_shapes-plugin_shapes-ShapesPlugin.md
     - "Get Catalog Query": cmem_plugin_querycatalog-GetCatalogQuery.md
@@ -40,6 +46,7 @@ nav:
     - "GraphQL query": cmem_plugin_graphql-Query.md
     - "Hetzner Cloud: List Resources": cmem_plugin_hetzner-ListResources.md
     - "Hetzner Cloud: List Server Types": cmem_plugin_hetzner-ListServerTypes.md
+    - "Import GPS and geo data": cmem_plugin_gps-ImportGeoData.md
     - "Install Packages": cmem_plugin_packages-InstallPackages.md
     - "Join tables": Merge.md
     - "jq": cmem-plugin-jq-workflow.md
@@ -49,6 +56,8 @@ nav:
     - "Kafka Producer (Send Messages)": cmem_plugin_kafka-SendMessages.md
     - "List Catalog Queries": cmem_plugin_querycatalog-ListCatalogQueries.md
     - "List Git files": cmem_plugin_git-List.md
+    - "List MCP resources": cmem_plugin_mcp-ListResources.md
+    - "List MCP tools": cmem_plugin_mcp-ListTools.md
     - "List Nextcloud files": cmem_plugin_nextcloud-List.md
     - "List Office 365 Files": cmem_plugin_office365-List.md
     - "List project files": cmem_plugin_project_resources-List.md
@@ -63,7 +72,9 @@ nav:
     - "Parse YAML": cmem_plugin_yaml-parse.md
     - "Pivot": Pivot.md
     - "Publish Packages": cmem_plugin_packages-PublishPackages.md
+    - "Read MCP resource": cmem_plugin_mcp-ReadResource.md
     - "Reason": cmem_plugin_reason-plugin_reason-ReasonPlugin.md
+    - "Remove Graph Signature": cmem_plugin_graphsigning-RemoveGraphSignature.md
     - "Request RDF triples": tripleRequestOperator.md
     - "Run Apify actor": cmem_plugin_apify-RunActor.md
     - "Scheduler": Scheduler.md
@@ -102,4 +113,5 @@ nav:
     - "Validate Knowledge Graph": cmem_plugin_validation-validate-ValidateGraph.md
     - "Validate OWL consistency": cmem_plugin_reason-plugin_validate-ValidatePlugin.md
     - "Validate XML": validateXsdOperator.md
+    - "Verify Graph Signature": cmem_plugin_graphsigning-VerifyGraphSignature.md
     - "XSLT": xsltOperator.md

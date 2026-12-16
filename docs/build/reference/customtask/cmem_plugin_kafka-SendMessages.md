@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-kafka](https://pypi.org/project/cmem-plugin-kafka/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-kafka`
+
+    The documentation here is from version 3.5.1.
 
 This workflow operator uses the Kafka Producer API to send
 messages to an [Apache Kafka](https://kafka.apache.org/) topic.

@@ -1,3 +1,4 @@
 ---
 nav:
+    - "Extract from HTML": cmem_plugin_scrape-ExtractTransform.md
     - "Regex extract": regexExtract.md

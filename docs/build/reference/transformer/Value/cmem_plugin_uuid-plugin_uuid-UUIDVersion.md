@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This operator is part of the
+    [cmem-plugin-uuid](https://pypi.org/project/cmem-plugin-uuid/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-uuid`
+
+    The documentation here is from version 3.1.0.
 
 Input: UUID string, output: UUID version number of input.
 

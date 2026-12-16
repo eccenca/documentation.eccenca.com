@@ -17,13 +17,17 @@ A custom workflow task is an operator that can be used in a workflow.
 |         Name | Description              |
 |-------------:|:-------------------------|
  | [Add project files](addProjectFiles.md) | Adds file resources to the project that are piped into the input port. |
- | [Build Packages](cmem_plugin_packages-BuildPackages.md) | Build package archives from a CPA manifest, using graphs, projects and files from this instance. |
+ | [Annotate holidays and working days](cmem_plugin_calendar-AnnotateHolidays.md) | Add statutory holidays, holiday periods and working day claims to a calendar, per jurisdiction. |
+ | [Build Packages](cmem_plugin_packages-BuildPackages.md) | Build package archives from a CPA manifest, using graphs, projects, application views and files from this instance. |
  | [Bump Version in Package Manifest](cmem_plugin_packages-BumpVersions.md) | Raise the version of a CPA manifest, by semantic level or to the current date. |
+ | [Call MCP tool](cmem_plugin_mcp-CallTool.md) | Call a tool on a Model Context Protocol server and add its answer to the entity. |
  | [Cancel Workflow](CancelWorkflow.md) | Cancels a workflow if a specified condition is fulfilled. A typical use case for this operator is to cancel the workflow execution if the input data is empty. |
  | [Clear dataset](clearDataset.md) | Clears the dataset that is connected to the output of this operator. |
  | [Combine CSV files](combine-csv.md) | Combine CSV files with the same structure to one dataset. |
  | [Concatenate to file](ConcatenateToFile.md) | Concatenates values into a file. |
+ | [Crawl web pages](cmem_plugin_scrape-Crawl.md) | Scrape web pages by fetching URLs and following their links. |
  | [Create Embeddings](cmem_plugin_llm-CreateEmbeddings.md) | Turn the text of each entity into a vector embedding and add it to the entity. |
+ | [Create Graph Signature](cmem_plugin_graphsigning-CreateGraphSignature.md) | Compute a canonical SHA-256 digest of Knowledge Graphs and optionally sign it as a W3C Data Integrity proof. |
  | [Create or Update Graph Insights Snapshots](cmem_plugin_graph_insights-Update.md) | Create a snapshot for a graph that has none, or update it if one already exists. |
  | [Create/Update Salesforce Objects](cmem_plugin_salesforce-workflow-operations-SobjectCreate.md) | Manipulate data in your organization's Salesforce account. |
  | [Delete project files](deleteProjectFiles.md) | Removes file resources from the project based on a regular expression. |
@@ -42,8 +46,10 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Execute Instructions](cmem_plugin_llm-ExecuteInstructions.md) | Prompt a large language model once per entity and add the answer to the entity. |
  | [Execute REST requests](eccencaRestOperator.md) | Sends REST requests and returns the responses as entities or writes them to a file. |
  | [Execute Spark function](SparkFunction.md) | Applies a specified Scala function to a specified field. |
+ | [Extract entities from HTML](cmem_plugin_scrape-Extract.md) | Scrape HTML documents into entities with CSS or XPath selectors. |
  | [Extract from PDF files](cmem_plugin_pdf_extract-pdf_extract-PdfExtract.md) | Extract text and tables from PDF files |
  | [Generate base36 IRDIs](cmem_plugin_irdi-workflow-irdi_plugin-IrdiPlugin.md) | Create unique ECLASS IRDIs. |
+ | [Generate calendar](cmem_plugin_calendar-GenerateCalendar.md) | Generate a calendar reference graph of days, weeks, months, quarters, half-years, years and decades. |
  | [Generate random values](cmem_plugin_random-GenerateEntities.md) | Generates entities with random values. |
  | [Generate SHACL shapes from data](cmem_plugin_shapes-plugin_shapes-ShapesPlugin.md) | Generate SHACL node and property shapes from a data graph |
  | [Get Catalog Query](cmem_plugin_querycatalog-GetCatalogQuery.md) | Emit one entity describing a query stored in a query catalog. |
@@ -55,6 +61,7 @@ A custom workflow task is an operator that can be used in a workflow.
  | [GraphQL query](cmem_plugin_graphql-Query.md) | Sends a GraphQL query or mutation to an endpoint and returns the result as entities. |
  | [Hetzner Cloud: List Resources](cmem_plugin_hetzner-ListResources.md) | Inventory all existing resources of a Hetzner Cloud project (servers, volumes, networks, load balancers, IPs, firewalls, SSH keys, snapshots, …), one entity per resource in a single union schema. |
  | [Hetzner Cloud: List Server Types](cmem_plugin_hetzner-ListServerTypes.md) | List all available Hetzner Cloud server (VM) types, one entity per server type and location, including specs and per-location pricing. |
+ | [Import GPS and geo data](cmem_plugin_gps-ImportGeoData.md) | Imports GPX, KML, KMZ, GeoJSON and GML files as GeoSPARQL RDF. |
  | [Install Packages](cmem_plugin_packages-InstallPackages.md) | Install packages and their dependencies from a marketplace service or from package archives. |
  | [Join tables](Merge.md) | Joins a set of inputs into a single table. Expects a list of entity tables and links. All entity tables are joined into the first entity table using the provided links. |
  | [jq](cmem-plugin-jq-workflow.md) | Process a JSON document with a jq filter / program. |
@@ -64,6 +71,8 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Kafka Producer (Send Messages)](cmem_plugin_kafka-SendMessages.md) | Sends entities, or messages from a dataset, to a Kafka topic (Producer). |
  | [List Catalog Queries](cmem_plugin_querycatalog-ListCatalogQueries.md) | Emit one entity per query stored in a query catalog. |
  | [List Git files](cmem_plugin_git-List.md) | List the files of a git repository, without transferring their content. |
+ | [List MCP resources](cmem_plugin_mcp-ListResources.md) | List the resources and resource templates a Model Context Protocol server offers. |
+ | [List MCP tools](cmem_plugin_mcp-ListTools.md) | List the tools a Model Context Protocol server advertises. |
  | [List Nextcloud files](cmem_plugin_nextcloud-List.md) | List directories and files from a given Nextcloud folder. |
  | [List Office 365 Files](cmem_plugin_office365-List.md) | List files from OneDrive or Sites |
  | [List project files](cmem_plugin_project_resources-List.md) | List file resources from the project. |
@@ -78,7 +87,9 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Parse YAML](cmem_plugin_yaml-parse.md) | Parses YAML documents from a code field, entities or files and converts them to JSON. |
  | [Pivot](Pivot.md) | The pivot operator takes data in separate rows, aggregates it and converts it into columns. |
  | [Publish Packages](cmem_plugin_packages-PublishPackages.md) | Publish package archives to a marketplace service. |
+ | [Read MCP resource](cmem_plugin_mcp-ReadResource.md) | Read resources from a Model Context Protocol server as files. |
  | [Reason](cmem_plugin_reason-plugin_reason-ReasonPlugin.md) | Performs OWL reasoning. |
+ | [Remove Graph Signature](cmem_plugin_graphsigning-RemoveGraphSignature.md) | Delete a Knowledge Graph's companion proof graph, leaving the data triples untouched and the graph unsigned. |
  | [Request RDF triples](tripleRequestOperator.md) | A task that requests all triples from an RDF dataset. |
  | [Run Apify actor](cmem_plugin_apify-RunActor.md) | Run an Apify actor and deliver its dataset as a file. |
  | [Scheduler](Scheduler.md) | Executes a workflow at specified intervals. |
@@ -117,4 +128,5 @@ A custom workflow task is an operator that can be used in a workflow.
  | [Validate Knowledge Graph](cmem_plugin_validation-validate-ValidateGraph.md) | Use SHACL shapes to validate resources in a Knowledge Graph. |
  | [Validate OWL consistency](cmem_plugin_reason-plugin_validate-ValidatePlugin.md) | Validates the consistency of an OWL ontology. |
  | [Validate XML](validateXsdOperator.md) | Validates an XML dataset against a provided XML schema (XSD) file. Any errors are written to the output. Can be used in conjunction with the 'Cancel Workflow' operator in order to stop the workflow if errors have been found. |
+ | [Verify Graph Signature](cmem_plugin_graphsigning-VerifyGraphSignature.md) | Verify Knowledge Graphs against their companion proof graphs, signature documents, or both. |
  | [XSLT](xsltOperator.md) | A task that converts an XML resource via an XSLT script and writes the transformed output into a file resource. |

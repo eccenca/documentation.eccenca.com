@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-jira](https://pypi.org/project/cmem-plugin-jira/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-jira`
+
+    The documentation here is from version 0.8.1.
 
 This workflow task sends a [JQL query](https://www.atlassian.com/software/jira/guides/jql/overview)
 to the [REST API (v2)](https://developer.atlassian.com/cloud/jira/platform/rest/v2/) of a given

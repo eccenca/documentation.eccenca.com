@@ -87,13 +87,17 @@ nav:
               - Custom Workflow Tasks:
                   - build/reference/customtask/index.md
                   - Add project files: build/reference/customtask/addProjectFiles.md
+                  - Annotate holidays and working days: build/reference/customtask/cmem_plugin_calendar-AnnotateHolidays.md
                   - Build Packages: build/reference/customtask/cmem_plugin_packages-BuildPackages.md
                   - Bump Version in Package Manifest: build/reference/customtask/cmem_plugin_packages-BumpVersions.md
+                  - Call MCP tool: build/reference/customtask/cmem_plugin_mcp-CallTool.md
                   - Cancel Workflow: build/reference/customtask/CancelWorkflow.md
                   - Clear dataset: build/reference/customtask/clearDataset.md
                   - Combine CSV files: build/reference/customtask/combine-csv.md
                   - Concatenate to file: build/reference/customtask/ConcatenateToFile.md
+                  - Crawl web pages: build/reference/customtask/cmem_plugin_scrape-Crawl.md
                   - Create Embeddings: build/reference/customtask/cmem_plugin_llm-CreateEmbeddings.md
+                  - Create Graph Signature: build/reference/customtask/cmem_plugin_graphsigning-CreateGraphSignature.md
                   - Create or Update Graph Insights Snapshots: build/reference/customtask/cmem_plugin_graph_insights-Update.md
                   - Create/Update Salesforce Objects: build/reference/customtask/cmem_plugin_salesforce-workflow-operations-SobjectCreate.md
                   - Delete project files: build/reference/customtask/deleteProjectFiles.md
@@ -112,8 +116,10 @@ nav:
                   - Execute Instructions: build/reference/customtask/cmem_plugin_llm-ExecuteInstructions.md
                   - Execute REST requests: build/reference/customtask/eccencaRestOperator.md
                   - Execute Spark function: build/reference/customtask/SparkFunction.md
+                  - Extract entities from HTML: build/reference/customtask/cmem_plugin_scrape-Extract.md
                   - Extract from PDF files: build/reference/customtask/cmem_plugin_pdf_extract-pdf_extract-PdfExtract.md
                   - Generate base36 IRDIs: build/reference/customtask/cmem_plugin_irdi-workflow-irdi_plugin-IrdiPlugin.md
+                  - Generate calendar: build/reference/customtask/cmem_plugin_calendar-GenerateCalendar.md
                   - Generate random values: build/reference/customtask/cmem_plugin_random-GenerateEntities.md
                   - Generate SHACL shapes from data: build/reference/customtask/cmem_plugin_shapes-plugin_shapes-ShapesPlugin.md
                   - Get Catalog Query: build/reference/customtask/cmem_plugin_querycatalog-GetCatalogQuery.md
@@ -125,6 +131,7 @@ nav:
                   - GraphQL query: build/reference/customtask/cmem_plugin_graphql-Query.md
                   - 'Hetzner Cloud: List Resources': build/reference/customtask/cmem_plugin_hetzner-ListResources.md
                   - 'Hetzner Cloud: List Server Types': build/reference/customtask/cmem_plugin_hetzner-ListServerTypes.md
+                  - Import GPS and geo data: build/reference/customtask/cmem_plugin_gps-ImportGeoData.md
                   - Install Packages: build/reference/customtask/cmem_plugin_packages-InstallPackages.md
                   - Join tables: build/reference/customtask/Merge.md
                   - jq: build/reference/customtask/cmem-plugin-jq-workflow.md
@@ -134,6 +141,8 @@ nav:
                   - Kafka Producer (Send Messages): build/reference/customtask/cmem_plugin_kafka-SendMessages.md
                   - List Catalog Queries: build/reference/customtask/cmem_plugin_querycatalog-ListCatalogQueries.md
                   - List Git files: build/reference/customtask/cmem_plugin_git-List.md
+                  - List MCP resources: build/reference/customtask/cmem_plugin_mcp-ListResources.md
+                  - List MCP tools: build/reference/customtask/cmem_plugin_mcp-ListTools.md
                   - List Nextcloud files: build/reference/customtask/cmem_plugin_nextcloud-List.md
                   - List Office 365 Files: build/reference/customtask/cmem_plugin_office365-List.md
                   - List project files: build/reference/customtask/cmem_plugin_project_resources-List.md
@@ -148,7 +157,9 @@ nav:
                   - Parse YAML: build/reference/customtask/cmem_plugin_yaml-parse.md
                   - Pivot: build/reference/customtask/Pivot.md
                   - Publish Packages: build/reference/customtask/cmem_plugin_packages-PublishPackages.md
+                  - Read MCP resource: build/reference/customtask/cmem_plugin_mcp-ReadResource.md
                   - Reason: build/reference/customtask/cmem_plugin_reason-plugin_reason-ReasonPlugin.md
+                  - Remove Graph Signature: build/reference/customtask/cmem_plugin_graphsigning-RemoveGraphSignature.md
                   - Request RDF triples: build/reference/customtask/tripleRequestOperator.md
                   - Run Apify actor: build/reference/customtask/cmem_plugin_apify-RunActor.md
                   - Scheduler: build/reference/customtask/Scheduler.md
@@ -187,6 +198,7 @@ nav:
                   - Validate Knowledge Graph: build/reference/customtask/cmem_plugin_validation-validate-ValidateGraph.md
                   - Validate OWL consistency: build/reference/customtask/cmem_plugin_reason-plugin_validate-ValidatePlugin.md
                   - Validate XML: build/reference/customtask/validateXsdOperator.md
+                  - Verify Graph Signature: build/reference/customtask/cmem_plugin_graphsigning-VerifyGraphSignature.md
                   - XSLT: build/reference/customtask/xsltOperator.md
               - Datasets:
                   - build/reference/dataset/index.md
@@ -389,6 +401,7 @@ nav:
                       - Excel Varp: build/reference/transformer/Excel/Excel_VARP.md
                       - Excel Varpa: build/reference/transformer/Excel/Excel_VARPA.md
                   - Extract:
+                      - Extract from HTML: build/reference/transformer/Extract/cmem_plugin_scrape-ExtractTransform.md
                       - Regex extract: build/reference/transformer/Extract/regexExtract.md
                   - Filter:
                       - Filter by length: build/reference/transformer/Filter/filterByLength.md
@@ -476,8 +489,11 @@ nav:
                       - Tokenize: build/reference/transformer/Tokenization/tokenize.md
                   - Uncategorized:
                       - Convert currency values: build/reference/transformer/Uncategorized/cmem_plugin_currencies-transform.md
+                      - Find addresses in area: build/reference/transformer/Uncategorized/cmem_plugin_geocoding-AreaSearch.md
+                      - Geocode address: build/reference/transformer/Uncategorized/cmem_plugin_geocoding-Geocode.md
                       - jq: build/reference/transformer/Uncategorized/cmem-plugin-jq-transform.md
                       - Random value: build/reference/transformer/Uncategorized/cmem_plugin_random-GenerateValues.md
+                      - Reverse geocode point: build/reference/transformer/Uncategorized/cmem_plugin_geocoding-ReverseGeocode.md
                   - Validation:
                       - Validate date after: build/reference/transformer/Validation/validateDateAfter.md
                       - Validate date range: build/reference/transformer/Validation/validateDateRange.md

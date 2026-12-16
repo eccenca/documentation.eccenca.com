@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-auth](https://pypi.org/project/cmem-plugin-auth/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-auth`
+
+    The documentation here is from version 4.2.0.
 
 Provide an OAuth2 access token for other tasks (via config port).
 
@@ -65,7 +69,7 @@ The Client ID obtained during registration.
 The Client Secret obtained during registration.
 
 - ID: `oauth_client_secret`
-- Datatype: `string`
+- Datatype: `password`
 - Default Value: `None`
 
 
@@ -85,7 +89,7 @@ The user account name used for authentication.
 The user account password.
 
 - ID: `password`
-- Datatype: `string`
+- Datatype: `password`
 - Default Value: `None`
 
 ## Advanced Parameter

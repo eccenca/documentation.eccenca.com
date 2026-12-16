@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-wfreports](https://pypi.org/project/cmem-plugin-wfreports/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-wfreports`
+
+    The documentation here is from version 0.7.1.
 
 
 This workflow operator retrieves one execution report of a workflow and outputs it as a JSON

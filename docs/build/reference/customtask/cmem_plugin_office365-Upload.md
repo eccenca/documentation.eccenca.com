@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-office365](https://pypi.org/project/cmem-plugin-office365/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-office365`
+
+    The documentation here is from version 2.3.0.
 
 
 This workflow task upload files to specified Office 365 instance.

@@ -13,9 +13,13 @@ tags:
 
 !!! note inline end "Python Plugin"
 
-    This operator is part of a Python Plugin Package.
-    In order to use it, you need to install it,
-    e.g. with cmemc.
+    This task is part of the
+    [cmem-plugin-jq](https://pypi.org/project/cmem-plugin-jq/)
+    Python plugin package.
+
+    Install it with cmemc: `cmemc admin workspace python install cmem-plugin-jq`
+
+    The documentation here is from version 0.8.1.
 
 
 This task applies a jq filter to a JSON file and writes the transformed
