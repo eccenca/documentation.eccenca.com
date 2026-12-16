@@ -22,7 +22,7 @@ The following options apply to the Virtuoso configuration file `virtuoso.ini`. 
 #### SSL support
 
 Mandatory configuration if `store.virtuoso.ssl-enabled` is `true`.
-The server must have a valid certificate, which must be trusted by the system where Explore backend (DataPlatform) runs.
+The server must have a valid certificate, which must be trusted by the system where the Explore backend runs.
 In this case, `store.virtuoso.port` must point to the `SSLServerPort`.
 
 ```conf

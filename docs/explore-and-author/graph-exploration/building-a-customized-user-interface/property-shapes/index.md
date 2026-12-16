@@ -17,9 +17,7 @@ The following Property Shape properties are supported:
 
 ## Naming and Presentation
 
-!!! info
-
-    In this group, presentation and naming properties are collected. Most of the properties are straight forward to use, other properties provide more complex features, such as table reports.
+In this group, presentation and naming properties are collected. Most of the properties are straight forward to use, other properties provide more complex features, such as table reports.
 
 ### Name
 
@@ -97,9 +95,7 @@ Used Path: `shui:provideWorkflowTrigger`
 
 ## Vocabulary
 
-!!! info
-
-    In this group, property paths as well cardinality restrictions are managed.
+In this group, property paths as well cardinality restrictions are managed.
 
 ### Property of
 
@@ -166,9 +162,7 @@ Used Path: `shacl:maxCount`
 
 ## Datatype Property Specific
 
-!!! info
-
-    In this group, all shape properties are managed, which only have effects on datatype properties.
+In this group, all shape properties are managed, which only have effects on datatype properties.
 
 ### Datatype
 
@@ -236,9 +230,7 @@ Used Path: `shacl:uniqueLang`
 
 ## Object Property Specific
 
-!!! info
-
-    In this group, all shape properties are managed, which only have effects on object properties.
+In this group, all shape properties are managed, which only have effects on object properties.
 
 ### Class
 
@@ -316,9 +308,7 @@ Used Path: `shacl:node`
 
 ## Processing / User Interaction
 
-!!! info
-
-    In this group all shape properties are managed, which have an effect on how new or existing resources are processed or created.
+In this group all shape properties are managed, which have an effect on how new or existing resources are processed or created.
 
 ### Message
 
@@ -389,9 +379,7 @@ Used Path: `shui:targetGraphTemplate`
 
 ## Statement Annotation
 
-!!! info
-
-    Statement Annotations provide a way to express knowledge about statements. This group is dedicated to properties which configure the Statement Annotation feature.
+Statement Annotations provide a way to express knowledge about statements. This group is dedicated to properties which configure the Statement Annotation feature.
 
 ### Enable
 

@@ -13,9 +13,9 @@ The screenshots displayed in this documentation were taken from Keycloak v20 usi
 
 !!! info
 
-    You do not need these instruction in case you followed the documentation on [Scenario: Local Installation](../../installation/scenario-local-installation/index.md) or [Scenario: Single Node Cloud Installation](../../installation/scenario-single-node-cloud-installation/index.md) (in this case, everything was done automatically).
+    You do not need these instruction in case you followed the documentation on [Scenario: Local Installation](../../installation/scenario-local-installation/index.md) or [Scenario: Single Node Cloud Installation](../../installation/scenario-single-node-cloud-installation/index.md) (in this case, everything was done automatically).
     However, in case you need to integrate Corporate Memory with an existing Keycloak, this page may help you.
-    Please also have the [Keycloak - Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/) ready :smile:
+    Please also have the [Keycloak - Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/) ready :smile:
 
 ## Realm configuration
 
@@ -29,10 +29,10 @@ To create a realm, use the drop down menu for choosing a realm on the left side.
 - Create a realm `cmem`
     - Select **Realm settings**
     - **General** tab:
-    - Change HTML Display name to `<span class="ecc-logo"></span>Corporate Memory`
+    - Change HTML Display name to `<span class="ecc-logo"></span>Corporate Memory`
     - **Themes** tab
-    - Switch realm's login theme to `eccenca`
-    - Switch realm's account theme to `eccenca`
+    - Switch realm's login theme to `eccenca`
+    - Switch realm's account theme to `eccenca`
 
 ## Client configuration
 
@@ -65,7 +65,7 @@ To use groups from Keycloak in Corporate Memory access conditions, all Keycloak 
 
 In the default setup in helm or `docker compose` deployments, we often refer to the `elds-admins` group, acting as a super-admin / root group.
 Every user in this group has all possible rights in Corporate Memory, no matter which access conditions are available.
-This is configured in the Explore backend (DataPlatform) configuration or as an environment variable `AUTHORIZATION_ABOX_ADMINGROUP=elds-admins` (see also [Explore backend authorization configuration](../explore/dataplatform/application-full.md#authorization)).
+This is configured in the Explore backend configuration or as an environment variable `AUTHORIZATION_ABOX_ADMINGROUP=elds-admins` (see also [Explore backend authorization configuration](../explore/dataplatform/application-full.md#authorization)).
 
 ### Option 1: Import the needed clients from a JSON export
 
@@ -88,7 +88,7 @@ To import a pre-configured `cmem-service-account` client, repeat the process wit
 
 #### Add the `cmem` client for using the web interface
 
-This client is intended for the usage with Explore and Build (DataIntegration) (user login). But you can also use this section to
+This client is intended for the usage with Explore and Build (user login). But you can also use this section to
 create the `marketplace` or `graphinsight` client.
 
 ![Dialog create cmem client](createClient_1.png){ class="bordered" }
@@ -99,16 +99,14 @@ create the `marketplace` or `graphinsight` client.
 - Select **Next**
 - **Client authentication**: Off
 - **Authorization**: Off
-- Enable **Standard Flow Enabled** (enables OAuth 2.0 Authorization Code Flow)
-- Before v23.1:
-    - Additionally enable **Implicit Flow Enabled**
+- Enable **Standard Flow Enabled** (enables OAuth 2.0 Authorization Code Flow)
 - **Save**
 
 ![Dialog create cmem client](createClient_2.png){ class="bordered" }
 
 The dialog above closes and you land on the configuration page of this client:
 
-- **Valid redirect URIs**: Add the correct URL pattern (e.g., wildcard `https://cmem.example.net/*` works) to `Valid Redirect URIs` (`*` for testing purposes can be used as well) and **Save**
+- **Valid redirect URIs**: Add the correct URL pattern (e.g., wildcard `https://cmem.example.net/*` works) to `Valid Redirect URIs` (`*` for testing purposes can be used as well) and **Save**
 - Switch the Tabs to **Client scopes** and click on the first scope (i.e.: `cmem-dedicated`)
 
 ![Dialog select cmem-service-account-dedicated](createClient_11.png){ class="bordered" }
@@ -116,26 +114,23 @@ The dialog above closes and you land on the configuration page of this client:
 ![Dialog create mapper](createClient_5.png){ class="bordered" }
 
 - Click **Configure a new mapper**
-    - Select Mapper Type **Group Membership**
-    - **Name** `groups`
-    - **Token Claim Name** `groups`
-    - Disable **Full group path**
-    - Disable **Add to ID token**
-    - Enable **Add to access token**
-    - Enable **Add to user info**
+    - Select Mapper Type **Group Membership**
+    - **Name** `groups`
+    - **Token Claim Name** `groups`
+    - Disable **Full group path**
+    - Disable **Add to ID token**
+    - Enable **Add to access token**
+    - Enable **Add to user info**
 - **Save**
 
 ![Dialog create mapper](createClient_6.png){ class="bordered" }
 
-- In Corporate Memory configuration until v22.2:
-    - Configure this client ID under `js.config.workspaces.default.authorization.oauth2.clientId` in DataManager's configuration file (Datamanager needs implicit flow)
-    - Configure  this client ID under `oauth.clientId = "cmem"` in DataManager's configuration file (Dataintegration needs standard flow)
-- In Corporate Memory configuration from v23.1:
-    - Configure this client ID in the environments with the name `OAUTH_CLIENT_ID` in `/environments/config.env` (defaults to `cmem` if not set)
+- In the [Docker orchestration](../docker-orchestration/index.md), set this client ID in `OAUTH_CLIENT_ID` in the configuration file.
+  The default is `cmem`.
 
 #### Add the `cmem-service-account` client
 
-This client is intended for internal use by Build (DataIntegration) (scheduler super-user) and data import purposes ([cmemc](https://documentation.eccenca.com/latest/automate/cmemc-command-line-interface)).
+This client is intended for internal use by Build (scheduler super-user) and data import purposes ([cmemc](https://documentation.eccenca.com/latest/automate/cmemc-command-line-interface)).
 
 This descriptions can also be used to create clients with different permissions than admins.
 For this, just create a different role name later, and create an access condition with this groups name in Corporate Memory as it is described in [Access Conditions](./../access-conditions/index.md).
@@ -153,11 +148,11 @@ For this, just create a different role name later, and create an access conditio
 - **Authentication flow**: only enable `Service accounts roles`, the rest can be disabled
 - **Save**
 
-- Go to **Credentials** and configure **Client Id and Secret**, copy the client secret for later usage
+- Go to **Credentials** and configure **Client Id and Secret**, copy the client secret for later usage
 
 ![Dialog create role](createClient_7_4.png){ class="bordered" }
 
-- Go to **Roles** and click **Create role** to create the `elds-admins` role
+- Go to **Roles** and click **Create role** to create the `elds-admins` role
 
 ![Dialog create role](createClient_7.png){ class="bordered" }
 ![Dialog create role](createClient_8.png){ class="bordered" }
@@ -170,7 +165,7 @@ For this, just create a different role name later, and create an access conditio
 
 ![Dialog create role](createClient_10.png){ class="bordered" }
 
-- In this dialog select the client by name which you are currently configuring (here `cmem-service-account`) and then **Assign**
+- In this dialog select the client by name which you are currently configuring (here `cmem-service-account`) and then **Assign**
 
 ![Dialog create role](createClient_10_1.png){ class="bordered" }
 
@@ -187,14 +182,14 @@ For this, just create a different role name later, and create an access conditio
 
 ![Dialog create mapper](createClient_13_1.png){ class="bordered" }
 
-- select Mapper Type `User Client Role`
-    - **Name** `roles`
+- select Mapper Type `User Client Role`
+    - **Name** `roles`
     - **Client ID** select the client you are currently configuring from the pull-down-menu (here `cmem-service-account`)
     - Enable **Multivalued**
-    - **Token Claim Name** `groups`
+    - **Token Claim Name** `groups`
     - Enable **Add to ID token**
-    - Enable **Add to access token**
-    - Enable **Add to user info**
+    - Enable **Add to access token**
+    - Enable **Add to user info**
 - **Save**
 
 ![Dialog create mapper](createClient_13.png){ class="bordered" }
@@ -220,28 +215,31 @@ For this, just create a different role name later, and create an access conditio
 
 ## Corporate Memory configuration after setting up clients
 
-- If **Build (DataIntegration)** schedulers are required, configure this client id and secret under the properties `workbench.superuser.client` and `workbench.superuser.clientSecret` in Build (DataIntegration)'s configuration file or
-- in `docker compose`-orchestration you can edit this in the environment as:
+Build runs its schedulers with the `cmem-service-account` client.
+Configure the client ID and secret:
 
-      ``` bash
-        CMEM_SERVICE_ACCOUNT_CLIENT_ID=cmem-service-account
-        CMEM_SERVICE_ACCOUNT_CLIENT_SECRET=YourSecret
-        DATAINTEGRATION_CMEM_SERVICE_CLIENT=cmem-service-account
-        DATAINTEGRATION_CMEM_SERVICE_CLIENT_SECRET=YourSecret
-      ```
+- In the Docker orchestration, set them in the configuration file:
 
-- in helm this value is defined by:
+    ```bash
+    CMEM_SERVICE_ACCOUNT_CLIENT_ID=cmem-service-account
+    CMEM_SERVICE_ACCOUNT_CLIENT_SECRET=YourSecret
+    ```
 
-      ``` yaml
-        DATAINTEGRATION_CMEM_SERVICE_CLIENT_SECRET: {{ .Values.global.cmemClientSecret }}
-        DATAINTEGRATION_CMEM_SERVICE_CLIENT: {{ .Values.global.cmemClientId }}
-      ```
+    The orchestration passes these values to Explore, Build and cmemc.
 
-- For **cmemc** you can configure this with `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET`.
+- In Helm, the values are defined by:
+
+    ```yaml
+    DATAINTEGRATION_CMEM_SERVICE_CLIENT_SECRET: {{ .Values.global.cmemClientSecret }}
+    DATAINTEGRATION_CMEM_SERVICE_CLIENT: {{ .Values.global.cmemClientId }}
+    ```
+
+- In the configuration file of Build, set the properties `workbench.superuser.client` and `workbench.superuser.clientSecret`.
+- For cmemc, set `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET`.
 
 ### Groups configuration
 
-- Go to **Groups** and add the following groups:
+- Go to **Groups** and add the following groups:
     - `elds-admins`
     - These groups are used only to assign them to user accounts (clients have roles-to-group mappers).
     - Any groups provided by your user management system (e.g. LDAP) that must be recognized/mapped by Keycloak
@@ -249,8 +247,8 @@ For this, just create a different role name later, and create an access conditio
 
 ### Users configuration
 
-- This applies to the [Docker Orchestration](./../docker-orchestration/index.md), for other setups consult the [Keycloak manual](https://www.keycloak.org/docs/latest/server_admin/).
-- Go to `Users`
-- Add the following users and assign their groups respectively (for each user go to credentials, add password and disable `Temporary`)
+- This applies to the [Docker Orchestration](./../docker-orchestration/index.md), for other setups consult the [Keycloak manual](https://www.keycloak.org/docs/latest/server_admin/).
+- Go to `Users`
+- Add the following users and assign their groups respectively (for each user go to credentials, add password and disable `Temporary`)
     - `admin:admin`
-        - groups: `elds-admins`
+        - groups: `elds-admins`

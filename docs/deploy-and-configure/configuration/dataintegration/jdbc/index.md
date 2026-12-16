@@ -40,14 +40,14 @@ Download the JDBC driver for each database management system that you want to co
 Consult your solutions manager or DevOps specialist for options to copy or inject the JDBC driver `jar` into a Corporate Memory deployment.
 Depending on the deployment model, suitable options include:
 
-- The Docker Compose package `cmem-orchestration` mounts the folder `./conf/dataintegration/plugin/` into the DataIntegration container.
+- The Docker Compose package `cmem-orchestration` mounts the folder `./conf/dataintegration/plugin/` into the `dataintegration` container.
     The configuration snippets below assume this location, which maps to `/opt/cmem/eccenca-DataIntegration/dist/etc/dataintegration/conf/plugin/` inside the container.
 - A dedicated _Build project_ in which the driver JAR files are uploaded as project file resources.
 - Dedicated file or resource mounts in a Docker Compose or Helm/Kubernetes configuration.
 
 ### Driver Registration
 
-A custom JDBC driver must be registered in the DataIntegration configuration file `dataintegration.conf`, in the `spark.sql.options` section.
+A custom JDBC driver must be registered in the Build configuration file `dataintegration.conf`, in the `spark.sql.options` section.
 The following example shows how to register two custom JDBC drivers for DB2 and Databricks:
 
 ```conf

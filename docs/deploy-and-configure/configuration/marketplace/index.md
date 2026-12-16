@@ -188,8 +188,8 @@ ECC_MARKETPLACE_MARKETPLACE_URLS=https://eccenca.market,https://marketplace.exam
 | Variable | Default | Description |
 | -------- | ------- | ----------- |
 | `ECC_MARKETPLACE_CMEM_BASE_URL` | (unset) | Base URL of the Corporate Memory deployment that packages are installed into. |
-| `ECC_MARKETPLACE_CMEM_EXPLORE_ENDPOINT_URL` | `<base URL>/dataplatform/` | URL of the Explore (DataPlatform) API. |
-| `ECC_MARKETPLACE_CMEM_BUILD_ENDPOINT_URL` | `<base URL>/dataintegration` | URL of the Build (DataIntegration) API. |
+| `ECC_MARKETPLACE_CMEM_EXPLORE_ENDPOINT_URL` | `<base URL>/dataplatform/` | URL of the Explore backend API. |
+| `ECC_MARKETPLACE_CMEM_BUILD_ENDPOINT_URL` | `<base URL>/dataintegration` | URL of the Build API. |
 | `ECC_MARKETPLACE_PUBLIC_URL` | (unset) | URL under which the instance is reachable from the outside, including the root path. |
 
 Setting `ECC_MARKETPLACE_CMEM_BASE_URL` enables installing, upgrading and uninstalling packages and the view of the installed packages.

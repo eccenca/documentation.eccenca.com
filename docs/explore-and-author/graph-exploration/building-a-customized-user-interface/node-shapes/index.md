@@ -19,8 +19,7 @@ This page lists all supported properties to describe node shapes.
 
 ## Naming and Presentation
 
-!!! info
-    In this group, presentation and naming properties are collected. Most of the properties are straight forward to use.
+In this group, presentation and naming properties are collected. Most of the properties are straight forward to use.
 
 ### Name
 
@@ -91,8 +90,7 @@ Used Path: `shui:WidgetIntegration_integrate`
 
 ## Vocabulary
 
-!!! info
-    In this group, the affected vocabulary classes as well as the used property shapes are managed.
+In this group, the affected vocabulary classes as well as the used property shapes are managed.
 
 ### Property Shapes
 
@@ -111,8 +109,7 @@ Used Path: `shacl:targetClass`
 
 ## Processing / User Interaction
 
-!!! info
-    In this group all shape properties are managed, which have an effect on how new or existing resources are processed or created.
+In this group all shape properties are managed, which have an effect on how new or existing resources are processed or created.
 
 ### Severity
 
@@ -266,8 +263,7 @@ Used Path: `shui:onUpdateTriggerWorkflow`
 
 ## Statement Annotation
 
-!!! info
-    Statement Annotations provide a way to express knowledge about statements. This group is dedicated to properties which configure the Statement Annotation feature.
+Statement Annotations provide a way to express knowledge about statements. This group is dedicated to properties which configure the Statement Annotation feature.
 
 ### Enable
 

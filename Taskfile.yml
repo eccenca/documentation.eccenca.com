@@ -527,6 +527,12 @@ tasks:
 
       MIKE_DOCS_VERSION is what makes the pages carry a versioned canonical URL;
       `dec-tool publish` refuses to commit a site/ built without it.
+
+      Before committing, `dec-tool publish` fetches {{.PUBLIC_BRANCH}} and
+      fast-forwards it to the remote, so a deployment someone else pushed in the
+      meantime is built upon rather than diverged from. It stops without
+      committing when the branches have already diverged, or when
+      {{.PUBLIC_BRANCH}} is checked out.
     deps:
       - task: install
     cmds:
@@ -566,13 +572,30 @@ tasks:
       # Deleted when the server stops: `defer` runs on Ctrl-C too, since that
       # reaches mike and Task alike.
       - defer: git branch -D {{.PREVIEW_BRANCH}} >/dev/null 2>&1 || true
-      # Start from the branch as it stands - locally if it exists, otherwise as
-      # last fetched - so the rehearsal shows the new version among the existing
-      # ones: version selector, outdated banner and root redirect included.
+      # Start from the branch as it stands, so the rehearsal shows the new
+      # version among the existing ones: version selector, outdated banner and
+      # root redirect included. Fetched first, as `dec-tool publish` does, and
+      # the newer side wins - the local branch when it carries unpushed deploys,
+      # the remote one when someone else published in the meantime. Diverged
+      # stops here as it would stop publishing; offline rehearses on what was
+      # last fetched.
       - |
-        base={{.PUBLIC_BRANCH}}
-        git show-ref --verify --quiet refs/heads/{{.PUBLIC_BRANCH}} \
-          || base=origin/{{.PUBLIC_BRANCH}}
+        branch_ref=refs/heads/{{.PUBLIC_BRANCH}}
+        remote_ref=refs/remotes/origin/{{.PUBLIC_BRANCH}}
+        git fetch --quiet origin "+$branch_ref:$remote_ref" \
+          || echo "Could not fetch {{.PUBLIC_BRANCH}} - rehearsing on it as last fetched" >&2
+        base=$remote_ref
+        if git show-ref --verify --quiet "$branch_ref"; then
+          if ! git show-ref --verify --quiet "$remote_ref" \
+            || git merge-base --is-ancestor "$remote_ref" "$branch_ref"; then
+            base=$branch_ref
+          elif ! git merge-base --is-ancestor "$branch_ref" "$remote_ref"; then
+            echo "{{.PUBLIC_BRANCH}} has diverged from origin - publishing would refuse too." >&2
+            echo "Rebase the local deploy commits first:" >&2
+            echo "  git rebase origin/{{.PUBLIC_BRANCH}} {{.PUBLIC_BRANCH}} && git checkout -" >&2
+            exit 1
+          fi
+        fi
         git branch -f --no-track {{.PREVIEW_BRANCH}} "$base"
       - task: public:deploy
         vars:

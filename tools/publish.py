@@ -17,19 +17,27 @@ has already happened, so the body is empty.
 version, or the pages carry a canonical URL without the version prefix; the
 build is not repeated here, so that is checked rather than assumed.
 
+``mike deploy`` also brings the branch up to date with the remote before it
+commits - fast-forward when behind, refuse when diverged - and taking the driver
+away took that with it. A deploy pushed by someone else in the meantime then
+left the local branch diverged and the push rejected. So the branch is fetched
+and fast-forwarded first, with mike's own rule, and the command stops before
+committing when the histories have diverged.
+
 Usage: dec-tool publish --branch published --version 26.2 --alias latest
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urljoin
 
 import click
-from mike import commands, utils
-from mike.git_utils import GitEmptyCommit
+from mike import commands, git_utils, utils
+from mike.git_utils import GitBranchDiverged, GitEmptyCommit, GitRevUnrelated
 
 CANONICAL_RE = re.compile(r'<link rel="canonical" href="([^"]+)"')
 
@@ -63,6 +71,62 @@ def prune(site: Path) -> list[Path]:
     return removed
 
 
+def git(*args: str) -> subprocess.CompletedProcess[str]:
+    """Run git in the current directory, capturing its output."""
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+
+
+def sync_with_remote(remote: str, branch: str) -> None:
+    """Fetch BRANCH from REMOTE and fast-forward the local branch to it.
+
+    A branch the remote does not have is left alone - that is public:preview's
+    throwaway branch. A diverged branch is refused rather than merged: which
+    side should win is a decision, not something to guess.
+    """
+    if git("symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip() == branch:
+        raise click.ClickException(
+            f"{branch} is checked out - publishing moves it under the working "
+            f"tree. Switch to another branch first, e.g. `git checkout main`."
+        )
+
+    # ls-remote exits 2 when the remote has no such branch; anything else
+    # non-zero means the remote could not be asked.
+    found = git("ls-remote", "--exit-code", "--heads", remote, branch)
+    if found.returncode == 2:
+        return
+    tracking = f"refs/remotes/{remote}/{branch}"
+    fetched = (
+        found
+        if found.returncode
+        else git("fetch", "--quiet", remote, f"+refs/heads/{branch}:{tracking}")
+    )
+    if fetched.returncode:
+        raise click.ClickException(
+            f"Could not fetch {branch} from {remote}: {fetched.stderr.strip()}\n"
+            f"Retry with --ignore-remote-status to publish without it."
+        )
+
+    before = git("rev-parse", "--verify", "--quiet", branch).stdout.strip()
+    try:
+        git_utils.update_from_upstream(remote, branch)
+    except (GitBranchDiverged, GitRevUnrelated) as error:
+        raise click.ClickException(
+            f"{error} - someone else published in the meantime.\n"
+            f"Nothing was committed. Bring the local deploy commits on top of "
+            f"theirs, then publish again:\n"
+            f"  git rebase {remote}/{branch} {branch} && git checkout -\n"
+            f"or, to drop the local ones:\n"
+            f"  git branch -f {branch} {remote}/{branch}"
+        ) from error
+
+    after = git("rev-parse", branch).stdout.strip()
+    if after != before:
+        print(
+            f"Fast-forwarded {branch} to {remote}/{branch} ({after[:9]})",
+            file=sys.stderr,
+        )
+
+
 @click.command()
 @click.option("--version", required=True, help="Version to publish as, e.g. 26.2")
 @click.option("--branch", required=True, help="Branch to commit to, e.g. published")
@@ -72,7 +136,14 @@ def prune(site: Path) -> list[Path]:
     multiple=True,
     help="Alias for this version, e.g. latest. Repeatable.",
 )
-def publish(version: str, branch: str, aliases: tuple[str, ...]) -> None:
+@click.option(
+    "--ignore-remote-status",
+    is_flag=True,
+    help="Do not fetch and fast-forward BRANCH from the remote first.",
+)
+def publish(
+    version: str, branch: str, aliases: tuple[str, ...], ignore_remote_status: bool
+) -> None:
     """Commit the built site/ as VERSION on BRANCH, the way mike would."""
     cfg = utils.load_config()
     site = Path(cfg["site_dir"])
@@ -91,6 +162,9 @@ def publish(version: str, branch: str, aliases: tuple[str, ...]) -> None:
             f"{expected}. Rebuild with `MIKE_DOCS_VERSION={version} task build` "
             f"- publishing this would point every page at the wrong place."
         )
+
+    if not ignore_remote_status:
+        sync_with_remote(cfg.get("remote_name") or "origin", branch)
 
     pruned = prune(site)
     if pruned:
