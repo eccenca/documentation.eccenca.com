@@ -7,205 +7,141 @@ tags:
 
 ## Introduction
 
-This page describes the configuration for the `docker compose` based orchestration.
+eccenca Corporate Memory ships with an orchestration based on `docker compose`.
+It is configured with environment files in its directory `environments/`.
+The following sections explain how these files are loaded, how to create a configuration for a deployment, and which variables a deployment usually sets.
 
-The Docker Orchestration (hereafter simply orchestration) is configured via environment files.
-In this document we provide an overview on how the environment files are loaded, how to modify the configuration inside those files and available configuration parameters.
+## Environment files: loading sequence
 
-## Environment Files: Loading Sequence
+The make targets of the orchestration load three environment files, in this order:
 
-The environment files are supplied in the CONFIGFILE environment variable to the make targets inside the orchestration.
-For example, in [Scenario: Single Node Cloud Installation](../../installation/scenario-single-node-cloud-installation/index.md) we have created a `prod.env` environment file and created the eccenca Corporate Memory instance using `prod.env` configuration:
+1. `environments/default.env` - the defaults of all variables.
+2. The file named in `CONFIGFILE`, by default `environments/config.env`.
+3. The memory profile named in `MEMORY_SETTINGS`, by default `environments/config.mem.16g.env`.
 
-``` shell-session
+A value in a later file overrides the value of the same variable in an earlier file.
+To use another configuration file, name it in `CONFIGFILE` when calling a make target:
+
+```bash
 CONFIGFILE=environments/prod.env make clean-pull-start-bootstrap
 ```
 
-When you run `make clean-pull-start-bootstrap` target, the Makefile will evaluate and export the environment variables from the `environments/default.env`, your `${CONFIGFILE}` or `environments/config.env` and `environments/scripted-env.mk`:
+!!! warning
 
-``` shell-session
-$ cat Makefile
-...
-include ${CONFIGFILE_BASE_DIRECTORY}/default.env
-include ${CONFIGFILE}
-include ${CONFIGFILE_BASE_DIRECTORY}/scripted-env.mk
-export
-...
+    Do not change `environments/default.env`.
+    Its content changes between releases, so changes made there are lost on the next upgrade.
+    Set values in the configuration file instead.
+
+## Creating a configuration file
+
+Start from one of the templates in `environments/`:
+
+- `config.env` - a deployment with HTTP, for example a local installation.
+- `config.ssl.env` - a deployment with HTTPS and its own or self-signed certificates.
+- `config.ssl-letsencrypt.env` - a deployment with HTTPS and certificates from Let's Encrypt.
+
+Copy the template and set at least `DEPLOYHOST` and the [secrets](#secrets) in the copy:
+
+```bash
+cp environments/config.env environments/prod.env
 ```
 
-The files are loaded exactly in this order and the later env files will overwrite the environment variables from the former env files.
-In other words, your `${CONFIGFILE}` will have precedence over `environments/default.env`.
-While `environments/scripted-env.mk` has precedence over both `environments/default.env` and your `${CONFIGFILE}`.
+Then start the orchestration with `CONFIGFILE=environments/prod.env`, as shown above.
+[Scenario: Local Installation](../../installation/scenario-local-installation/index.md) and [Scenario: Single Node Cloud Installation](../../installation/scenario-single-node-cloud-installation/index.md) walk through complete installations.
 
-## Configuring Docker Orchestration
+## Configuration variables
 
-To configure the orchestration according to your requirements, you need simply to create a file inside `environments/` directory and set the necessary variables there.
-For example, to replicate the minimum configuration from `config.env`, you can do the following:
+`environments/default.env` lists all variables of the orchestration, each with a comment.
+The following tables list the variables that a deployment usually sets.
+The defaults are the ones of `environments/default.env`; the templates set some of them differently.
 
-``` shell-session
-echo "create empty environments/prod.env file"
-touch environments/prod.env
-echo "inject necessary variables into the prod.env"
-echo "CMEM_SERVICE_ACCOUNT_CLIENT_SECRET=c8c12828-000c-467b-9b6d-2d6b5e16df4a" >> environments/prod.env
-echo "TRUSTSTOREPASS=Aimeik5Ocho5riuC" >> environments/prod.env
-```
+### Secrets
 
-This configuration will be sufficient to run the orchestration locally as described in [Scenario: Local Installation](../../installation/scenario-local-installation/index.md):
+Set `DATAINTEGRATION_PLAY_HTTP_SECRET`, `DATAINTEGRATION_PASSWORD_CRYPT_KEY` and `MARKETPLACE_SESSION_SECRET` to newly generated values.
 
-``` shell-session
-CONFIGFILE=environments/prod.env make clean-pull-start-bootstrap
-```
+Keep the value of `CMEM_SERVICE_ACCOUNT_CLIENT_SECRET` from the template for the first start.
+Keycloak creates the client `cmem-service-account` with this secret, so a different value makes the start fail.
+To change the secret afterwards, regenerate it in Keycloak as described in [Change passwords and keys](../keycloak/change-passwords-and-keys/index.md), set the new value in the configuration file and restart the orchestration.
 
-## Available Configuration Variables
+| Variable | Purpose |
+| --- | --- |
+| `CMEM_SERVICE_ACCOUNT_CLIENT_SECRET` | The secret of the Keycloak client `cmem-service-account`, which Explore, Build and cmemc use. It must match the secret of the client in Keycloak. |
+| `DATAINTEGRATION_PLAY_HTTP_SECRET` | The key Build uses to encrypt JWT tokens and the HTTP session state (`play.http.secret.key`). |
+| `DATAINTEGRATION_PASSWORD_CRYPT_KEY` | The key Build uses to encrypt password parameters of its tasks, for example of a task that sends notification emails (`plugin.parameters.password.crypt.key`). |
+| `MARKETPLACE_SESSION_SECRET` | The secret Marketplace uses for its sessions. |
 
-All available configuration environment variables are listed in `environments/default.env` file. In this section we describe the default value and purpose of each of those variables.
+### Deployment
 
-### Docker Settings
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DEPLOYHOST` | `docker.localhost` | The host name of the deployment, for example `corporate-memory.example.com`. |
+| `DEPLOYPROTOCOL` | `http` | `http` or `https`. The HTTPS templates set `https`. |
+| `PORT` | `80` | The port Apache listens on. The HTTPS templates set `443`. |
+| `PROJECT_NAME_SUFFIX` | (empty) | A suffix for the `docker compose` project name, which the orchestration derives from `DEPLOYHOST`. |
+| `DOCKER_CMD_ADD` | (empty) | Additional arguments for every `docker compose` call, such as `--tlscacert`, `--tlscert`, `--tlskey` or `--tlsverify`. |
+| `AUTHORIZATION_ABOX_ADMINGROUP` | `elds-admins` | The user group with administration rights in Corporate Memory. |
 
-| Variable | Default Value | Description |
-| -------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Docker | | |
-| DOCKER_CMD_ADD | (optional) | Additional command line arguments to be supplied to `docker compose` such as `--tlscacert`, `--tlscert`, `--tlskey` or `--tlsverify` |
-| ECC_HOST | (internal) | |
+### Graph store
 
-### Deployment Settings
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `EXPLORE_STORE` | `graphdb` | The graph store the orchestration runs and Explore connects to: `graphdb`, `tentris` or `virtuoso`. See [Quad Store Configuration](../quad-store-configuration/index.md). |
 
-| Variable | Default Value | Description |
-| ------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| DEPLOYPROTOCOL | http | Deploy protocol: http or https |
-| DEPLOYHOST | docker.localhost | Deploy host such as docker.localhost or corporate-memory.example.com |
-| PORT | 80 | Port for apache2 to listen on, for SSL configuration see section below. |
-| DEST | $(dir $(abspath Makefile))              | Directory where the orchestration is located (by default resolves to the directory where this Makefile is located) |
-| APACHE_BASE_FILE          | docker-compose.apache2-exposed.yml      | `docker compose` extension file for apache2, see SSL configuration section below for an example                      |
-| APACHE_CONFIG             | default.conf                            | Apache2 virtual host configuration                                                                                 |
-| SSLCONF                   | ssl.default.conf                        | Apache2 virtual host configuration for SSL setup                                                                   |
-| HTTP_PORT                 | 80                                      | APACHE_HTTP_PORT is used as a standard port 80 in SSL setup                                                        |
-| LETSENCRYPT_MAIL          | <administration@eccenca.com>            | email to be used when requesting letsencrypt certificates                                                          |
-| DATAINTEGRATION_BASE_FILE | docker-compose.dataintegration-base.yml | `docker compose` extension file for Build (DataIntegration), see SSL configuration section below for an example              |
-| TRUSTSTOREPASS            | (empty)                                 | Truststore password, see self-signed certificates configuration section below for an example                       |
+### Language models of Companion
 
-### Project Settings
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `EXPLORE_LLM_PROFILE` | `llm-disabled` | The language model profile of Explore. To switch Companion on, set one of `llm-openai-gpt62sol`, `llm-anthropic-sonnet55`, `llm-openrouter-ergo10`, `llm-openrouter-gemini4neon`, `llm-mistral-large4`, `llm-ollama`. |
+| `EXPLORE_AI_APIKEY_OPENAI`, `EXPLORE_AI_APIKEY_ANTHROPIC`, `EXPLORE_AI_APIKEY_OPENROUTER`, `EXPLORE_AI_APIKEY_MISTRAL` | `changeme` | The API key of each provider. Set the key the selected profile needs; every key that is set makes its provider available to the named models of Companion as well. Keep `changeme` for a key that is not needed: with an empty `EXPLORE_AI_APIKEY_MISTRAL`, Explore does not start. |
+| `EXPLORE_AI_WEBSEARCH` | `false` | Lets the provider search the web while it answers. The provider bills each search. Served by the OpenAI, Anthropic and OpenRouter profiles. |
+| `EXPLORE_SPRING_PROFILES_ADDITIONAL` | (empty) | Further Explore profiles to switch on, comma separated, for example `llm-wirelog` to log the traffic with the language model. |
 
-| Variable            | Default Value      | Description                                                                                                                                                    |
-| ------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BOOTSTRAP           | false              | "false" or "true", indicates whether to load the Corporate Memory bootstrap data                                                                               |
-| PROJECT_NAME_SUFFIX | (empty) (optional) | will append to the `docker compose` project environment variable [COMPOSE_PROJECT_NAME](https://docs.docker.com/compose/reference/envvars/#compose_project_name) |
+### Memory
 
-### Explore frontend (DataManager) Settings
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MEMORY_SETTINGS` | `config.mem.16g.env` | The memory profile, a file in `environments/`. It sets the memory of all containers for a host of the given size. |
 
-| Variable                                       | Default Value            | Description                               |
-| ---------------------------------------------- | ------------------------ | ----------------------------------------- |
-| DATAMANAGER_CONFIG_WORKSPACES_DEFAULT_NAME     | CMEM Orchestration       | Name of the default Explore frontend (DataManager) workspace |
-| DATAMANAGER_CONFIG_APPPRESENTATION_HEADERNAME  | eccenca Corporate Memory | Explore frontend (DataManager) header name                   |
-| DATAMANAGER_CONFIG_APPPRESENTATION_WINDOWTITLE | eccenca Corporate Memory | Explore frontend (DataManager) windows title                 |
+The orchestration ships two memory profiles:
 
-### Explore backend (DataPlatform) Settings
+- `config.mem.16g.env` - for a host with 16 GB, the default.
+- `config.mem.32g.env` - for a host with 32 GB.
 
-| Variable                       | Default Value         | Description                                                                                                                   |
-| ------------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| AUTHORIZATION_ABOX_PREFIX      | <http://eccenca.com/> | ABox prefix defines a prefix for access control lists, changing this can break authorization in the Corporate Memory instance |
-| AUTHORIZATION_ABOX_ADMINGROUP  | elds-admins           | Default admin group for the Corporate Memory users                                                                            |
-| DATAPLATFORM_CONTEXTPATH       | /dataplatform         | Context path for the dataplatform, meaning that dataplatform will run under `http://dataplatform.host/dataplatform`           |
-| DATAPLATFORM_JAVA_TOOL_OPTIONS | -Xms512m -Xmx2g       | Java options, modify to increase memory allocation                                                                            |
+The Java options of Explore, Build, Graph Insights and GraphDB consist of three variables each, for example `EXPLORE_JAVA_TOOL_OPTIONS_DEFAULT`, `EXPLORE_JAVA_TOOL_OPTIONS_MEM` and `EXPLORE_JAVA_TOOL_OPTIONS_APPEND`.
+The memory profile sets the `_MEM` part.
+Add further options to the `_APPEND` part and repeat its default there, because setting `_APPEND` replaces the default.
 
-### Build (DataIntegration) Settings
+### Component versions
 
-| Variable                               | Default Value                                                                   | Description                                                                                                                                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| DATAINTEGRATION_EXECUTOR               | LocalExecutionManager                                                           | Build (DataIntegration) execution.manager.plugin parameter, see [Build (DataIntegration)](../../configuration/dataintegration/index.md) manual for more details |
-| INTERNAL_BASE_URL                      | ${DEPLOYPROTOCOL}://${DEPLOYHOST} | Used for DATAPLATFORM_URL and OAUTH_TOKEN_URL variables |
-| DATAPLATFORM_URL | ${INTERNAL_BASE_URL}${DATAPLATFORM_CONTEXTPATH} | Build (DataIntegration) eccencaDataPlatform.url parameter, see [Build (DataIntegration)](../../configuration/dataintegration/index.md) manual for more details |
-| OAUTH_AUTHORIZATION_URL | ${DEPLOY_BASE_URL}/auth/realms/cmem/protocol/openid-connect/auth | Build (DataIntegration) oauth.authorizationUrl parameter, see [Build (DataIntegration)](../../configuration/dataintegration/index.md) manual for more details |
-| OAUTH_TOKEN_URL | ${INTERNAL_BASE_URL}/auth/realms/cmem/protocol/openid-connect/token | Build (DataIntegration) oauth.tokenUrl parameter, see [Build (DataIntegration)](../../configuration/dataintegration/index.md) manual for more details |
-| DATAINTEGRATION_PRODUCTION_CONFIG_FILE | /opt/cmem/eccenca-DataIntegration/dist/etc/dataintegration/conf/dataintegration.conf | Path to Build (DataIntegration) configuration file |
-| DATAINTEGRATION_JAVA_TOOL_OPTIONS | -Xmx4g | Java options, modify to increase memory allocation |
+| Variable | Purpose |
+| --- | --- |
+| `EXPLORE_VERSION` | The version of the Explore image. |
+| `DI_VERSION` | The version of the Build image. |
+| `MARKETPLACE_VERSION` | The version of the Marketplace image. |
+| `CMEMC_VERSION` | The version of the cmemc image. |
 
-### Keycloak Settings
+The defaults are the versions the release of the orchestration ships with.
+Set these variables only to run a version other than the shipped one.
 
-| Variable | Default Value | Description |
-| ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| PROXY_ADDRESS_FORWARDING | false | Keycloak proxy forwarding, necessary for SSL configuration |
-| KEYCLOAK_AUTH_URL_INTERNAL | `http://keycloak:8080/auth/realms/cmem/protocol/openid-connect/token` (internal) | used in scripts/utils.sh to restore Build (DataIntegration) projects |
-| CMEM_SERVICE_ACCOUNT_CLIENT_ID | (internal) | used in scripts/utils.sh to restore Build (DataIntegration) projects |
+## HTTPS configuration
 
-### Component Versions
+The templates `config.ssl.env` and `config.ssl-letsencrypt.env` contain a block of settings marked "Do NOT CHANGE these settings".
+These settings switch the orchestration to HTTPS: `DEPLOYPROTOCOL=https`, `PORT=443`, the Apache files in `APACHE_BASE_FILE` and `APACHE_CONFIG`, and `DATAINTEGRATION_SECURE_COOKIE=true`.
 
-| Variable | Default Value | Description |
-| ---------------- | ------------- | ----------------------------------------------- |
-| DI_VERSION | develop | Build (DataIntegration) docker image version to be used |
-| DP_VERSION | develop | Explore backend (DataPlatform) docker image version to be used |
-| DM_VERSION | develop | Explore frontend (DataManager) docker image version to be used |
-| APACHE2_VERSION | v2.6.0 | Apache2 docker image version to be used |
-| KEYCLOAK_VERSION | v6.0.1-2 | Keycloak docker image version to be used |
-| POSTGRES_VERSION | 11.5-alpine | Postgresql docker image version to be used |
+### Certificates from Let's Encrypt
 
-## SSL Configuration with Letsencrypt Example
+Start from `config.ssl-letsencrypt.env` and set `DEPLOYHOST` and `LETSENCRYPT_MAIL`, the address Let's Encrypt sends notices to.
+The make targets `letsencrypt-create` and `letsencrypt-renew` request and renew the certificates.
+[Scenario: Single Node Cloud Installation](../../installation/scenario-single-node-cloud-installation/index.md) describes a complete installation with Let's Encrypt.
 
-A complete example on how to deploy the Corporate Memory instance on Hetzner with Letsencrypt certificates is described in [Scenario: Single Node Cloud Installation](../../installation/scenario-single-node-cloud-installation/index.md)
+### Own or self-signed certificates
 
-``` bash
-#!/bin/bash
+Start from `config.ssl.env` and set `DEPLOYHOST`.
+The make target `start-with-selfsigned-ssl` creates a self-signed certificate and starts the orchestration with it.
+The certificate and its key are stored in `conf/ssl/<DEPLOYHOST>/`.
+The target does not load the initial data, so run `bootstrap` afterwards on a new installation:
 
-CMEM_SERVICE_ACCOUNT_CLIENT_SECRET=c8c12828-000c-467b-9b6d-2d6b5e16df4a
-# change DEPLOYHOST to your own value! the one you have configured in your DNS
-DEPLOYHOST=corporate-memory.example.com
-PROXY_ADDRESS_FORWARDING=true
-DATAINTEGRATION_JAVA_TOOL_OPTIONS=-Xmx4g
-DATAPLATFORM_JAVA_TOOL_OPTIONS=-Xms2g -Xmx4g
-
-# letsencrypt:
-SSLCONF=ssl.letsencrypt.conf
-# change MAIL to your own value! use a common system administration mailbox here
-LETSENCRYPT_MAIL=administration@eccenca.com
-
-DI_VERSION=v20.03
-DP_VERSION=v20.03
-DM_VERSION=v20.03
-APACHE2_VERSION=v2.6.0
-KEYCLOAK_VERSION=v6.0.1-2
-POSTGRES_VERSION=11.5-alpine
-
-#################################
-# Do NOT CHANGE these settings. #
-# ###############################
-# NOTE:
-#  - these settings differ from http setup but should not be altered
-#
-DEPLOYPROTOCOL=https
-PORT=443
-APACHE_BASE_FILE=docker-compose.apache2-ssl.yml
-APACHE_CONFIG=default.ssl.conf
-PROXY_ADDRESS_FORWARDING=true
-```
-
-## SSL Configuration with Self-Signed Certificates Example
-
-``` bash
-#!/bin/bash
-
-CMEM_SERVICE_ACCOUNT_CLIENT_SECRET=c8c12828-000c-467b-9b6d-2d6b5e16df4a
-TRUSTSTOREPASS=Aimeik5Ocho5riuC
-
-# Set this to your deployhost
-DEPLOYHOST=corporate.memory
-DATAINTEGRATION_BASE_FILE=docker-compose.dataintegration-ssl.yml
-
-DI_VERSION=v20.03
-DP_VERSION=v20.03
-DM_VERSION=v20.03
-APACHE2_VERSION=v2.6.0
-KEYCLOAK_VERSION=v6.0.1-2
-POSTGRES_VERSION=11.5-alpine
-
-#################################
-# Do NOT CHANGE these settings. #
-# ###############################
-# NOTE:
-#  - these settings differ from http setup but should not be altered
-#
-DEPLOYPROTOCOL=https
-PORT=443
-APACHE_BASE_FILE=docker-compose.apache2-ssl.yml
-APACHE_CONFIG=default.ssl.conf
-PROXY_ADDRESS_FORWARDING=true
+```bash
+CONFIGFILE=environments/prod.env make start-with-selfsigned-ssl
+CONFIGFILE=environments/prod.env make bootstrap
 ```

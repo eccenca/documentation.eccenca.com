@@ -32,7 +32,7 @@ Produces a findings report and a short summary; it does not edit documentation f
 ### 1. Resolve the target and check whether it is generated
 
 ```bash
-head -5 <file> | grep -i "generated"
+grep -liE "DO NOT CHANGE IT MANUALLY|Auto-Generated\. Do not edit directly" <file>
 ```
 
 If the file is generated, stop reviewing it as Markdown.

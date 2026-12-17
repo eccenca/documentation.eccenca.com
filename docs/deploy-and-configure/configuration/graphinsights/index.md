@@ -6,142 +6,154 @@ tags:
 
 # Graph Insights
 
+## Introduction
+
+Graph Insights is an extension of eccenca Corporate Memory for the visual exploration of knowledge graphs.
+It runs as a separate service and is shown in Explore as the **Graph Insights** tab of a graph.
+
+Setting it up takes three steps:
+
+1. Enable the extension in the deployment.
+2. Switch it on in the application view configuration of Explore.
+3. Prepare a Graph Insights snapshot for each graph to explore.
+
 ## Enable Graph Insights
 
-Follow the instructions related to your deployment type: a) docker-compose or b) helm / Kubernetes based.
+### Docker orchestration
 
-### (a) Enable in docker-compose deployment
+Enable the extension on a running Corporate Memory deployment, in the directory of the Docker orchestration:
 
-In our eccenca Corporate Memory docker-orchestration all main configurations can be directed by setting environment
-variables in `environments/config.env`.
-You can find the environment variables set as usual in `environments/default.env` and `environments/config.env`.
+1. Copy the Graph Insights license to `licenses/graphinsights.lic`.
 
-Add your license to `licenses/graphinsights.lic` then start the extension on an already running Corporate Memory
-deployment.
+    ```bash
+    cp your-license-file.lic licenses/graphinsights.lic
+    ```
 
-``` shell-session
-cp your-license-file.lic licenses/graphinsights.lic
-make enable-extension EXTENSION=graphinsights
-```
+2. Start the extension.
 
-Please also have a look at `extensions/README.graphinsights.md`.
+    ```bash
+    make enable-extension EXTENSION=graphinsights
+    ```
 
-### (b) Enable in helm deployment
+    The target starts the `graphinsights` container, restarts Explore with the `graphinsights` Spring profile and adds the `/graphinsights` path to the Apache configuration.
+    If the configuration file is not `environments/config.env`, name it in `CONFIGFILE`, as for every other make target.
 
-In helm based deployment you can enable Graph Insights by enabling it in your value file.
-It creates a new StatefulSet.
-Preemptively, you have to create a secret containing your license file.
+The extension takes its settings from `environments/default.env` and the configuration file, and its service definition from `extensions/docker-compose.graphinsights.yml`.
+`extensions/README.graphinsights.md` describes further options, for example custom or untrusted certificates.
 
-``` shell-session
-kubectl -n cmem create secret generic graphinsights-license \
-  --from-file=graphinsights.lic=your-license-file.lic
-```
+### Kubernetes
 
-The chart mounts this secret via `subPath: graphinsights.lic`, so the secret key must be
-named exactly `graphinsights.lic` (that is what `--from-file=graphinsights.lic=...` does).
-The secret name defaults to `graphinsights-license` (`graphinsights.license` in your values file).
+In a Helm deployment, Graph Insights runs as an additional StatefulSet.
 
-All needed configuration can be done in the Corporate Memory helm chart `values.yaml` file.
-This enables the plugin.
+1. Create a secret with the license file.
 
-``` yaml
-graphinsights:
-  enabled: true
-```
+    ```bash
+    kubectl -n cmem create secret generic graphinsights-license \
+        --from-file=graphinsights.lic=your-license-file.lic
+    ```
 
-Besides enabling the extension you also have to create a route/path in your Ingress or Route.
-In the Chart's `values.yaml` file, a configuration is commented out.
-You should enable this in your `values.yaml` file.
+    The chart mounts this secret with `subPath: graphinsights.lic`, so the key in the secret must be exactly `graphinsights.lic`.
+    The name of the secret defaults to `graphinsights-license` and is set in `graphinsights.license` in the values file.
 
-``` yaml
-    # GraphInsights at /graphinsights path (if enabled).
-    - path: /graphinsights
-      pathType: Prefix
-      serviceName: graphinsights
-      servicePort: 8080
-```
+2. Enable Graph Insights in `values.yaml`.
 
-Also make sure you have set the clients and client credentials.
-See [Configure OAuth clients (helm)](#configure-oauth-clients-helm)
+    ```yaml
+    graphinsights:
+      enabled: true
+    ```
 
-The configuration mentioned below is rendered with those files, but you usually do not have to touch those:
+3. Add the `/graphinsights` path to the Ingress or Route.
+    The `values.yaml` of the chart contains this entry as a comment:
+
+    ```yaml
+        - path: /graphinsights
+          pathType: Prefix
+          serviceName: graphinsights
+          servicePort: 8080
+    ```
+
+4. Set the OAuth clients and their credentials, see [Helm](#helm).
+
+The chart renders the configuration described below from these files, which usually need no change:
 
 - `configuration-files/explore-application.yml` for Explore
 - `configuration-files/cmem.integration.config.yml` for Graph Insights
 
-For more details have a look in the helm value file.
-Every configuration is documented there.
-Please refer to [Kubernetes deployments](../../../deploy-and-configure/installation/scenario-k8s-deployment/index.md)
-for more information.
+The Helm values file documents every option.
+See also [Kubernetes deployments](../../installation/scenario-k8s-deployment/index.md).
 
-## Activate and verify the installation
+## Activate Graph Insights in Explore
 
-First, you have to enable Graph Insights in your Explore application view configuration. By default, it is disabled.
+Graph Insights is switched off in every application view by default.
 
 !!! info
 
-    The `enableGraphInsights` configuration is part of every application view, no matter whether the Graph Insights
-    extension is deployed or not.
-    Switching it on does not result in a working Graph Insights tab as long as no Graph Insights service is running,
-    so make sure you have enabled the extension as described above.
+    The `enableGraphInsights` setting is part of every application view, whether the extension runs or not.
+    Switching it on without a running Graph Insights service does not give a working **Graph Insights** tab.
 
-Open the :eccenca-module-workspace-configuration:
-[Application view configuration](../../../explore-and-author/workspace-configuration/index.md) module, select the
-application view you want to change and expand the **Application view** section.
-There you find the `enableGraphInsights` configuration.
+1. Open the :eccenca-module-workspace-configuration: [**Application view configuration**](../../../explore-and-author/workspace-configuration/index.md) module.
+2. Select the application view to change.
+3. Expand the **Application view** section and find `enableGraphInsights`.
+    The switch next to it shows the value of the system default, `false`, and cannot be changed.
+4. Select **Override**.
 
-!!! note
+    ![enableGraphInsights with the system default false and the Override button](explore-application-view-graphinsights-override.png){ class="bordered" }
 
-    The switch next to the configuration key shows the value of the system default and is always disabled.
-    In order to change the value for your application view, you have to press the **Override** button first.
+5. Set the new switch to `true` and select **Save** in the header.
 
-![Override the enableGraphInsights configuration](explore-application-view-graphinsights-override.png){ class="bordered" }
+    ![enableGraphInsights overridden with true, and the Save button in the header](explore-application-view-enable-graphinsights.png){ class="bordered" }
 
-After pressing **Override**, an editable switch appears for your application view.
-Set it to `true` and press **Save**.
+To return to the system default, select :eccenca-item-remove: next to the switch, then **Save**.
 
-![Enable Graph Insights for an application view](explore-application-view-enable-graphinsights.png){ class="bordered" }
+## Prepare a Graph Insights snapshot
 
-Then you are able to use Graph Insights.
-Therefore, select the graph to view in Graph Insights and click the :eccenca-graph-insights-add: **Prepare Graph Insights snapshot** button.
+Graph Insights works on a snapshot of a graph, which is prepared once per graph.
 
-![Enable Graph Insights](explore-add-snapshot.png){ class="bordered" }
+1. Open :eccenca-application-explore: **Knowledge graphs**.
+2. Open the graph list under **Graphs**.
+3. In the row of the graph, select :eccenca-graph-insights-add: **Prepare Graph Insights snapshot**.
 
-This will enable the **Graph Insights** tab.
+    ![Graph list with the Prepare Graph Insights snapshot button](explore-add-snapshot.png){ class="bordered" }
 
-![Explore Graph Insights](explore-select-graphinsights-tab.png){ class="bordered" }
+The **Graph Insights** tab appears next to the other tabs of the graph.
+
+![Graph Insights tab of a graph](explore-select-graphinsights-tab.png){ class="bordered" }
+
+Once the snapshot exists, the same button reads **Remove Graph Insights snapshot**.
+Removing the snapshot removes the **Graph Insights** tab of that graph.
 
 ## Configuration
 
-This section explains the basic configuration of Graph Insights.
-Since Graph Insights is an application integrated into explore, we need to configure Explore for the integration and Graph Insights as application itself.
+This section describes the configuration in case the default behavior needs to change.
+Graph Insights is integrated into Explore, so both Explore and Graph Insights itself are configured.
 
-The following chapters explain the configuration in case you want to change the default behavior.
-
-While the extension in the docker-orchestration is enabled through Spring profiles, we just use the benefits of templating in helm and only use one profile.
-
-This is why the configuration differs in both deployments, but we tried to use the same variable names and configuration snippets.
+The Docker orchestration enables the extension through a Spring profile.
+The Helm chart uses templates and a single profile instead, so the files differ between the deployments, while the variable names and the configuration snippets are the same.
 
 ### Explore configuration
 
-In our **docker-orchestration** you find the file which is loaded as `graphinsights` profile
-at `conf/explore/application-graphinsights.yml`.
-Environment variables as usual can be found in `environments/default.env` and `environments/config.env`.
-Sizing can be changed in the loaded memory profile, e.g. at `environments/config.mem.16g.env`.
-The deployment definition for explore with the extension is defined in `extensions/docker-compose.graphinsights.yml` in the explore service.
+In the **Docker orchestration**, Explore loads `conf/explore/application-graphinsights.yml` as the `graphinsights` profile.
+Environment variables are set in `environments/default.env` and the configuration file.
+The memory settings are in the loaded memory profile, for example `environments/config.mem.16g.env`.
+The Explore service with the extension is defined in `extensions/docker-compose.graphinsights.yml`.
 
-In **helm deployments** you find the needed section inside the `.Values.graphinsights.enabled` block in the file at `configuration-files/explore-application.yml`, where most of the configuration is inserted with GO-templates.
-Some environment variables are set in the `values.yaml` and rendered in a ConfigMap `templates/explore-configmap.yaml`.
+In **Helm deployments**, the section is the `.Values.graphinsights.enabled` block of `configuration-files/explore-application.yml`, where most of the configuration is inserted with Go templates.
+Some environment variables are set in `values.yaml` and rendered into the ConfigMap `templates/explore-configmap.yaml`.
 
-``` yaml
-spring.security.oauth2.client.registration.explore-service:
-    client-id: cmem-service-account
-    client-secret: change-me
-    authorization-grant-type: client_credentials
-    provider: keycloak
+Explore connects to Graph Insights with the service client `explore-service` in its `application.yml`:
+
+```yaml
+      explore-service:
+        client-id: ${EXPLORE_CMEM_SERVICE_CLIENT}
+        client-secret: ${EXPLORE_CMEM_SERVICE_CLIENT_SECRET}
+        authorization-grant-type: client_credentials
+        provider: keycloak
 ```
 
-``` yaml
+The Docker orchestration sets these variables in `docker-compose.yml`, by default to `cmem-service-account`.
+The Helm chart sets them from `global.graphinsightsClientId` and `global.graphinsightsClientSecret` when Graph Insights is enabled, see [OAuth clients](#oauth-clients).
+
+```yaml title="conf/explore/application-graphinsights.yml"
 semspect:
   enabled: true
   integration:
@@ -159,20 +171,21 @@ semspect:
 
 ### Graph Insights configuration
 
-Graph Insights, like Explore, is a Spring Boot application, so it gets configured with environment variables and a YAML file.
+Like Explore, Graph Insights is a Spring Boot application, configured with environment variables and a YAML file.
 
-In our **docker-orchestration** you find the file at `conf/graphinsights/cmem.integration.config.yml`.
-Environment variables as usual can be found in `environments/default.env` and `environments/config.env`.
-Sizing can be changed in the loaded memory profile, e.g. at `environments/config.mem.16g.env`.
-The deployment definition of the extension is defined in `extensions/docker-compose.graphinsights.yml`.
+In the **Docker orchestration**, the file is `conf/graphinsights/cmem.integration.config.yml`.
+Environment variables are set in `environments/default.env` and the configuration file.
+The memory settings are in the loaded memory profile, for example `environments/config.mem.16g.env`.
+The service is defined in `extensions/docker-compose.graphinsights.yml`.
 
-In **helm deployments** you find the file at `configuration-files/cmem.integration.config.yml`, which is rendered as a ConfigMap and then mounted into the Graph Insights StatefulSet.
-Environment variables are set in the `values.yaml` and rendered in a ConfigMap `templates/graphinsights-configmap.yaml`.
-Sizing regarding memory, CPU or disk usage are configured in the `values.yaml`.
+In **Helm deployments**, the file is `configuration-files/cmem.integration.config.yml`, rendered into a ConfigMap and mounted into the Graph Insights StatefulSet.
+Environment variables are set in `values.yaml` and rendered into the ConfigMap `templates/graphinsights-configmap.yaml`.
+Memory, CPU and disk sizing are set in `values.yaml`.
 
-``` yaml
----
-# for descriptions of the properties s. the same file in https://gitlab.eccenca.com/devops/eccenca-graphinsights-docker
+The file of the Docker orchestration is shown below.
+The file of the Helm chart differs in a few details, for example it reads the issuer from `OAUTH_ISSUER_URL` instead of `OAUTH_ISSUER_URI`.
+
+```yaml title="conf/graphinsights/cmem.integration.config.yml"
 semspect:
   extensions: cmem
   extension.cmem:
@@ -184,13 +197,12 @@ semspect:
     enableDescriptionPropertySelection: false
     appNameOverride: "Graph Insights"
 # Enable this to activate depiction resolving from given external domains and svg mime type
-# semspect.core.payloadResolution:
-#   allowedRedirectDomains:
-#     - "*.eccenca.com"
-#   allowedDataUrlMimeTypes: ["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"]
+#    payloadResolution:
+#      allowedRedirectDomains:
+#        - "*.eccenca.com"
+#      allowedDataUrlMimeTypes: [ "image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"]
 
 frontend:
-  appNameOverride: "Graph Insights"
   enableLogo: false
   enableAboutWindow: false
   singleDatabaseMode: true
@@ -216,7 +228,7 @@ frontend:
     categoryBacklinkDestination: "CMEM"
     multiObjectBacklinkDestination: "CMEM"
   debug: true
-  logLevel: DEBUG
+  logLevel: info
 
 # secure /api/** via resourceserver
 spring.security.oauth2:
@@ -247,85 +259,82 @@ spring.security.oauth2:
         provider: keycloak
     provider:
       keycloak:
-        issuer-uri: "${OAUTH_ISSUER_URL}"
+        issuer-uri: "${OAUTH_ISSUER_URI}"
         user-name-attribute: "preferred_username"
 
 # same (fixed) session timeout as explore backend
-server.servlet.session.timeout: "36000s"
-server.frame.ancestors: "${DEPLOY_BASE_URL}"
-
-logging:
-  level:
-    root: DEBUG
-    org.springframework: WARN
-    org.springframework.security: WARN
-
-  pattern:
-    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSX,UTC} %-5level %logger{15} - %message%n%xException"
-
+server.servlet.session.timeout: 36000s
+logging.level.root: DEBUG
 ```
 
-### Resource consideration
+### Resources
 
-Please refer to [Graph Insights Sizing](../../../deploy-and-configure/requirements/graph-insights-sizing.md) for more
-information.
+See [Graph Insights sizing](../../requirements/graph-insights-sizing.md).
 
-### OAuth configuration
+## OAuth clients
 
-Graph Insights requires authentication similar to Explore and Build.
-There is the need for a client to authenticate in a browser and a second client to allow inter-component communication.
+Like Explore and Build, Graph Insights authenticates with two clients: one for signing in with the browser, and one for the communication between the components.
+The defaults differ between the deployments:
 
-For convenience, by default we use the same clients as for the rest of the application:
+| Client | Docker orchestration | Helm chart |
+| --- | --- | --- |
+| browser | `cmem` | `graph-insights` |
+| communication between the components | `cmem-service-account` | `graph-insights-service-account` |
 
-- Client for browser: cmem
-- Client for component communication: cmem-service-account
+The `cmem` realm that the Docker orchestration creates on a new Keycloak database contains both pairs of clients.
+The redirect URI and the backchannel logout URL of `graph-insights` are already set.
+Use the separate clients when Graph Insights needs its own credentials, for example in production.
 
-In case you want to have separate clients for production deployments, this chapter is for you.
+### Docker orchestration
 
-#### Configure OAuth clients (docker-compose)
+To switch to the separate clients:
 
-In our **docker-orchestration** to enrol those other clients, follow these steps:
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Clients**, then `graph-insights-service-account`, then the **Credentials** tab.
+3. Next to **Client Secret**, select **Regenerate**, then **Yes**, and copy the new secret.
 
-1.) take a look at `environments/default.env` and copy these variables to your `environments/config.env` file:
+    ![Credentials tab of graph-insights-service-account with the Regenerate button](keycloak-client-secret-regenerate.png){ class="bordered" }
 
-``` Makefile
-# This is the browser client:
-GRAPHINSIGHTS_OAUTH_CLIENT_ID=graph-insights
-# was this before:
-# GRAPHINSIGHTS_OAUTH_CLIENT_ID=${OAUTH_CLIENT_ID}
+4. Set the clients and the new secret in the configuration file:
 
-# This is the inter component client:
-GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID=graph-insights-service-account
-# change the credential depending on your client secret, default would be: 7Ctw7eZvTeFYdwwvwopy8OjuMUVPb8A9
-GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET=changeme
-```
+    ```bash
+    GRAPHINSIGHTS_OAUTH_CLIENT_ID=graph-insights
+    GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID=graph-insights-service-account
+    GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET=YourNewSecret
+    ```
 
-2.) Replace this in `docker-compose.yml`:
+    `environments/default.env` contains a placeholder for the secret, not the secret of the realm, so the secret must be set.
 
-``` yaml
-      - "EXPLORE_CMEM_SERVICE_CLIENT=${CMEM_SERVICE_ACCOUNT_CLIENT_ID}"
-      - "EXPLORE_CMEM_SERVICE_CLIENT_SECRET=${CMEM_SERVICE_ACCOUNT_CLIENT_SECRET}"
-      # with:
-      - "EXPLORE_CMEM_SERVICE_CLIENT=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID}"
-      - "EXPLORE_CMEM_SERVICE_CLIENT_SECRET=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET}"
-```
+5. In `docker-compose.yml`, change the service client of Explore to these variables:
 
-3.) And also replace this in `extensions/docker-compose.graphinsights.yml`
+    ```yaml
+          - "EXPLORE_CMEM_SERVICE_CLIENT=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID}"
+          - "EXPLORE_CMEM_SERVICE_CLIENT_SECRET=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET}"
+    ```
 
-``` yaml
-      - "GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID=${CMEM_SERVICE_ACCOUNT_CLIENT_ID}"
-      - "GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET=${CMEM_SERVICE_ACCOUNT_CLIENT_SECRET}"
-      # with:
-      - "GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID}"
-      - "GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET}"
-```
+    By default, these lines use `${CMEM_SERVICE_ACCOUNT_CLIENT_ID}` and `${CMEM_SERVICE_ACCOUNT_CLIENT_SECRET}`.
 
-#### Configure OAuth clients (helm)
+6. In `extensions/docker-compose.graphinsights.yml`, change the service client of Graph Insights the same way:
 
-In **helm deployments**, once you have the clients available all you have to do is change these lines in your values.yaml
-accordingly:
+    ```yaml
+          - "GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_ID}"
+          - "GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET=${GRAPHINSIGHTS_OAUTH_SERVICE_CLIENT_SECRET}"
+    ```
 
-``` yaml
+7. Restart Explore and Graph Insights with the new settings:
+
+    ```bash
+    make enable-extension EXTENSION=graphinsights
+    ```
+
+[Changing passwords and keys](../keycloak/change-passwords-and-keys/index.md) describes how to change the other secrets of the deployment.
+
+### Helm
+
+The Helm chart uses the separate clients by default.
+Set the secret of `graph-insights-service-account` in `values.yaml`, and check that both clients exist in the realm:
+
+```yaml
 global:
   # GraphInsights service account OAuth credentials (if using GraphInsights).
   # Can use the same credentials as Corporate Memory or separate ones.
@@ -337,39 +346,27 @@ global:
   oauthClientIdGraphInsights: graph-insights
 ```
 
-#### Creating separate OAuth clients for Graph Insights
+Explore uses the same service client for Graph Insights: the chart passes `graphinsightsClientId` and `graphinsightsClientSecret` to Explore as well.
+To use the clients of Corporate Memory instead, set `graphinsightsClientId` to `cmem-service-account` with its secret, and `oauthClientIdGraphInsights` to `cmem`.
 
-If you start Corporate Memory with the docker-orchestration (or use our keycloak helm chart) for the first time, the separate clients are already created when starting the Postgresql container.
+### Existing Keycloak database
 
-However, regenerating a new client secret is advisable:
+The separate clients only exist in a realm created from the database dump of the Docker orchestration.
+For an existing Keycloak database or an external Keycloak, create them as described in [Keycloak: client configuration](../keycloak/index.md#client-configuration):
 
-- Select the `eccenca Corporate Memory`-realm
-- Select `Clients`
-- Select the client `graph-insights-service-account`.
-- Select the tab `Credentials`
-- Press `Regenerate`
-- Then copy the new secret and fill in the values from above.
+- `graph-insights` like `cmem`, for signing in with the browser
+- `graph-insights-service-account` like `cmem-service-account`, for the communication between the components
 
-![Keycloak client secret regenerate](keycloak-client-secret-regenerate.png){ class="bordered" }
+### Backchannel logout
 
-Also have a look below and check if your
-[Backchannel logout URL](#set-backchannel-logout-url-for-graph-insights) is set.
+Signing out of Corporate Memory signs out of Graph Insights only if the browser client has a backchannel logout URL.
+Set it on the client that Graph Insights uses for the browser, `graph-insights` or `cmem`:
 
-In an already running deployment you would have to create those clients on your own.
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Clients**, then the client.
+3. On the **Settings** tab, under **Logout settings**, set **Backchannel logout URL** to `https://cmem.example.net/graphinsights/logout/connect/back-channel/keycloak`, with the base URL of the deployment.
+4. Select **Save**.
 
-We assume that we name the clients as following:
+![Logout settings of the graph-insights client with the Backchannel logout URL](keycloak-client-backchannel.png){ class="bordered" }
 
-- Browser client: `graph-insights`
-- Inter-component client: `graph-insights-service-account`
-
-#### Set Backchannel logout URL for Graph Insights
-
-You would follow the same steps as in [Keycloak Client configuration](../../../deploy-and-configure/configuration/keycloak/index.md) but name them differently, e.g. as above.
-In addition, one last step is missing: To have the logout working properly you have to add a client Backchannel logout URL for the client meant for browser authentication (`graph-insights`):
-
-- Select the `eccenca Corporate Memory`-realm
-- Select `Clients`
-- Select the client `graph-insights`.
-- Scroll down to this section and add this: `https://<your-deploy-host>/graphinsights/logout/connect/back-channel/keycloak`
-
-![Keycloak backchannel LogExplore select_graphinsights](keycloak-client-backchannel.png){ class="bordered" }
+In a realm created by the Docker orchestration, both `cmem` and `graph-insights` already have this URL.

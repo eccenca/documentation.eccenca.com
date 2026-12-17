@@ -39,7 +39,7 @@ Corporate Memory uses two clients:
   Build runs its schedulers with it, and cmemc and the Docker orchestration use it for administration tasks.
 
 Marketplace and Graph Insights can use clients of their own, set up like `cmem` and `cmem-service-account`.
-See [Login and Keycloak client](../marketplace/index.md#login-and-keycloak-client) for Marketplace and [OAuth configuration](../graphinsights/index.md#oauth-configuration) for Graph Insights.
+See [Login and Keycloak client](../marketplace/index.md#login-and-keycloak-client) for Marketplace and [OAuth clients](../graphinsights/index.md#oauth-clients) for Graph Insights.
 
 ### Access conditions, roles and groups
 

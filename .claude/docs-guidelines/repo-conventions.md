@@ -21,7 +21,7 @@ The upstream `_README.md` that states this does not belong in this repository; d
 Check before editing any file:
 
 ```bash
-head -5 <file> | grep -i "generated"
+grep -liE "DO NOT CHANGE IT MANUALLY|Auto-Generated\. Do not edit directly" <file>
 ```
 
 Generators (see `Taskfile.yml`):
@@ -32,6 +32,7 @@ Generators (see `Taskfile.yml`):
 | `docs/develop/cmem-client-api/api-reference/` | `task update:cmem-client-api` |
 | `docs/build/reference/` (tasks and operators) | `task update:di-reference` |
 | `docs/build/integrations/index.md` | `task update:integrations` |
+| `docs/deploy-and-configure/configuration/explore/dataplatform/application-*-full.md` | `task update:explore-configuration JOB=<id>` |
 | `docs/explore-and-author/graph-exploration/building-a-customized-user-interface/{node-shapes,property-shapes,datatype-reference}/` | `task update:shape-reference` |
 | `overrides/.icons/eccenca/` | `task update:icons` |
 | `<div class="try-result" markdown>` blocks in "Try it" boxes (see below) | `task update:try-results` |
