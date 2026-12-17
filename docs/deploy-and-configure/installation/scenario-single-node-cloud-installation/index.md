@@ -149,8 +149,10 @@ Finally deploy the Corporate Memory instance:
 
 ```bash
 make clean-pull-start-bootstrap
-make tutorials-import
+make package-install
 ```
+
+The make target `package-install` installs the example data, the Marketplace package `ecc-product-data-project`.
 
 Optional: you can install Corporate Memory as a systemd service for this use these commands as root or sudo:
 
@@ -199,38 +201,13 @@ systemctl start cmem-orchestration
 
 ### Backup
 
-To create a backup you have to prepare the backup folders. Make sure these folders exists and have write permissions. Run this:
+To create a full backup, run the make target `backup` in the orchestration directory:
 
 ```bash
-# assuming you are currently in the the cmem-orchestration folder
-mkdir -p data/backups/graphs data/backups/workspace
-chmod 777 data/backups/graphs data/backups/workspace
-
 make backup
-mkdir -p data/backups/keycloak
-Started Keycloak database backup to data/backups/keycloak/keycloak.sql ...
-Finished Keycloak database backup.
-mv data/backups/keycloak/keycloak.sql data/backups/keycloak/2024-07-26_14-15.sql
-ln -sf 2024-07-26_14-15.sql data/backups/keycloak/latest.sql
-mkdir -p data/backups/workspace
-docker compose run -i --rm --env "OAUTH_CLIENT_SECRET=c8c12828-000c-467b-9b6d-2d6b5e16df4a" --volume /home/ttelleis/cmem-dist/cmem-orchestration/data:/data --volume /home/ttelleis/cmem-dist/cmem-orchestration/conf/cmemc/cmemc.ini:/config/cmemc.ini cmemc -c cmem admin workspace export /data/backups/workspace/2024-07-26_14-15.zip
-Export workspace to /data/backups/workspace/2024-07-26_14-15.zip ... done
-ln -sf 2024-07-26_14-15.zip data/backups/workspace/latest.zip
-mkdir -p data/backups/python-packages
-zip -r data/backups/python-packages/2024-07-26_14-15.zip data/python-packages
-  adding: data/python-packages/ (stored 0%)
-ln -sf 2024-07-26_14-15.zip data/backups/python-packages/latest.zip
-mkdir -p data/backups/graphs
-docker compose run -i --rm --env "OAUTH_CLIENT_SECRET=c8c12828-000c-467b-9b6d-2d6b5e16df4a" --volume /home/ttelleis/cmem-dist/cmem-orchestration/data:/data --volume /home/ttelleis/cmem-dist/cmem-orchestration/conf/cmemc/cmemc.ini:/config/cmemc.ini cmemc -c cmem admin store export /data/backups/graphs/2024-07-26_14-15.zip
-Exporting graphs backup to /data/backups/graphs/2024-07-26_14-15.zip ... done
-ln -sf 2024-07-26_14-15.zip data/backups/graphs/latest.zip
-zip -r data/backups/2024-07-26_14-15.zip data/backups/keycloak/2024-07-26_14-15.sql data/backups/workspace/2024-07-26_14-15.zip data/backups/graphs/2024-07-26_14-15.zip data/backups/python-packages/2024-07-26_14-15.zip
-  adding: data/backups/keycloak/2024-07-26_14-15.sql (deflated 82%)
-  adding: data/backups/workspace/2024-07-26_14-15.zip (stored 0%)
-  adding: data/backups/graphs/2024-07-26_14-15.zip (stored 0%)
-  adding: data/backups/python-packages/2024-07-26_14-15.zip (stored 0%)
-ln -sf 2024-07-26_14-15.zip data/backups/latest.zip
-
 ```
+
+The target backs up the Keycloak database, the Build workspace, the Python packages, all graphs and the Companion data, each into a subdirectory of `data/backups/`.
+It then combines them into one file named after the date and time, for example `data/backups/2026-12-15_14-15.zip`.
 
 The full backup is now at `data/backups/latest.zip`.
