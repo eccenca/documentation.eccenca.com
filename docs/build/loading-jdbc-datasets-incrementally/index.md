@@ -8,181 +8,261 @@ tags:
 
 ## Introduction
 
-This tutorial walks you through the process of loading data incrementally from a JDBC Dataset (relational database table) into a Knowledge Graph.
+This tutorial loads rows from a relational database table into a Knowledge Graph in portions, with eccenca Corporate Memory.
+Each run of the workflow reads the next rows only, instead of the whole table.
 
-!!! Abstract
+The portion is selected with `LIMIT` and `OFFSET` in the SQL query:
 
-    The complete tutorial is available as a [project file](tutorial-jdbc.project.zip). You can import this project:
-
-    - by using the [web interface](../../build/introduction-to-the-user-interface/index.md) (Create → Project → Import project file) or
-    - by using the [command line interface](../../automate/cmemc-command-line-interface/index.md)
-
-    ```shell
-    cmemc -c my-cmem project import tutorial-webapi.project.zip web-api
-    ```
-
-!!! info "Example SQL query for selecting a predefined range of rows"
-
-    We use the `LIMIT` and  `OFFSET` clauses in SQL to retrieve only a portion of rows. This prevents loading all data at once from a table, SQL Query with OFFSET AND LIMIT:
-
-    ```sql
-    SELECT * FROM services OFFSET 0 LIMIT 5
-    ```
-
-    This query retrieves the first 5 rows of a table named "services". If the OFFSET is changed to 5, it will retrieve the next 5 rows.
-
-## 1 Create the JDBC dataset
-
-To extract data from a relational database, you need to first register a **JDBC endpoint** in eccenca Corporate Memory. This tutorial assumes that you have access to the relational database from the Corporate Memory instance.
-
-1. In Corporate Memory, click Projects under **BUILD** in the navigation on the left side of the page.
-
-    ![Menu BUILD > Projects](incr-jdbc-menu-build-projects.png){ class="bordered" width="29%" }
-
-2. Click **Create** at the top of the page.
-3. In the Create new item window, select Project and click Add. The Create new item of type Project window appears.
-4. In the Create new item window, select Dataset under **Item Type**, search for JDBC endpoint, and click **Add**.
-
-    ![Create JDBC Dataset](create-dataset-JDBC.png){ class="bordered" width="71%" }
-
-5. Provide the required configuration details for the JDBC endpoint:
-    - **Label**: Provide a table name.
-    - **Description:** Optionally describe your table.
-    - **JDBC Driver Connection URL:** Provide the JDBC connection. In this tutorial we use a MySQL database. The database server is named _mysql_ and the database is named _serviceDB_.
-    - **Table:** Provide the name of the table in the database.
-    - **Source query**: Provide a default source query. In this tutorial, the source query will be modified later as the OFFSET changes.
-    - **Limit:** Provide a LIMIT for the SQL query. In this tutorial, we choose 5 for demonstrating the functionality. You may select any value which works for your use case.
-    - **Query strategy**: Select: _Execute the given source query. No paging or virtual Query._ In this tutorial, this needs to be changed so that when this JDBC endpoint is being used, Corporate Memory will always check for the _Source Query_ that was provided earlier.
-    - **User**: Provide the user name which is allowed to access the database.
-    - **Password**: Provide the user password that is allowed to access the database.
-
-![Configuration of a JDBC dataset](configure-JDBC-1.png){ class="bordered" }
-
-![Configuration of a JDBC dataset](configure-JDBC-2.png){ class="bordered" }
-
-## 2 Create a Metadata Graph
-
-To incrementally extract data in Corporate Memory, we need to store the information about the OFFSET that will change with each extraction. To accomplish this, we need to define a new Graph named _Services Metadata Graph_ that will hold this information. To identify the changing OFFSET with the JDBC endpoint we previously created, we will use the Graph IRI that Corporate Memory created for us.
-
-### To find the JDBC endpoint IRI
-
-1. Visit the **Exploration** Tab of Corporate Memory
-2. Select in Graph (top left) your project, which starts with "**CMEM DI Project** ... " (if you cannot see it, you might not have the necessary access rights. In this case, contact your administrator)
-3. Select in Navigation (bottom left): **functions_Plugins_Jdbc**
-4. Select the previously created JDBC endpoint (in our example: "Services Table (JDBC)"
-5. Press the **Turtle** tab inside your JDBC endpoint view (right)
-
-In our example, the JDBC Endpoint IRI looks like this: `<http://dataintegration.eccenca.com/00e0ed25-e76b-42f2-a37d-22b77343121_IncrementalJDBCdatasetload/8d0e4895-1d45-442f-8fd8-b1459ec3dbde_ServicesTableJDBC>`
-
-See screenshot below for example:
-
-![Turtle view of a graph resource](graph-turtle-view.png){ class="bordered" }
-
-Now that we have the JDBC endpoint IRI, we will build the Metadata Graph to store the OFFSET information.
-
-The following three RDF triples hold the (minimal) necessary information we need for this tutorial:
-
-1. The first triple imports the **CMEM DI Project** graph into our Metadata Graph to enable access to the LIMIT property defined earlier and to additional information we may need in the future.
-2. The second triple defines a label for the Graph.
-3. The third triple defines the <...**lastOffset**> property we need for this tutorial. As a default, we set it to 0 to start with the first row in the table.
-
-For your project:
-
-1. adjust the **CMEM DI Project** IRI and
-2. the JDBC endpoint IRI.
-
-**Import the Graph** in the Exploration tab → Graph (menu) → Add new Graph → Provide Graph IRI + Select file.
-
-`services_metadata_graph.nt`:
-
-```nt
-<http://di.eccenca.com/project/services/metadata>
-    <http://www.w3.org/2002/07/owl#imports>
-         <http://di.eccenca.com/project/00e0ed25-e76b-42f2-a37d-22b773431210_IncrementalJDBCdatasetload> . # import the original project
-<http://di.eccenca.com/project/services/metadata>
-    <http://www.w3.org/2000/01/rdf-schema#label>
-        "Services Metadata"@en . # provide the graph with a label
-<http://dataintegration.eccenca.com/00e0ed25-e76b-42f2-a37d-22b773431210_IncrementalJDBCdatasetload/8d0e4895-1d45-442f-8fd8-b1459ec3dbde_ServicesTableJDBC>
-     <https://vocab.eccenca.com/di/functions/param_Jdbc_lastOffset>
-    "0" . # set the initial offset to zero to start with the first row in the table
+```sql
+SELECT * FROM services LIMIT 5 OFFSET 0
 ```
 
-In our example, we used the following Graph IRI for the Metadata Graph: `<http://di.eccenca.com/project/services/metadata>`
+This query reads the first five rows of the `services` table.
+With `OFFSET 5`, it reads the next five rows.
 
-## 3 Create a Transformation to dynamically compose a SQL Query
+Corporate Memory stores the current offset in a metadata graph.
+A transformation composes the SQL query from this offset and passes it to the dataset that reads the table.
+After the rows are loaded, a SPARQL Update query sets the offset to the highest `id` in the Knowledge Graph, so that the next run continues from there.
 
-To extract rows based on the predefined (changing) OFFSET and LIMIT from a table, we need to create a Transformation to compose the SQL with each execution.
+!!! abstract
 
-1. Click **Create** (top right) in the data integration workspace and select the type **Transformation**.
-    1. Provide a **Label**.
-    2. Provide **Description** (Optional).
-    3. Select the _Services Metadata Graph_ we previously created.
+    The complete tutorial is available as a [project file](tutorial-jdbc.project.zip).
+    Import it
 
-    ![Create Transformation dialog](incr-jdbc-create-transformation.png){ class="bordered" }
+    - by using the web interface (:eccenca-item-add-artefact: **Create new** → **Project** → **Import project file**) or
+    - by using the [command line interface](../../automate/cmemc-command-line-interface/index.md):
 
-2. Create only a value mapping with the property **sourceQuery**. The sourceQuery will be used as an input for the JDBC endpoint. A root mapping does not need to be defined. In this screenshot everything is already configured while yours will be empty when you create it for the first time.
+        ``` shell-session
+        cmemc -c my-cmem project import tutorial-jdbc.project.zip tutorial-jdbc
+        ```
 
-    ![sourceQuery value mapping rule](source-query-value-mapping.png){ class="bordered" }
+    The project file contains no password.
+    Enter the password of the database user in the dataset **Services Table (JDBC)** after the import.
 
-3. Press the circular pen button to jump into the advanced mapping editor. As source paths we select the data from our Metadata Graph: **table**, **lastOffset** and **limit**. Everything else is defined as a constant as it does not change in the query. For our source paths we defined a "di" prefix. In case this defintion is missing, your source path may look longer (full IRI).
+## Prerequisites
 
-    ![Complex transformation rule](source-path-complex-mapping.png){ class="bordered" }
+- A relational database that Corporate Memory can reach.
+    Build ships JDBC drivers for MariaDB, PostgreSQL, Microsoft SQL Server, Snowflake and Hive.
+- A table with a numeric column that increases by 1 from row to row.
+    The tutorial uses the table `services` with the column `id`.
+    [services.sql](services.sql) creates this table with twelve rows in a MariaDB database named `serviceDB`.
+- A database user with read access to the table.
+    The tutorial uses the user `tutorial`.
 
-## 4 Create a Transformation to update the SQL Offset
+## 1 Create the Remote SQL endpoint
 
-Each time we execute the transformation, we want to forward the OFFSET in our SQL Query to extract the next rows. As an example, we have a start OFFSET of 0 and LIMIT of 5. After one execution we want to have an OFFSET of 5, after another execution an OFFSET of 10 and so on. In this tutorial, we assume that the table contains an ID column which incrementally increases by 1 in each row.
+A **Remote SQL endpoint** dataset connects Corporate Memory to a table of a relational database.
 
-To store the updated OFFSET, we update the triple with a SPARQL Update query:
+1. In the project, click :eccenca-item-add-artefact: **Create new**.
+2. In the **Create new item** dialog, search for `SQL`, select **Remote SQL endpoint** and click **Add**.
 
-1. Press the **Create** button (top right) in the data integration workspace and select the type **Transformation**
-    1. Provide a **Label**
-    2. Provide a **Description** (optional)
-    3. Paste the query into the **SPARQL update query** form.
-        1. The following IRIs need to be adapted for your use cases:
-            1. Service Metadata Graph
-            2. JDBC endpoint `jdbc_table_data_config`
-            3. Knowledge Graph `http://ld.company.org/services/`
+    ![Create new item dialog with the search term SQL and Remote SQL endpoint selected](create-remote-sql-endpoint.png){ class="bordered" width="70%" }
 
-This query will look for the last max service ID found in the Knowledge Graph and update the OFFSET information in the Metadata Graph.
+3. Fill in the form:
 
-### Last Offset
+    - **Label**: `Services Table (JDBC)`
+    - **JDBC Driver Connection URL**: the JDBC URL of the database, for example `jdbc:mariadb://mariadb:3306/serviceDB`
+    - **Table**: `services`
+    - **Source query**: `SELECT * FROM services LIMIT 5 OFFSET 0`
+    - **Limit**: `5`
+    - **Query strategy**: **Execute the given source query. No paging or virtual query.**
+    - **User**: the database user, for example `tutorial`
+    - **Password**: the password of the database user
+
+    ![Remote SQL endpoint form with the JDBC URL, the table and the source query](remote-sql-endpoint-connection.png){ class="bordered" width="70%" }
+
+    ![Remote SQL endpoint form with the limit and the query strategy](remote-sql-endpoint-query-strategy.png){ class="bordered" width="70%" }
+
+    The source query is a starting value.
+    The workflow replaces it on every run.
+    The query strategy makes the dataset execute the source query as it is, without paging.
+
+4. Click **Create**.
+
+## 2 Create the metadata graph
+
+The metadata graph holds the offset of the last run.
+It identifies the dataset by its IRI, which is composed of the project ID and the dataset ID:
+
+```text
+http://dataintegration.eccenca.com/<project-id>/<dataset-id>
+```
+
+Both IDs are part of the URL of the dataset in Build, for example `…/workbench/projects/tutorial-jdbc/dataset/services-table`.
+Build generates an ID from the label and appends a suffix to it, so read both IDs from the URL.
+
+1. Download [services-metadata.ttl](services-metadata.ttl):
+
+    ```turtle
+    @prefix owl: <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+    @prefix func: <https://vocab.eccenca.com/di/functions/param_Jdbc_> .
+
+    <http://ld.company.org/services-jdbc-metadata/>
+        a <http://rdfs.org/ns/void#Dataset> ;
+        rdfs:label "Services Metadata"@en ;
+        owl:imports <http://di.eccenca.com/project/tutorial-jdbc> .
+
+    <http://dataintegration.eccenca.com/tutorial-jdbc/services-table>
+        func:lastOffset "0" .
+    ```
+
+    - `owl:imports` adds the project graph `http://di.eccenca.com/project/<project-id>`.
+        It holds the parameters of the dataset, among them `limit` and `table`.
+    - `func:lastOffset` is the offset of the last run.
+        It starts at `0`, the first row of the table.
+
+    If the project ID or the dataset ID differ from `tutorial-jdbc` and `services-table`, adjust both IRIs in the file.
+
+2. Click the :eccenca-application-explore: **Knowledge graphs** icon in the main menu under **EXPLORE**.
+3. In the **Graphs** drop-down, click :eccenca-item-add-artefact: **Add new graph** and select **New graph from File**.
+4. Select the file `services-metadata.ttl`.
+    The **Target graph URI** shows `http://ld.company.org/services-jdbc-metadata/`.
+5. Select the **Add new graph** checkbox and click **Upload**.
+
+Back in the Build project, create a dataset for the metadata graph:
+
+1. Click :eccenca-item-add-artefact: **Create new**, search for `Knowledge Graph`, select **Knowledge Graph** and click **Add**.
+2. Fill in the form and click **Create**:
+
+    - **Label**: `Services Metadata Graph`
+    - **Graph**: `http://ld.company.org/services-jdbc-metadata/`
+
+## 3 Compose the SQL query
+
+A transformation reads the offset, the limit and the table name from the metadata graph and composes the SQL query.
+Its output is the `sourceQuery` parameter of the Remote SQL endpoint.
+
+1. Click :eccenca-item-add-artefact: **Create new**, select **Transform** and click **Add**.
+2. Fill in the form:
+
+    - **Label**: `Compose SQL Query with Offset and Limit`
+    - **Input**: **Services Metadata Graph**
+    - **Type**: `https://vocab.eccenca.com/di/Dataset`, confirmed with **Custom entry**
+    - **Restriction**: `?a <https://vocab.eccenca.com/di/functions/param_Jdbc_limit> ?limit . ?a <https://vocab.eccenca.com/di/functions/param_Jdbc_lastOffset> ?offset .`
+
+    The restriction selects the dataset that has both a limit and an offset.
+
+3. Click **Create**.
+4. In the **Mapping editor**, click **Add mapping** and select **Add value mapping**.
+5. In **Target property**, enter `sourceQuery` and select **Create option 'sourceQuery'**.
+6. Enter the **Mapping label** `SQL Query` and click **Save**.
+    A root mapping is not needed.
+7. Expand the rule **SQL Query** and click the :eccenca-item-edit: icon next to **Value formula**.
+8. In the **Value formula editor**, build the formula from three **Constant** operators, three **Source path** operators and one **Concatenate** operator:
+
+    - **Constant** `SELECT * FROM`, followed by a space
+    - **Source path** `func:table`
+    - **Constant** `LIMIT`, with a space before and after it
+    - **Source path** `func:limit`
+    - **Constant** `OFFSET`, with a space before and after it
+    - **Source path** `func:lastOffset`
+
+    Connect the operators to the inputs of **Concatenate** in this order, and click **Save**.
+    The **Glue** of **Concatenate** stays empty, so the spaces in the constants separate the parts of the query.
+
+    ![Value formula editor with three constants and three source paths connected to Concatenate](sql-query-value-formula.png){ class="bordered" width="50%" }
+
+    The source paths use the project prefix `func` for `https://vocab.eccenca.com/di/functions/param_Jdbc_`.
+    Without this prefix, enter the full IRIs, for example `<https://vocab.eccenca.com/di/functions/param_Jdbc_table>`.
+
+The rule shows the composed query under **Examples of target data**:
+
+![SQL Query mapping rule with the transformed value SELECT * FROM services LIMIT 5 OFFSET 0](sql-query-mapping-rule.png){ class="bordered" width="70%" }
+
+## 4 Transform the table rows
+
+A second transformation turns the rows of the table into RDF and writes them to a Knowledge Graph.
+
+1. Create a **Knowledge Graph** dataset for the target graph:
+
+    - **Label**: `Services Knowledge Graph`
+    - **Graph**: `http://ld.company.org/services-jdbc/`
+
+2. Create a transformation with the input **Services Table (JDBC)** and map the columns of the table.
+    [Lift data from tabular data such as CSV, XSLX or database tables](../lift-data-from-tabular-data-such-as-csv-xslx-or-database-tables/index.md) describes how.
+
+    The next step reads the highest service ID from the property `http://ld.company.org/prod-vocab/id`.
+    Map the column `id` to this property, together with the class `http://ld.company.org/prod-vocab/Service`.
+
+The transformation **Transform Services Table -> RDF** in the project file maps `id`, `ServiceID`, `ServiceName`, `Price` and `Currency`.
+
+## 5 Update the offset
+
+A **SPARQL Update query** sets the offset in the metadata graph to the highest service ID in the Knowledge Graph.
+
+1. Click :eccenca-item-add-artefact: **Create new**, search for `SPARQL Update`, select **SPARQL Update query** and click **Add**.
+2. Enter the **Label** `Update Offset`.
+3. In **SPARQL update query**, enter the following query:
+
+    ```sparql
+    PREFIX meta: <http://ld.company.org/services-jdbc-metadata/>
+    PREFIX table: <http://dataintegration.eccenca.com/tutorial-jdbc/services-table>
+    PREFIX func: <https://vocab.eccenca.com/di/functions/param_Jdbc_>
+    PREFIX prod: <http://ld.company.org/prod-vocab/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    DELETE { GRAPH meta: { table: func:lastOffset ?lastOffset . } }
+    INSERT { GRAPH meta: { table: func:lastOffset ?newOffset . } }
+    WHERE {
+      {
+        SELECT ?lastOffset
+        WHERE { GRAPH meta: { table: func:lastOffset ?lastOffset } }
+      }
+      {
+        SELECT (MAX(xsd:integer(?id)) AS ?newOffset)
+        WHERE {
+          GRAPH <http://ld.company.org/services-jdbc/> {
+            ?service a prod:Service ;
+              prod:id ?id .
+          }
+        }
+      }
+    }
+    ```
+
+    Adjust the IRIs of `meta:`, `table:` and the Knowledge Graph if they differ.
+    `xsd:integer` converts the IDs to numbers, so that `MAX` compares them as numbers and not as text.
+
+4. Click **Create**.
+
+## 6 Build the workflow
+
+The workflow connects the parts.
+The composed SQL query goes into the config port of the Remote SQL endpoint, which replaces the configured source query for this run.
+[Workflows](../workflows/index.md#workflow-reconfiguration) describes the config port.
+
+1. Click :eccenca-item-add-artefact: **Create new**, select **Workflow** and click **Add**.
+2. Enter the **Label** `Incremental Data Ingestion Workflow` and click **Create**.
+3. Drag the items from the list on the left into the workflow editor and connect them from left to right:
+
+    - **Services Metadata Graph** → **Compose SQL Query with Offset and Limit**
+    - **Services Table (JDBC)** → **Transform Services Table -> RDF** → **Services Knowledge Graph** → **Update Offset** → **Services Metadata Graph**
+
+    The second **Services Metadata Graph** is the same dataset again, as the output of **Update Offset**.
+
+4. Click :eccenca-item-moremenu: on **Services Table (JDBC)** and select **Show config port**.
+    The config port appears at the top of the node.
+5. Connect the output of **Compose SQL Query with Offset and Limit** to the config port of **Services Table (JDBC)**.
+6. Click **Save**.
+
+![Workflow from the metadata graph through the SQL composition, the table, the transformation and the Knowledge Graph to the offset update](incremental-load-workflow.png){ class="bordered" }
+
+## 7 Run the workflow
+
+1. In the workflow editor, click :eccenca-item-start: to run the workflow.
+2. Run the workflow again for the next rows.
+
+Each run loads the next five rows and moves the offset.
+With the twelve rows of `services.sql`, the runs load 5, 10 and 12 services, and the offset follows with `5`, `10` and `12`.
+A run after the last row loads nothing new.
+
+To check the state, run this query in :eccenca-application-queries: **Queries**:
 
 ```sparql
-PREFIX service_metadata_graph: <http://di.eccenca.com/project/services/metadata>
-PREFIX jdbc_table_dataset_config: <http://dataintegration.eccenca.com/00e0ed25-e76b-42f2-a37d-22b773431210_IncrementalJDBCdatasetload/8d0e4895-1d45-442f-8fd8-b1459ec3dbde_ServicesTableJDBC>
-PREFIX func: <https://vocab.eccenca.com/di/functions/param_Jdbc_>
-PREFIX prod: <http://ld.company.org/prod-vocab/>
-
-WITH service_metadata_graph:
-DELETE { jdbc_table_dataset_config: func:lastOffset ?lastOffset .}
-INSERT { jdbc_table_dataset_config: func:lastOffset ?newOffset . }
+SELECT (COUNT(DISTINCT ?s) AS ?services) (SAMPLE(?off) AS ?offset)
 WHERE {
-  {
-    SELECT ?lastOffset
-    WHERE {
-      GRAPH service_metadata_graph: {
-        jdbc_table_dataset_config: func:lastOffset ?lastOffset
-      }
-    }
-  }
-  {
-   SELECT (max(?id) as ?newOffset)
-    WHERE{
-      GRAPH <http://ld.company.org/services/> {
-        ?services a prod:Service .
-        ?services prod:id ?id .
-      }
-    }
-  }
+  OPTIONAL { GRAPH <http://ld.company.org/services-jdbc/> { ?s a <http://ld.company.org/prod-vocab/Service> } }
+  OPTIONAL { GRAPH <http://ld.company.org/services-jdbc-metadata/> { ?x <https://vocab.eccenca.com/di/functions/param_Jdbc_lastOffset> ?off } }
 }
 ```
-
-Finally, we can build a Workflow which demonstrates how each step works.
-
-We compose the SQL query based on the OFFSET and LIMIT information in our Metadata Graph.
-This SQL query will be used to configure the sourceQuery of the JDBC endpoint.
-Next, we do a "regular" transformation of data from a JDBC endpoint to RDF.
-As this step was omitted here, feel free to read how this Transformation can be built here: [Lift data from tabular data such as CSV, XSLX or database tables](../../build/lift-data-from-tabular-data-such-as-csv-xslx-or-database-tables/index.md).
-As a final step, we use our SPARQL update query to select the max service ID in our Knowledge Graph and update the RDF Triples in our Metadata Graph accordingly.
-
-![Workflow using config part for incremental data loading](incr-jdbc-complete-wf.png){ class="bordered" }
