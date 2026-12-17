@@ -4,74 +4,101 @@ tags:
     - Security
     - Keycloak
 ---
-# Changing Passwords and Keys
+# Change passwords and keys
 
-This page describes how to change passwords and keys for a new deployment (esp. in the context of a [Single Node Cloud Installation](./../../../installation/scenario-single-node-cloud-installation/index.md)).
+## Introduction
 
-Assuming your instance runs at `https://cmem.example.com/` in a default installation Keycloak is deployed at `https://cmem.example.com/auth` (this may vary depending on your setup).
+The [Docker orchestration](../../docker-orchestration/index.md) of eccenca Corporate Memory ships a Keycloak with default credentials:
 
-This is your starting page:
+- the Keycloak administrator `admin` with the password `admin`, in the realm `master`
+- the Corporate Memory user `admin` with the password `admin`, in the realm `cmem`
+- the client secret of the technical account `cmem-service-account`, which is set in `CMEM_SERVICE_ACCOUNT_CLIENT_SECRET` in the configuration file
 
-![starting-page](22-1-starting-page.png)
+Change all three after a new installation, especially if the deployment is reachable from the public internet.
+The following sections assume that Corporate Memory runs at `https://cmem.example.com`, which makes the Keycloak admin console available at `https://cmem.example.com/auth/admin/`.
 
-## Change credentials of Keycloak admin account
+## Change the password of the Keycloak administrator
 
-To change the admin user's password go to "Administration Console" and login with username/password admin/admin
+1. Open the Keycloak admin console and sign in as `admin`.
+2. In the upper right corner, select `admin`, then **Manage account**.
+   The account console opens in a new browser tab.
 
-In the upper right corner go to "Manage account"
+    ![User menu of the Keycloak admin console](admin-manage-account.png){ class="bordered" width="40%" }
 
-![managing-account](22-1-managing-account.png)
+3. Select **Account security**, then **Signing in**.
+4. In **Basic authentication**, select **Update** next to **My password**.
 
-In the "Account Security" field go to "Signing In"
+    ![Signing in with the Update button for the password](admin-signing-in.png){ class="bordered" width="70%" }
 
-![signing-account](22-1-signing-account.png)
+5. Enter the new password in **New Password** and **Confirm password**, and select **Submit**.
 
-Click on update in "Basic Authentication" to set a new admin password for :
+    ![Update password form](admin-update-password.png){ class="bordered" width="40%" }
 
-![basic-auth](22-1-basic-auth.png)
+6. Select **Back to Security Admin Console** to return to the admin console, or close the tab.
 
-Set a new password.
+No configuration file contains this password, so the change needs no restart.
 
-## Change credentials of cmem-service-account
+## Change the secret of `cmem-service-account`
 
-Make sure the realm `cmem` is selected, go to Clients in left sidebar and edit the `cmem-service-account`:
+Build, cmemc and the Docker orchestration authenticate with the client `cmem-service-account`, so the new secret must be set in the configuration file as well.
 
-![cmem-selection](22-1-cmem-selection.png)
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Clients**, then `cmem-service-account`, then the **Credentials** tab.
+3. Next to **Client Secret**, select **Regenerate**, then **Yes**.
 
-Switch to "Credentials" tab and press "Regenerate Secret" Button.
+    ![Confirmation to regenerate the client secret](service-account-regenerate.png){ class="bordered" width="70%" }
 
-![credentials-tab](22-1-credentials-tab.png)
+4. Copy the new **Client Secret**.
+5. In the configuration file of the Docker orchestration, set it in `CMEM_SERVICE_ACCOUNT_CLIENT_SECRET`:
 
-## Change credentials of user accounts
+    ```bash
+    CMEM_SERVICE_ACCOUNT_CLIENT_SECRET=YourNewSecret
+    ```
 
-In default configuration, there are two users: user and admin. Both are configured with different groups to have different permissions inside eccenca Corporate Memory.
+    The configuration file is the file named in `CONFIGFILE` when calling the make targets, by default `environments/config.env` in the directory of the Docker orchestration.
+    See [Environment files: loading sequence](../../docker-orchestration/index.md#environment-files-loading-sequence).
 
-To change the default passwords, select the `cmem` realm and open Users in the left sidebar:
+6. Restart Corporate Memory with the same configuration file, so that Explore, Build and cmemc use the new secret.
+   The examples on this page use `environments/prod.env`:
 
-![users-lookup](22-1-users-lookup.png)
+    ```bash
+    CONFIGFILE=environments/prod.env make start
+    ```
 
-![user-details](22-1-user-details.png){ width="75%" }
+Until the restart, requests of the technical account fail, because Keycloak no longer accepts the old secret.
+For deployments outside the Docker orchestration, see [Corporate Memory configuration after setting up clients](../index.md#corporate-memory-configuration-after-setting-up-clients).
 
-Then, select "View all users" and choose an account you want to change the password for (we start with admin)
+## Change the password of a user
 
-![view-all-users](22-1-view-all-users.png)
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Users**, then the user, for example `admin`, then the **Credentials** tab.
+3. Select **Reset password**.
+4. Enter the new password in **Password** and **New password confirmation**.
+5. Switch **Temporary** to **Off**.
+6. Select **Save**, then **Reset password**.
 
-Here you can change the password and unselect Temporary. Then press "Reset Password"
+![Set password dialog with Temporary switched off](user-reset-password.png){ class="bordered" width="70%" }
 
-![reset-password](22-1-reset-password.png)
+!!! note
 
-Now proceed with the other account(s).
+    **Temporary** is **On** by default.
+    With a temporary password, the user must choose a new password at the next sign-in, and cmemc cannot sign in with it.
 
-## Persisting
+Repeat these steps for every user with a default password.
 
-!!! warning
+## Keep the changes
 
-    This step is applicable only in case your deployment is based on the [Single Node Cloud Installation](./../../../installation/scenario-single-node-cloud-installation/index.md).
+Keycloak stores all of these changes in its PostgreSQL database.
+`make clean` and the other targets that remove the volumes reset the database to the initial dump in `conf/postgres/docker-entrypoint-initdb.d/keycloak_db.sql`, which contains the default credentials.
+To make the changes part of the initial dump, run the following targets in the directory of the Docker orchestration:
 
-In order to persist this setup go back to your terminal inside the installation directory.
-
-The following make targets will create a database dump, store it in `data/backups/keycloak/latest.sql` and replace the initial database dump `conf/postgres/docker-entrypoint-initdb.d/keycloak_db.sql`.
-
-```shell-session
-make keycloak-backup keycloak-restore
+```bash
+CONFIGFILE=environments/prod.env make backup-keycloak
+BACKUP=latest CONFIGFILE=environments/prod.env make restore-keycloak
 ```
+
+- `backup-keycloak` writes a dump of the Keycloak database to `data/backups/keycloak/` and links it as `latest.sql`.
+- `restore-keycloak` copies the dump selected with `BACKUP` to `conf/postgres/docker-entrypoint-initdb.d/keycloak_db.sql` and recreates the PostgreSQL volume from it.
+  It asks for confirmation before it removes the volume.
+
+Keep the changed `keycloak_db.sql` and the configuration file with the new secret together: a fresh start from this dump needs the matching `CMEM_SERVICE_ACCOUNT_CLIENT_SECRET`.

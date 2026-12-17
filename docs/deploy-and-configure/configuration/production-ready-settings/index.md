@@ -3,152 +3,154 @@ tags:
     - Configuration
     - Security
 ---
-# Production-Ready Settings
+# Production-ready settings
 
-If you plan to deploy eccenca Corporate Memory in a non-trusted environment, you need to take care about some final configuration steps.
+## Introduction
 
-## Restrict Redirect URLs
+Before eccenca Corporate Memory is reachable from a network that is not fully trusted, check the following settings.
+The [Docker orchestration](../docker-orchestration/index.md) of 26.3 already sets restrictive defaults for several of them.
+The following sections say which defaults apply and what remains to be changed.
 
-As stated in the [Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html#unspecific-redirect-uris_server_administration_guide):
+Change the default passwords and keys first, see [Change passwords and keys](../keycloak/change-passwords-and-keys/index.md).
+
+## Run Corporate Memory over HTTPS
+
+Run a deployment that is reachable from outside over HTTPS, see the HTTPS configuration of the [Docker orchestration](../docker-orchestration/index.md).
+
+Over HTTPS, Explore and Keycloak set the `secure` flag on their session cookies, so that browsers send them over encrypted connections only.
+Build sets it if `DATAINTEGRATION_SECURE_COOKIE` is `true`, which the HTTPS templates of the Docker orchestration do.
+
+## Restrict the redirect URIs
+
+Keycloak sends a user back to Corporate Memory only to the redirect URIs registered for the client.
+As the [Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html#unspecific-redirect-uris_server_administration_guide) states:
 
 > Make your registered redirect URIs as specific as possible. Registering vague redirect URIs for Authorization Code Flows may allow malicious clients to impersonate another client with broader access.
 
-Corporate Memory uses the `cmem` client to authenticate against Keycloak, so adjust the **Valid Redirect URIs** and **Valid Logout Redirect URIs** fields for this client.
+The `cmem` client of the Docker orchestration registers one relative redirect URI per component.
+Keycloak resolves them against the **Root URL** of the client.
+When the Docker orchestration starts with a new Keycloak database, it sets the **Root URL** and the **Valid post logout redirect URIs** of the shipped clients to `DEPLOY_BASE_URL`.
+A new deployment needs no change here.
 
-Select`cmem` realm, then **Clients** → `cmem` and enter your deploy URL, e.g., `https://cmem.example.net/*`.
-As valid-logout-redirect-uri we suggest the base basic URL of your deployment. e.g. `https://cmem.example.net/`.
-Once you restrict these URLs in Keycloak you might see error messages in your keycloak log indicating that those redirect uri's are not valid.
-Please update the settings accordingly.
+Check the settings of the client in the following cases:
 
-For fine granular set the Root URL to you base like `https://cmem.example.net` . Then add these to the clients, depending on the purpose:
+- Corporate Memory uses a Keycloak outside the Docker orchestration.
+- The URL of an existing deployment changes, for example from `http` to `https` or to another host.
+  The Keycloak database keeps the previous URL.
 
-- For Explore: `/dataplatform/login/oauth2/code/keycloak`
-- For Build: `/dataintegration/login`
-- For Marketplace: `/marketplace/auth/callback`
-- For Graph Insights: `/graphinsights/login/oauth2/code/keycloak`
+To check and set them:
 
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Clients**, then `cmem`.
+3. On the **Settings** tab, in **Access settings**, set the following fields:
 
-![Keycloak: Client Settings: Valid Redirect URLs](23-1-keycloak-client-settings.png)
+    - **Root URL**: the URL of the deployment, for example `https://cmem.example.com`
+    - **Valid redirect URIs**: the paths of the components in use, and no wildcards:
+        - Explore: `/dataplatform/login/oauth2/code/keycloak`
+        - Build: `/dataintegration/login`
+        - Marketplace: `/marketplace/auth/callback`
+        - Graph Insights: `/graphinsights/login/oauth2/code/keycloak`
+    - **Valid post logout redirect URIs**: `+`, which allows the valid redirect URIs, and the URL of the deployment
 
-### Explore backend valid post redirect settings
+4. Select **Save**.
 
-For the Explore backend, set this in `application.yml` or as environment variable
+![Access settings of the cmem client](client-access-settings.png){ class="bordered" width="70%" }
+
+If the **Root URL** does not match the URL in the browser, including `http` or `https`, Keycloak refuses the sign-in with "Invalid parameter: redirect_uri".
+
+The clients `marketplace` and `graph-insights` have a **Root URL** as well.
+Check it in the same way if Marketplace or Graph Insights use their own client.
+
+## Logout redirect of Explore and Build
+
+After a sign-out, Explore and Build send the user to the URL of the deployment.
+Keycloak accepts this redirect only if it is listed in **Valid post logout redirect URIs** of the client, as described in [Restrict the redirect URIs](#restrict-the-redirect-uris).
+
+The Docker orchestration derives the logout settings from `DEPLOY_BASE_URL`, so they need no change:
+
+- Explore: `DEPLOY_POST_LOGOUT_REDIRECT_URI`, which sets `deploy.post-logout-redirect-uri`
+- Build: `OAUTH_LOGOUT_URL` and `OAUTH_LOGOUT_REDIRECT_URL`, which set `oauth.endSessionUrl` and `oauth.logoutRedirectUrl` in `dataintegration.conf`
+
+Outside the Docker orchestration, set these properties in the configuration of Explore and Build:
 
 ```yaml
-deploy.post-logout-redirect-uri: "${DEPLOY_BASE_URL}"
+deploy.post-logout-redirect-uri: "https://cmem.example.com"
 ```
-
-```bash
-DEPLOY_POST_LOGOUT_REDIRECT_URI=${DEPLOY_BASE_URL}
-```
-
-### Build valid post redirect settings
-
-For Build, set this in `dataintegration.conf`.
-The following parameter are relevant that for:
-
-- The first (```endSessionUrl```) is the keycloak logout url, like ```KEYCLOAK_URL/auth/realms/cmem/protocol/openid-connect/logout```
-- Number two (```logoutRedirectUrl```) sets the URL where the redirect should happen to, after a successful logout.
-- And the last (```idToken```) is required now and always default to ```true```.
-
-This is part of the OIDC flow.
 
 ```conf
-oauth.endSessionUrl = ${OAUTH_LOGOUT_URL}
-oauth.logoutRedirectUrl = ${OAUTH_LOGOUT_REDIRECT_URL}
+oauth.endSessionUrl = "https://cmem.example.com/auth/realms/cmem/protocol/openid-connect/logout"
+oauth.logoutRedirectUrl = "https://cmem.example.com"
 oauth.idToken = true
 ```
 
-## Password Policies
+## Require HTTPS in Keycloak
 
-If you create users in Keycloak, make sure these users have strong passwords.
-To enforce this, setting up [password policies](https://www.keycloak.org/docs/latest/server_admin/index.html#_password-policies) can help.
+Keycloak can refuse every request that does not use HTTPS.
+In the shipped configuration, the realm `cmem` accepts HTTP.
 
-## Cookie Settings
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Realm settings**, then the **General** tab.
+3. Set **Require SSL** to `All requests` and select **Save**.
 
-### Keycloak
+![Require SSL with its options](realm-require-ssl.png){ class="bordered" width="70%" }
 
-In Keycloak you should enforce the secure flag for Keycloak cookies.
-Select `cmem` realm, then **Realm settings** → **General** and change **Require SSL** to `All requests`.
-If you are running Corporate Memory without SSL for testing, you will no longer be able to login after this step.
+!!! warning
 
-Once this is done, make sure Explore backend and Build use `HTTPS` to connect to Keycloak.
-See the usage of `DATAPLATFORM_AUTH_URL`, `OAUTH_AUTHORIZATION_URL` and `OAUTH_TOKEN_URL`.
+    With `All requests`, Keycloak answers every HTTP request with "HTTPS required".
+    Browser sign-in and cmemc then stop working on a deployment that runs over HTTP.
+    Set it only on a deployment that runs over HTTPS.
 
-![Keycloak: Client Settings](23-1-keycloak-realm-settings.png)
+## Password policies
 
-### Explore backend
+Keycloak can enforce strong passwords for the users it manages, for example a minimum length.
 
-For the Explore backend, you can uncomment these cookie setting in `application.yml`.
+1. In the Keycloak admin console, select **Manage realms**, then `cmem`.
+2. Select **Authentication**, then the **Policies** tab and **Password policy**.
+3. Select **Add policy** and choose a policy, for example **Minimum Length**.
+4. Set its value, for example `12`, and select **Save**.
 
-```yaml
-## This is important to set flags for DP session cookies
-server.servlet.session.cookie.same-site: Strict
+Keycloak then refuses new passwords that do not meet the policy, for example with "Invalid password: minimum length 12.".
 
-# If this is enabled it only allows usage of cookies if TLS connection are available
-server.servlet.session.cookie.secure: true
-```
+For the available policies, see [Password policies](https://www.keycloak.org/docs/latest/server_admin/index.html#_password-policies) in the Keycloak documentation.
 
-### Build
+## Cookie settings
 
-Similar to the Explore backend, you can also set cookie settings for Build inside `productions.conf` for `docker compose` deployments or in `dataintegration.conf` in helm deployments
+Over HTTPS, the session cookies of Corporate Memory have the following attributes:
 
-```yaml
-# sets "secure" flag in PLAY_SESSION cookie
-# https://www.playframework.com/documentation/2.8.x/SettingsSession
-play.http.session.secure = ${DATAINTEGRATION_SECURE_COOKIE}
-```
+| Cookie | Set by | `Secure` | `SameSite` |
+| --- | --- | --- | --- |
+| `SESSION` | Explore | always over HTTPS | `Lax` |
+| `PLAY_SESSION` | Build | if `DATAINTEGRATION_SECURE_COOKIE` is `true` | `Lax` |
+| `KEYCLOAK_SESSION`, `KEYCLOAK_IDENTITY` and further | Keycloak | always over HTTPS | `None` |
 
-In the [Play documentation](https://www.playframework.com/documentation/2.8.x/SettingsSession), you can find further information, i.e. also setting `sameSite = "lax"`or `strict`. By default Build sets this to `lax`
+In the Docker orchestration, `DATAINTEGRATION_SECURE_COOKIE` is `false` by default and `true` in the HTTPS templates.
+Set it to `true` in the configuration file of every deployment that runs over HTTPS.
+For the session settings of Build, see [Session configuration](https://www.playframework.com/documentation/2.8.x/SettingsSession) in the Play documentation.
 
-## CORS Settings
+## CORS settings
 
-### Explore backend
+Cross-origin resource sharing (CORS) controls which other websites may send requests to Corporate Memory from a browser.
+In the Docker orchestration, Explore and Build accept such requests from the URL of the deployment only (`DEPLOY_BASE_URL`).
 
-The Explore backend uses `http.cors.allowedOrigins *` as the default setting.
-It is recommended to set custom values for the following headers:
+To allow a browser application on another domain, change the following files of the Docker orchestration, then restart the containers of Explore and Build:
 
-- `Access-Control-Allow-Origin`:  specifies which domains can access a site's resources. For example, if ABC Corp. has domains `ABC.com` and `XYZ.com`, then its developers can use this header to securely grant `XYZ.com` access to ABC.com's resources.
-- `Access-Control-Allow-Methods`: specifies which HTTP request methods (`GET`, `PUT`, `DELETE`, etc.) can be used to access resources. This header lets developers further enhance security by specifying what methods are valid when XYZ accesses ABC's resources.
+- Explore accepts a list of origins in `http.cors.allowedOrigins` in `conf/explore/application.yml`, see [Cross-origin resource sharing (CORS)](../explore/dataplatform/application-full.md#cross-origin-resource-sharing-cors).
+  Add the origin to the list:
 
-Detailed configuration options can be found [here](../explore/dataplatform/index.md).
+    ```yaml
+    http:
+      cors:
+        allowedOrigins:
+          - "${DEPLOY_BASE_URL}"
+          - "https://app.example.com"
+    ```
 
-This is an example section from the Explore backend `application.yml`:
+- Build accepts one origin only, in `cors.config.allowOrigins` in `conf/dataintegration/dataintegration.conf`.
+  Replace `${DEPLOY_BASE_URL}` with the origin of the application.
+  The web interface of Build keeps working, because it runs on the URL of the deployment and needs no CORS:
 
-```yaml
-## Cross-Origin Resource Sharing (CORS) settings
-http:
-  cors:
-    allowedOrigins:
-      - "https://cmem.example.net"
-    allowedMethods:
-      - "OPTIONS"
-      - "HEAD"
-      - "GET"
-      - "POST"
-      - "PUT"
-      - "DELETE"
-      - "PATCH"
-```
+    ```conf
+    cors.config.allowOrigins = "https://app.example.com"
+    ```
 
-### Build
-
-Build uses `cors.config.allowOrigins *` as the default setting.
-It is recommended to set custom values for the `Access-Control-Allow-Origin` header.
-It specifies which domains can access a site's resources.
-For example, if ABC Corp. has the domains `ABC.com` and `XYZ.com`, you can use this header to securely grant `XYZ.com` access to `ABC.com`'s resources.
-Detailed configuration options can be found [here](./../dataintegration/index.md).
-
-This is an example section from `dataintegration.conf`:
-
-```text
-## Cross-Origin Resource Sharing (CORS) settings
-# CORS configuration ###
-cors.enabled = true
-# List of domains that are allowed to do requests.
-# Wildcard '*' means "All domains".
-cors.config.allowOrigins = "*"
-# Support cookies, auth etc. for the configured domain under allowOrigins.
-# If set to true, allowOrigins must not have '*' configured.
-cors.config.allowCredentials = false
-```
+Do not use `*`, which allows every website.
