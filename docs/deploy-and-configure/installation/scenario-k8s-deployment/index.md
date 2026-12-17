@@ -374,7 +374,7 @@ marketplace:
 #### (Optional) Graph Insights
 
 Setting up Graph Insights in Kubernetes deployment done with helm is described in our
-[documentation for Graph Insights](../../../deploy-and-configure/configuration/graphinsights/index.md#b-enable-in-helm-deployment).
+[documentation for Graph Insights](../../../deploy-and-configure/configuration/graphinsights/index.md#kubernetes).
 
 #### (Optional) Marketplace
 
