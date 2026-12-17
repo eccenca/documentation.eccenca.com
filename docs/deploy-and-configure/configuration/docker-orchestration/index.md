@@ -57,8 +57,6 @@ The defaults are the ones of `environments/default.env`; the templates set some 
 
 ### Secrets
 
-`config.env` marks these variables as mandatory.
-The HTTPS templates do not contain `MARKETPLACE_SESSION_SECRET`; add it there.
 Set `DATAINTEGRATION_PLAY_HTTP_SECRET`, `DATAINTEGRATION_PASSWORD_CRYPT_KEY` and `MARKETPLACE_SESSION_SECRET` to newly generated values.
 
 Keep the value of `CMEM_SERVICE_ACCOUNT_CLIENT_SECRET` from the template for the first start.
