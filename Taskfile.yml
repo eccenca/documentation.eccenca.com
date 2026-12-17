@@ -393,6 +393,71 @@ tasks:
     vars:
       REFERENCE_DIR: docs/develop/cmem-client-api/api-reference
 
+  update:explore-configuration:
+    desc: re-generate the Explore backend configuration reference (needs glab)
+    summary: |
+      Copies the configuration reference of the Explore backend out of the
+      artifacts of a `build_explore` job on gitlab.eccenca.com into
+      docs/deploy-and-configure/configuration/explore/dataplatform/, keeps the
+      front matter each page carries, writes the "do not change it manually"
+      marker and formats the result with rumdl.
+
+      Name the job by its id or by any of its URLs:
+
+        task update:explore-configuration JOB=337598
+        task update:explore-configuration JOB=https://gitlab.eccenca.com/elds/explore/-/jobs/337598/artifacts/browse/
+
+      Find it under the release tag in elds/explore: the tag's pipeline, stage
+      `build`, job `build_explore`. The pipeline around it is often red, because
+      the end-to-end tests are flaky; that does not matter as long as
+      `build_explore` itself is green. This is also why the job is named
+      explicitly - GitLab serves artifacts by ref only for a fully green
+      pipeline. Artifacts of the newest job of a ref are kept, older ones
+      expire after two weeks.
+
+      Needs the GitLab CLI, authenticated against gitlab.eccenca.com:
+
+        brew install glab
+        glab auth login --hostname gitlab.eccenca.com
+
+      No GitLab token is read by this repository; glab carries the credentials.
+
+      These pages are generated. A hand edit in them is reverted by the next
+      run, by design - the task prints `git diff --stat` so that is visible
+      before anything is committed. When rumdl still reports an issue
+      afterwards, the task fails: fix it in the configdoc templates of
+      elds/explore (backend/src/webapp/src/main/resources/configdoc/), never in
+      the Markdown here.
+    deps:
+      - install
+    # A precondition rather than `requires: vars: [JOB]`: that reports the
+    # missing variable but cannot say what to put in it.
+    preconditions:
+      - sh: '[ -n "{{.JOB}}" ]'
+        msg: |
+          JOB is not set. Name the `build_explore` job whose artifacts to copy,
+          by its id or by any of its URLs:
+
+            task update:explore-configuration JOB=337598
+            task update:explore-configuration JOB=https://gitlab.eccenca.com/elds/explore/-/jobs/337598
+
+          Any URL carrying /jobs/<id> works, the artifact browser's included.
+
+          Find the job in https://gitlab.eccenca.com/elds/explore under the
+          release tag: the tag's pipeline, stage `build`, job `build_explore`.
+          A red pipeline around a green `build_explore` is fine.
+
+          Full description: task --summary update:explore-configuration
+      - sh: command -v glab
+        msg: "glab is not installed - see https://gitlab.com/gitlab-org/cli (e.g. brew install glab)"
+    cmds:
+      # `defer` so the diff is printed even when the rumdl check fails the task:
+      # the files have been written by then and the diff is what explains why.
+      - defer: git diff --stat -- {{.TARGET_DIR}}
+      - poetry run dec-tool update-explore-configuration --job '{{.JOB}}'
+    vars:
+      TARGET_DIR: docs/deploy-and-configure/configuration/explore/dataplatform
+
   update:shape-reference:
     desc: re-generates the shape and datatype references (needs local CO)
     summary: >

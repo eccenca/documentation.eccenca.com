@@ -13,6 +13,7 @@ from tools.pdf_normalize import pdf_normalize
 from tools.pdf_preflight import pdf_preflight
 from tools.publish import publish
 from tools.update_di_reference import update_di_reference
+from tools.update_explore_configuration import update_explore_configuration
 from tools.update_icons import update_icons
 from tools.update_integrations import update_integrations
 from tools.update_try_results import update_try_results
@@ -33,5 +34,6 @@ cli.add_command(pdf_preflight)
 cli.add_command(publish)
 cli.add_command(update_icons)
 cli.add_command(update_di_reference)
+cli.add_command(update_explore_configuration)
 cli.add_command(update_integrations)
 cli.add_command(update_try_results)

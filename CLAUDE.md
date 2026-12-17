@@ -36,7 +36,7 @@ They do no git work: no branch, no staging, no commit, no push. Committing is th
 `graph-insights` files synced from upstream (see `repo-conventions.md`). Check before editing anything:
 
 ```bash
-head -5 <file> | grep -i "generated"
+grep -liE "DO NOT CHANGE IT MANUALLY|Auto-Generated\. Do not edit directly" <file>
 ```
 
 A finding in a generated file becomes a report for a ticket against the generator, never an edit to the
