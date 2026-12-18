@@ -126,7 +126,7 @@ Back in the Build project, create a dataset for the metadata graph:
 2. Fill in the form and click **Create**:
 
     - **Label**: `Services Metadata Graph`
-    - **Graph**: `http://ld.company.org/services-jdbc-metadata/`
+    - **Graph**: `http://ld.company.org/services-jdbc-metadata/`, confirmed with **Custom entry**
 
 ## 3 Compose the SQL query
 
@@ -177,7 +177,7 @@ A second transformation turns the rows of the table into RDF and writes them to 
 1. Create a **Knowledge Graph** dataset for the target graph:
 
     - **Label**: `Services Knowledge Graph`
-    - **Graph**: `http://ld.company.org/services-jdbc/`
+    - **Graph**: `http://ld.company.org/services-jdbc/`, confirmed with **Custom entry**
 
 2. Create a transformation with the input **Services Table (JDBC)** and map the columns of the table.
     [Lift data from tabular data such as CSV, XSLX or database tables](../lift-data-from-tabular-data-such-as-csv-xslx-or-database-tables/index.md) describes how.
