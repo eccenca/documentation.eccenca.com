@@ -7,154 +7,178 @@ tags:
 
 ## Introduction
 
-This tutorial demonstrates how you can build a Knowledge Graph based on input data from a Web API.
-The tutorial is based on the [GitHub API (v3)](https://developer.github.com/v3/), which we will use to fetch repository data of a certain organization and create a Knowledge Graph from the response.
-
-!!! Abstract
-
-    The complete tutorial is available as a [project file](tutorial-webapi.project.zip). You can import this project:
-
-    - by using the [web interface](../introduction-to-the-user-interface/index.md) (Create → Project → Import project file) or
-    - by using the [command line interface](../../automate/cmemc-command-line-interface/index.md)
-
-    ``` shell-session
-    cmemc -c my-cmem project import tutorial-webapi.project.zip web-api
-    ```
-
-In order to get familiar with the API, simply fetch an example response with this command:
+This tutorial builds a Knowledge Graph from the response of a Web API, with eccenca Corporate Memory.
+It uses the [GitHub REST API](https://docs.github.com/en/rest) and requests the repositories of the GitHub organization `vocol`:
 
 ``` shell-session
 curl https://api.github.com/orgs/vocol/repos
 ```
 
-The HTTP Get request retrieves all repositories of a GitHub organization named vocol.
-
-The JSON response includes the data for all repositories (**mobivoc**, **vocol**, ...). You can also download the response file here: [repos.json](repos.json).
+The response is a JSON array with one object per repository:
 
 ``` json
 [
     {
-        ...
-        "id": 22646219,
-        "name": "mobivoc",
-        ...
-    },
-    {
-        ...
         "id": 22646629,
         "name": "vocol",
-        ...
+        "description": "An integrated environment to support collaborative ontology / vocabulary development in distributed settings ",
+        "created_at": "2014-08-05T14:28:37Z",
+        "language": "JavaScript",
+        …
     },
-    {
-        ...
-        "id": 30964669,
-        "name": "scor",
-        ...
-    },
-    ...
+    …
 ]
 ```
 
-<!-- TODO: Changes required to adapt to workflow first:
-## a) Create a Build Project
+A workflow sends the request, writes the response to a JSON dataset, transforms each repository into a resource of the class `doap:Project` and writes the result to a Knowledge Graph.
+[repos.json](repos.json) is a saved copy of the response.
 
-…
+!!! abstract
 
-## b) Create a Workflow
+    The complete tutorial is available as a [project file](tutorial-webapi.project.zip).
+    Import it
 
-…
--->
+    - by using the web interface (:eccenca-item-add-artefact: **Create new** → **Project** → **Import project file**) or
+    - by using the [command line interface](../../automate/cmemc-command-line-interface/index.md):
 
-## 1 Register a Web API
+        ``` shell-session
+        cmemc -c my-cmem project import tutorial-webapi.project.zip tutorial-webapi
+        ```
 
-<!--TODO: update image: Execute REST requests -->
+## Prerequisites
 
-1. Click the **Create** button (top right) in the data integration workspace and select the type **REST request**.
+- Corporate Memory can reach `https://api.github.com`.
+- A Build project for the tutorial.
 
-    ![Create new REST request task](create-new-task-rest.png)
+GitHub limits the number of requests without authentication per hour.
+[Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) describes the limits.
 
-2. Define a **Label, Description** and the **URL** of the Web API. Example input: `https://api.github.com/orgs/vocol/repos`.
+## 1 Request the Web API
 
-    ![REST request task configuration](create-new-task-rest-config.png)
+An **Execute REST requests** task sends the request to the Web API.
 
-## 2 Create a JSON parser
+1. In the project, click :eccenca-item-add-artefact: **Create new**.
+2. In the **Create new item** dialog, search for `REST`, select **Execute REST requests** and click **Add**.
 
-As we are only interested in the _HTTP Message Body_ which holds the JSON repository data, we first have to parse the _body_ from the entire HTTP response.
+    ![Create new item dialog with the search term REST and Execute REST requests selected](create-rest-request.png){ class="bordered" width="70%" }
 
-1. Click the **Create** button (top right) in the data integration workspace and select the type **Parse JSON.**
+3. Fill in the form:
 
-    ![Parse JSON task](create-new-task-parse-json.png)
+    - **Label**: `GitHub Repositories Request`
+    - **URL**: `https://api.github.com/orgs/vocol/repos`
 
-2. Define a **Label**, a **Description**, and the **Input path.** All other fields can keep the default settings. The default input path is always: `<http://silkframework.org/vocab/taskSpec/RestTaskResult/responseBody>`
+    **Method** keeps the value `GET`.
 
-    ![Parse JSON task configuration](extract-from-api-parse-json-config.png)
+    ![Execute REST requests form with the URL of the GitHub API and the method GET](rest-request-url.png){ class="bordered" width="70%" }
 
-## 3 Create a JSON Dataset
+4. Switch on **Output result as file**.
+    The task then writes the response to the file of the dataset that follows it in the workflow.
 
-To create a JSON-to-RDF-mapping within eccenca Corporate Memory, we have to first register an example response from the API (repos.json). Based on the schema of the response, we can then define step-by-step the mappings, which are used to build the Knowledge Graph.
+    ![Output result as file switched on](rest-request-output-result-as-file.png){ class="bordered" width="70%" }
 
-1. Click the **Create** button (top right) in the data integration workspace and select the type **JSON**.
+5. Click **Create**.
 
-    ![Create JSON dataset](create-new-json-dataset.png){ width="71%" }
+## 2 Create the JSON dataset
 
-2. Upload the JSON file [repos.json](repos.json) (API response) as a Dataset into Corporate Memory.
+The JSON dataset holds the response of the request.
+The transformation reads the repositories from it.
 
-    ![Create JSON dataset, upload data](create-new-json-dataset-upload.png)
+1. Click :eccenca-item-add-artefact: **Create new**, search for `JSON`, select **JSON** and click **Add**.
+2. Enter the **Label** `Repos JSON`.
+3. Under **FILE**, select **Upload new file** and upload [repos.json](repos.json).
+    The uploaded file gives the mapping editor the structure of the response.
+    Each run of the workflow replaces its content with the current response.
+4. Click **Create**.
 
-## 4 Create a Knowledge Graph
+## 3 Create the Knowledge Graph dataset
 
-The Knowledge Graph will be used to integrate all data coming from one or more APIs. The Knowledge Graph receives RDF triples from the defined Transformations for each API.
+The Knowledge Graph dataset writes the result to a graph.
 
-1. Click the Create button (top right) in the data integration workspace and select the type **Knowledge Graph**.
+1. Click :eccenca-item-add-artefact: **Create new**, search for `Knowledge Graph`, select **Knowledge Graph** and click **Add**.
+2. Fill in the form:
 
-    ![Create Knowledge Graph dataset](create-new-kg-dataset.png)
+    - **Label**: `Repository Knowledge Graph`
+    - **Graph**: `http://ld.company.org/repository-data/`, confirmed with **Custom entry**
 
-2. Provide the Knowledge Graph with a **Label** and **Description**, as well as the following (example) **Graph** URI: `http://ld.company.org/repository-data/`
+    ![Graph field with the entered graph IRI and the option Custom entry](knowledge-graph-custom-entry.png){ class="bordered" width="70%" }
 
-    ![Create Knowledge Graph configuration](create-new-kg-dataset-config.png)
+    Without **Custom entry**, the field stays empty, and the workflow fails with the message that no graph is specified.
 
-## 5 Create a Transformation
+3. Click **Create**.
 
-In order to transform the input data from the API, in our example structured in JSON, we have to define a mapping to create RDF triples which are then written to the Knowledge Graph.
+## 4 Map the repositories
 
-1. Click the Create button (top right) in the data integration workspace and select the type **Transform**.
+The transformation turns each object of the JSON array into a resource of the class `doap:Project` from the [DOAP vocabulary](https://github.com/ewilderj/doap).
 
-    ![Create a transformation](extract-from-api-create-transformation.png)
+1. Click :eccenca-item-add-artefact: **Create new**, select **Transform** and click **Add**.
+2. Fill in the form and click **Create**:
 
-2. Provide the Transformation with a **Label** and **Description**, configure the **Input Dataset** (Repos.json) and the **Output Dataset** (Repository Knowledge Graph).
+    - **Label**: `Transform JSON Response`
+    - **Input**: **Repos JSON**
+    - **Output**: **Repository Knowledge Graph**
 
-    ![Transformation task configuration](extract-from-api-create-transformation-config.png)
+3. In the **Mapping editor**, click the root mapping at the top to expand it, and click **Edit**.
+4. Fill in the root mapping and click **Save**:
 
-3. Click the **Mapping Editor** button in the previously defined Transformation.
+    - **Target entity type**: `http://usefulinc.com/ns/doap#Project`, confirmed with **Create option**
+    - **URI pattern**: click **Create custom pattern** and enter `http://ld.company.org/repository/{id}`
+    - **Mapping label**: `Repository`
 
-    ![Open the transformation](extract-from-api-tf-open.png)
+    **Cardinality** keeps the value **Multiple entities are allowed**, because the response contains several repositories.
 
-4. In the following screenshots, we provide an example mapping for the data received by the GitHub API. For more complex mappings, we recommend the Tutorial [Lift data from JSON and XML sources](../lift-data-from-json-and-xml-sources/index.md).
+5. Click **Add mapping** and select **Add value mapping**.
+6. Fill in the value mapping and click **Save**:
 
-    ![Mapping rule example](extract-from-api-tf-rule-1.png)
+    - **Target property**: `http://usefulinc.com/ns/doap#name`, confirmed with **Create option**
+    - **Value path**: `name`
+    - **Mapping label**: `name`
 
-    ![Mapping rule example](extract-from-api-tf-rule-2.png)
+7. Repeat the last two steps for the other values:
 
-## 6 Create a Workflow
+    | Target property | Value path | Mapping label |
+    | --- | --- | --- |
+    | `http://usefulinc.com/ns/doap#description` | `description` | `description` |
+    | `http://usefulinc.com/ns/doap#programming-language` | `language` | `programming language` |
+    | `http://usefulinc.com/ns/doap#created` | `created_at` | `created` |
 
-To build a workflow that combines all the elements we previously built, we now define a workflow for (1) requesting the data from the GitHub API, (2) parsing the HTTP response we receive, (3) transforming the JSON data into RDF triples and finally (4) writing the RDF triples into the Knowledge Graph.
+![Mapping editor with the root mapping Repository and four value mappings](repository-mapping-rules.png){ class="bordered" width="70%" }
 
-1. Click the **Create** button (top right) in the data integration workspace and select the type **Workflow**.
+[Lift data from JSON and XML sources](../lift-data-from-json-and-xml-sources/index.md) describes more complex mappings, for example of nested objects.
 
-    ![Create a workflow](extract-from-api-create-wf.png)
+## 5 Build the workflow
 
-2. Provide the Transformation with a **Label** and a **Description**.
+1. Click :eccenca-item-add-artefact: **Create new**, select **Workflow** and click **Add**.
+2. Enter the **Label** `Repository Workflow` and click **Create**.
+3. Drag the items from the list on the left into the workflow editor and connect them from left to right:
 
-    ![Workflow configuration](extract-from-api-wf-config.png)
+    **GitHub Repositories Request** → **Repos JSON** → **Transform JSON Response** → **Repository Knowledge Graph**
 
-3. Click the **Workflow Editor** button in the menu of the created workflow.
+4. Click **Save**.
 
-    ![Workflow details view](extract-from-api-wf-created.png)
+## 6 Run the workflow
 
-4. Drag and drop the different items into the Workflow Editor and combine them with one another (see example screenshot). **Save** the workflow, and press the **run symbol** to execute the workflow.
+In the workflow editor, click :eccenca-item-start: to run the workflow.
 
-    ![Workflow modeling view](extract-from-api-wf-modelling.png)
+Each node shows its result after the run.
+The request returns 15 repositories, and the transformation writes 15 entities to the Knowledge Graph:
 
-5. Validate the result by clicking on the **Workflow** **Report** tab and see the result of your execution. In this example, 15x repositories were found from the GitHub API request.
+![Workflow from the REST request through the JSON dataset and the transformation to the Knowledge Graph, after a run with 15 entities](repository-workflow.png){ class="bordered" }
 
-    ![Workflow execution report](extract-from-api-wf-report.png)
+The number of repositories follows the GitHub organization and can change.
+
+To check the result, run this query in :eccenca-application-queries: **Queries**:
+
+```sparql
+PREFIX doap: <http://usefulinc.com/ns/doap#>
+
+SELECT ?repository ?name ?language ?created
+WHERE {
+  GRAPH <http://ld.company.org/repository-data/> {
+    ?repository a doap:Project ;
+      doap:name ?name .
+    OPTIONAL { ?repository doap:programming-language ?language }
+    OPTIONAL { ?repository doap:created ?created }
+  }
+}
+ORDER BY ?name
+```
