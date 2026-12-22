@@ -18,18 +18,59 @@ Configurations are identified by the section identifier in the
 config file. Each configuration represent a Corporate Memory deployment
 with its specific access method as well as credentials.
 
-A minimal configuration which uses client credentials has the following
-entries:
+How a configuration authenticates is the OAUTH_GRANT_TYPE of its section.
+Which one to use depends on who runs the command.
+
+For your own account, log in through the browser of your machine. This
+needs no credential in the configuration file, and the `auth login`
+command stores the session:
 
 
 [example.org]
+CMEM_BASE_URI=https://cmem.example.org/
+OAUTH_GRANT_TYPE=authorization_code
+OAUTH_USER=your.name@example.org
+
+On a machine without a browser, a remote shell for example, log in on
+another device with `auth login --device`:
+
+
+[example.org-remote]
+CMEM_BASE_URI=https://cmem.example.org/
+OAUTH_GRANT_TYPE=device_code
+OAUTH_USER=your.name@example.org
+
+For automation, which has nobody to log in, use a service account:
+
+
+[example.org-automation]
 CMEM_BASE_URI=https://cmem.example.org/
 OAUTH_GRANT_TYPE=client_credentials
 OAUTH_CLIENT_ID=cmem-service-account
 OAUTH_CLIENT_SECRET=my-secret-account-pass
 
-Note that OAUTH_GRANT_TYPE can be either client_credentials, password or
-prefetched_token.
+A token which was fetched elsewhere can be used as it is, which is what a
+pipeline step does when an earlier step obtained it:
+
+
+[example.org-prefetched]
+CMEM_BASE_URI=https://cmem.example.org/
+OAUTH_GRANT_TYPE=prefetched_token
+OAUTH_ACCESS_TOKEN=my-token
+
+OAUTH_GRANT_TYPE=password, which puts your own password into the
+configuration, is deprecated in favour of authorization_code and will be
+removed in 27.2.0.
+
+Note that OAUTH_CLIENT_ID defaults to `cmemc` for the grants which log a
+person in (`authorization_code`, `device_code` and `password`), since those
+need a client which accepts a user login, and to `cmem-service-account` for
+`client_credentials`, which authenticates with a secret.
+
+The interactive grants also require OAUTH_USER. It selects the stored
+session of the connection and is compared with the account which actually
+logs in: a login as somebody else is refused rather than stored under the
+configured name.
 
 In addition to that, the following config parameters can be used as well:
 
@@ -38,7 +79,7 @@ SSL_VERIFY=False    - for ignoring certificate issues (not recommended)
 DP_API_ENDPOINT=URL - to point to a non-standard Explore backend (DataPlatform) location
 DI_API_ENDPOINT=URL - to point to a non-standard Build (DataIntegration) location
 OAUTH_TOKEN_URI=URL - to point to an external IdentityProvider location
-OAUTH_USER=username - only if OAUTH_GRANT_TYPE=password
+OAUTH_USER=username - the account; required for authorization_code and device_code
 OAUTH_PASSWORD=password - only if OAUTH_GRANT_TYPE=password
 OAUTH_ACCESS_TOKEN=token - only if OAUTH_GRANT_TYPE=prefetched_token
 
@@ -49,6 +90,10 @@ OAUTH_ACCESS_TOKEN_PROCESS to set up an external executable.
 
 OAUTH_CLIENT_SECRET_PROCESS=/path/to/getpass.sh
 OAUTH_PASSWORD_PROCESS=["getpass.sh", "parameter1", "parameter2"]
+
+The interactive grants use none of these, since they have no credential to
+fetch: the login happens in the browser and the session is stored on this
+machine.
 
 The credential executable can use the cmemc environment for fetching the
 credential (e.g. CMEM_BASE_URI and OAUTH_USER).
@@ -163,7 +208,7 @@ eval $(cmemc -c my config eval)
 
 
 !!! warning
-    Please be aware that credential details are shown in cleartext with this command.
+    Please be aware that credential details are shown in cleartext with this command. A connection which logs in interactively (`OAUTH_GRANT_TYPE=authorization_code` or `device_code`) has no credential to export, since its session is stored on this machine.
 
 
 

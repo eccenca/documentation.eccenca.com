@@ -45,6 +45,14 @@ issued it.
 token on creation, so the default is never what a caller sees.
 - [**jwt**](#cmem_client.models.token.KeycloakToken.jwt) (<code>dict</code>) – Claims of the decoded token. The signature is not verified here, because
 the token comes straight from the token endpoint over TLS.
+- [**refresh_token**](#cmem_client.models.token.KeycloakToken.refresh_token) (<code>str | None</code>) – Credential which obtains a new access token, if the grant
+provides one. The machine grants do not.
+- [**refresh_expires_in**](#cmem_client.models.token.KeycloakToken.refresh_expires_in) (<code>int</code>) – Lifetime of the refresh token in seconds. An offline
+token reports the idle timeout of the realm here; a realm which
+reports nothing leaves this at zero.
+- [**scope**](#cmem_client.models.token.KeycloakToken.scope) (<code>str | None</code>) – The scopes the realm granted, which can be fewer than the ones
+which were requested.
+- [**token_type**](#cmem_client.models.token.KeycloakToken.token_type) (<code>str | None</code>) – How the access token is used, which is ``Bearer`` here.
 
 **Functions:**
 
@@ -96,6 +104,30 @@ model_post_init(context)
 ```
 
 Do the post init
+
+### `refresh_expires_in` {#cmem_client.models.token.KeycloakToken.refresh_expires_in}
+
+```python
+refresh_expires_in: int = 0
+```
+
+### `refresh_token` {#cmem_client.models.token.KeycloakToken.refresh_token}
+
+```python
+refresh_token: str | None = None
+```
+
+### `scope` {#cmem_client.models.token.KeycloakToken.scope}
+
+```python
+scope: str | None = None
+```
+
+### `token_type` {#cmem_client.models.token.KeycloakToken.token_type}
+
+```python
+token_type: str | None = None
+```
 
 ## `default_factory_now` {#cmem_client.models.token.default_factory_now}
 

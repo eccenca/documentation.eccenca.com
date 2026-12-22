@@ -28,7 +28,8 @@ code changes by simply setting the OAUTH_GRANT_TYPE environment variable.
 
 **Attributes:**
 
-- [**DEFAULT_OAUTH_CLIENT_ID**](#cmem_client.auth_provider.abc.DEFAULT_OAUTH_CLIENT_ID) –
+- [**DEFAULT_OAUTH_CLIENT_ID**](#cmem_client.auth_provider.abc.DEFAULT_OAUTH_CLIENT_ID) – The client of the machine grants, which authenticate with a secret.
+- [**INTERACTIVE_GRANT_TYPES**](#cmem_client.auth_provider.abc.INTERACTIVE_GRANT_TYPES) – The grant types a user completes in a browser, here or on another device.
 
 ## `AuthProvider` {#cmem_client.auth_provider.abc.AuthProvider}
 
@@ -204,4 +205,14 @@ The preferred username for the authentication provider.
 ```python
 DEFAULT_OAUTH_CLIENT_ID = 'cmem-service-account'
 ```
+
+The client of the machine grants, which authenticate with a secret.
+
+## `INTERACTIVE_GRANT_TYPES` {#cmem_client.auth_provider.abc.INTERACTIVE_GRANT_TYPES}
+
+```python
+INTERACTIVE_GRANT_TYPES = ('authorization_code', 'device_code')
+```
+
+The grant types a user completes in a browser, here or on another device.
 

@@ -19,6 +19,9 @@ configuration, and repository operations.
 
 **Classes:**
 
+- [**AuthLoginRequiredError**](#cmem_client.exceptions.AuthLoginRequiredError) – Raised when a stored login is needed, missing or no longer accepted.
+- [**AuthorizationFlowError**](#cmem_client.exceptions.AuthorizationFlowError) – Raised when an interactive authorization does not complete.
+- [**AuthorizationStateMismatchError**](#cmem_client.exceptions.AuthorizationStateMismatchError) – Raised when a callback does not carry the state of the request it answers.
 - [**BaseError**](#cmem_client.exceptions.BaseError) – Base exception for all cmem_client exceptions.
 - [**ClientEnvConfigError**](#cmem_client.exceptions.ClientEnvConfigError) – Exception raised when an environment key is missing.
 - [**ClientNoAuthProviderError**](#cmem_client.exceptions.ClientNoAuthProviderError) – Exception raised when no auth provider is given but needed.
@@ -56,6 +59,24 @@ configuration, and repository operations.
 - [**VocabularyUninstallError**](#cmem_client.exceptions.VocabularyUninstallError) – Exception raised when a vocabulary uninstallation fails.
 - [**WorkflowExecutionError**](#cmem_client.exceptions.WorkflowExecutionError) – Exception raised when a workflow execution operation failed or is invalid.
 - [**WorkflowReadError**](#cmem_client.exceptions.WorkflowReadError) – Exception raised when a workflow read operation failed or is invalid.
+
+## `AuthLoginRequiredError` {#cmem_client.exceptions.AuthLoginRequiredError}
+
+Bases: <code>[AuthorizationFlowError](#cmem_client.exceptions.AuthorizationFlowError)</code>
+
+Raised when a stored login is needed, missing or no longer accepted.
+
+## `AuthorizationFlowError` {#cmem_client.exceptions.AuthorizationFlowError}
+
+Bases: <code>[BaseError](#cmem_client.exceptions.BaseError)</code>
+
+Raised when an interactive authorization does not complete.
+
+## `AuthorizationStateMismatchError` {#cmem_client.exceptions.AuthorizationStateMismatchError}
+
+Bases: <code>[AuthorizationFlowError](#cmem_client.exceptions.AuthorizationFlowError)</code>
+
+Raised when a callback does not carry the state of the request it answers.
 
 ## `BaseError` {#cmem_client.exceptions.BaseError}
 

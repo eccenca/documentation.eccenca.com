@@ -65,7 +65,7 @@ cmemc config list | parallel --ctag cmemc -c {} admin status
 
 ## admin token
 
-Fetch and output an access token.
+Fetch and output an access token (deprecated).
 
 ```shell-session title="Usage"
 cmemc admin token [OPTIONS]
@@ -74,25 +74,25 @@ cmemc admin token [OPTIONS]
 
 
 
-This command can be used to check for correct authentication as well as to use the token with wget / curl or similar standard tools:
-
-```shell-session title="Example"
-curl -H "Authorization: Bearer $(cmemc -c my admin token)" $(cmemc -c my config get DP_API_ENDPOINT)/api/custom/slug
-```
-
-
-Please be aware that this command can reveal secrets which you might not want to be present in log files or on the screen.
+This command moved to the `auth` command group and is available as `auth token`. It is still here so that scripts do not break, and will be removed in a future release.
 
 
 
 ??? info "Options"
     ```text
 
-    --raw       Outputs raw JSON. Note that this option will always try to fetch
-                a new JSON token response. In case you are working with
-                OAUTH_GRANT_TYPE=prefetched_token, this may lead to an error.
-    --decode    Decode the access token and outputs the raw JSON. Note that the
-                access token is only decoded and esp. not validated.
-    --ttl       Output information about the lifetime of the access token. In
-                combination with --raw, it outputs the TTL in seconds.
+    --raw                    Outputs raw JSON. Note that this option will always
+                             try to fetch a new JSON token response. In case you
+                             are working with OAUTH_GRANT_TYPE=prefetched_token,
+                             this may lead to an error.
+    --decode                 Decode the access token and outputs the raw JSON.
+                             Note that the access token is only decoded and esp.
+                             not validated.
+    --ttl                    Output information about the lifetime of the access
+                             token. In combination with --raw, it outputs the
+                             TTL in seconds.
+    --include-refresh-token  Include the refresh token in the raw output. The
+                             refresh token is a credential which can be used to
+                             get new access tokens, so it is left out by
+                             default.
     ```

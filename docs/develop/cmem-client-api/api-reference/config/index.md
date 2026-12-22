@@ -74,6 +74,18 @@ be converted to HttpUrl.
 - **realm_id** (<code>str</code>) – The Keycloak realm identifier for authentication.
 Defaults to "cmem" for standard Corporate Memory deployments.
 
+### `app_name` {#cmem_client.config.Config.app_name}
+
+```python
+app_name: str = 'cmem-client'
+```
+
+The application using this library.
+
+It names the directory where an interactive login keeps its session, so
+that two applications do not share one store. An application sets this to
+its own name.
+
 ### `extra_headers` {#cmem_client.config.Config.extra_headers}
 
 ```python
