@@ -747,6 +747,8 @@ nav:
                       - automate/cmemc-command-line-interface/command-reference/admin/workspace/index.md
                       - Python:
                           - automate/cmemc-command-line-interface/command-reference/admin/workspace/python/index.md
+              - Auth:
+                  - automate/cmemc-command-line-interface/command-reference/auth/index.md
               - Config:
                   - automate/cmemc-command-line-interface/command-reference/config/index.md
               - Dataset:
@@ -826,6 +828,8 @@ nav:
               - auth_provider:
                   - abc:
                       - develop/cmem-client-api/api-reference/auth_provider/abc/index.md
+                  - authorization_code:
+                      - develop/cmem-client-api/api-reference/auth_provider/authorization_code/index.md
                   - client_credentials:
                       - develop/cmem-client-api/api-reference/auth_provider/client_credentials/index.md
                   - password:
@@ -834,6 +838,8 @@ nav:
                       - develop/cmem-client-api/api-reference/auth_provider/prefetched_token/index.md
                   - provided_token:
                       - develop/cmem-client-api/api-reference/auth_provider/provided_token/index.md
+                  - token_store:
+                      - develop/cmem-client-api/api-reference/auth_provider/token_store/index.md
               - components:
                   - deployment:
                       - develop/cmem-client-api/api-reference/components/deployment/index.md
@@ -913,6 +919,8 @@ nav:
                       - develop/cmem-client-api/api-reference/models/rule_block/index.md
                   - scheduler:
                       - develop/cmem-client-api/api-reference/models/scheduler/index.md
+                  - session:
+                      - develop/cmem-client-api/api-reference/models/session/index.md
                   - status:
                       - develop/cmem-client-api/api-reference/models/status/index.md
                   - task:

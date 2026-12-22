@@ -26,6 +26,7 @@ nav:
     - resource: resource
     - rule_block: rule_block
     - scheduler: scheduler
+    - session: session
     - status: status
     - task: task
     - token: token

@@ -21,7 +21,7 @@ tags:
 | Command Group | Command | Description |
 | ------------: | :------ | :---------- |
 | [admin](admin/index.md) | [status](admin/index.md#admin-status) | Output health and version information. |
-| [admin](admin/index.md) | [token](admin/index.md#admin-token) | Fetch and output an access token. |
+| [admin](admin/index.md) | [token](admin/index.md#admin-token) | Fetch and output an access token (deprecated). |
 | [admin acl](admin/acl/index.md) | [list](admin/acl/index.md#admin-acl-list) | List access conditions. |
 | [admin acl](admin/acl/index.md) | [inspect](admin/acl/index.md#admin-acl-inspect) | Inspect an access condition. |
 | [admin acl](admin/acl/index.md) | [create](admin/acl/index.md#admin-acl-create) | Create an access condition. |
@@ -70,6 +70,11 @@ tags:
 | [admin workspace python](admin/workspace/python/index.md) | [list-plugins](admin/workspace/python/index.md#admin-workspace-python-list-plugins) | List installed workspace plugins. |
 | [admin workspace python](admin/workspace/python/index.md) | [open](admin/workspace/python/index.md#admin-workspace-python-open) | Open a package pypi.org page in the browser. |
 | [admin workspace python](admin/workspace/python/index.md) | [reload](admin/workspace/python/index.md#admin-workspace-python-reload) | Reload / Register all installed plugins. |
+| [auth](auth/index.md) | [list](auth/index.md#auth-list) | List the logins stored on this machine. |
+| [auth](auth/index.md) | [login](auth/index.md#auth-login) | Log in to a connection which uses an interactive grant. |
+| [auth](auth/index.md) | [logout](auth/index.md#auth-logout) | End a login session. |
+| [auth](auth/index.md) | [status](auth/index.md#auth-status) | Show how the current connection authenticates. |
+| [auth](auth/index.md) | [token](auth/index.md#auth-token) | Fetch and output an access token. |
 | [config](config/index.md) | [list](config/index.md#config-list) | List configured connections. |
 | [config](config/index.md) | [edit](config/index.md#config-edit) | Edit the user-scope configuration file. |
 | [config](config/index.md) | [get](config/index.md#config-get) | Get the value of a known cmemc configuration key. |

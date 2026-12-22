@@ -22,10 +22,12 @@ tags:
 | Module | Description |
 | :----- | :---------- |
 | [auth_provider.abc](auth_provider/abc/index.md) | Abstract base class and factory for authentication providers. |
+| [auth_provider.authorization_code](auth_provider/authorization_code/index.md) | Authorization Code flow with PKCE for eccenca Corporate Memory. |
 | [auth_provider.client_credentials](auth_provider/client_credentials/index.md) | Client Credentials OAuth 2.0 flow authentication provider. |
 | [auth_provider.password](auth_provider/password/index.md) | Resource Owner Password OAuth 2.0 flow authentication provider. |
 | [auth_provider.prefetched_token](auth_provider/prefetched_token/index.md) | Prefetched token authentication provider. |
 | [auth_provider.provided_token](auth_provider/provided_token/index.md) | Provided token authentication provider. |
+| [auth_provider.token_store](auth_provider/token_store/index.md) | Storage of interactive login sessions for eccenca Corporate Memory. |
 | [client](client/index.md) | Main API client for eccenca Corporate Memory. |
 | [components.build.component](components/build/component/index.md) | eccenca Corporate Memory Build (DataIntegration) component. |
 | [components.build.logs](components/build/logs/index.md) | The in-memory log buffer of Build (DataIntegration). |
@@ -66,6 +68,7 @@ tags:
 | [models.resource](models/resource/index.md) | A file resource model |
 | [models.rule_block](models/rule_block/index.md) | eccenca Corporate Memory rule block models for data integration. |
 | [models.scheduler](models/scheduler/index.md) | Scheduler models |
+| [models.session](models/session/index.md) | Model of a stored interactive login session of eccenca Corporate Memory. |
 | [models.status](models/status/index.md) | Models for eccenca Corporate Memory aggregated status information. |
 | [models.task](models/task/index.md) | Task models for the DataIntegration task endpoint. |
 | [models.token](models/token/index.md) | Authentication token models for OAuth 2.0 flows. |
