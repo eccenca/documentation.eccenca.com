@@ -1,0 +1,11 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix func: <https://vocab.eccenca.com/di/functions/param_Jdbc_> .
+
+<http://ld.company.org/services-jdbc-metadata/>
+    a <http://rdfs.org/ns/void#Dataset> ;
+    rdfs:label "Services Metadata"@en ;
+    owl:imports <http://di.eccenca.com/project/tutorial-jdbc> .
+
+<http://dataintegration.eccenca.com/tutorial-jdbc/services-table>
+    func:lastOffset "0" .

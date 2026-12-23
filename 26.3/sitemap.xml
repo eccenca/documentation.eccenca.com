@@ -55,6 +55,9 @@
         <loc>https://documentation.eccenca.com/26.3/automate/cmemc-command-line-interface/command-reference/admin/workspace/python/</loc>
       </url>
       <url>
+        <loc>https://documentation.eccenca.com/26.3/automate/cmemc-command-line-interface/command-reference/auth/</loc>
+      </url>
+      <url>
         <loc>https://documentation.eccenca.com/26.3/automate/cmemc-command-line-interface/command-reference/config/</loc>
       </url>
       <url>
@@ -1651,6 +1654,9 @@
         <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/auth_provider/abc/</loc>
       </url>
       <url>
+        <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/auth_provider/authorization_code/</loc>
+      </url>
+      <url>
         <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/auth_provider/client_credentials/</loc>
       </url>
       <url>
@@ -1661,6 +1667,9 @@
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/auth_provider/provided_token/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/auth_provider/token_store/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/client/</loc>
@@ -1781,6 +1790,9 @@
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/models/scheduler/</loc>
+      </url>
+      <url>
+        <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/models/session/</loc>
       </url>
       <url>
         <loc>https://documentation.eccenca.com/26.3/develop/cmem-client-api/api-reference/models/status/</loc>
