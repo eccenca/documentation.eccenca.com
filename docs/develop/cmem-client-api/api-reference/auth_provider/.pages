@@ -2,7 +2,9 @@
 title: auth_provider
 nav:
     - abc: abc
+    - authorization_code: authorization_code
     - client_credentials: client_credentials
     - password: password
     - prefetched_token: prefetched_token
     - provided_token: provided_token
+    - token_store: token_store

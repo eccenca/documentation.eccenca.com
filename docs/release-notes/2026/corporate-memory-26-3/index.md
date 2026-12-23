@@ -50,7 +50,7 @@ This release delivers the following component versions:
     - [eccenca DataIntegration v26.3.0](#eccenca-dataintegration-v2630)
     - [eccenca Explore v26.3.0](#eccenca-explore-v2630)
     - [eccenca Marketplace v26.3.3](#eccenca-marketplace-v2633)
-    - [eccenca Corporate Memory Control (cmemc) v26.3.0](#eccenca-corporate-memory-control-cmemc-v2630)
+    - [eccenca Corporate Memory Control (cmemc) v26.3.1](#eccenca-corporate-memory-control-cmemc-v2631)
     - eccenca Graph Insights v20.1.0
     - eccenca n8n Community Node v0.4.2
     - [Migration Notes](#migration-notes)
@@ -576,9 +576,56 @@ The settings of the service are described in [Marketplace configuration](../../.
     - The package card and details list all publishers, authors and maintainers, each role under a singular or plural heading.
     - The changelog dialog of a package no longer shows a duplicated **Changelog** title.
 
-## eccenca Corporate Memory Control (cmemc) v26.3.0
+## eccenca Corporate Memory Control (cmemc) v26.3.1
 
 We are excited to announce the release of cmemc v26.3, which manages execution variables and passes them to workflow runs, adds command groups for rule blocks and backend logs, backs up the Companion conversation history, and installs packages with version constraints and Explore application views.
+
+**v26.3.1 of cmemc adds the following new features:**
+
+- `auth` command group
+    - The command group covers the credentials cmemc uses to talk to a Corporate Memory deployment, see the [command reference](../../../automate/cmemc-command-line-interface/command-reference/auth/index.md).
+    - `auth login` logs in through the browser of the machine and stores the session, so that the next command needs no browser.
+        `--device` logs in on another device instead, for example over a remote shell.
+        `--no-browser` outputs the address to open, and `--timeout` sets how long the command waits for the login.
+    - `auth logout` revokes the session at the deployment and removes it from the machine.
+        It selects sessions by ID, with `--filter` or with `--all`, as the other delete commands do, and warns when the deployment did not confirm the end of a session.
+    - `auth status` shows how the current connection authenticates and, for an interactive connection, the stored session.
+        It also answers for a connection whose credentials are wrong, and names when a session stops working if it is not used.
+    - `auth list` lists the sessions stored on the machine, with `--filter` on `host`, `user`, `offline` and `expired`.
+    - `auth token` is the former `admin token` command.
+    - A session is kept in `$XDG_STATE_HOME/cmemc/sessions`, one file per account with owner-only permissions, and holds no access token.
+- Interactive grant types
+    - The `OAUTH_GRANT_TYPE` values `authorization_code` and `device_code` configure a connection that a user logs in to, instead of a connection with a configured credential.
+    - `OAUTH_CLIENT_ID` defaults to `cmemc`, the public client of cmemc.
+    - `OAUTH_USER` is required: it selects the stored session and is compared with the account that logs in.
+        A login as a different account is refused, in the terminal and in the browser, instead of being stored under the configured account.
+    - Only `auth login` opens a browser.
+        Any other command that needs a login ends with exit code `4`, so that a wrapper script can tell a missing login apart from an unreachable deployment.
+
+**v26.3.1 of cmemc introduces the following changes:**
+
+- `OAUTH_CLIENT_ID` defaults to `cmemc` for `OAUTH_GRANT_TYPE=password` as well, instead of `cmem-service-account`, see the [Migration Notes](#cmemc).
+    `cmem-service-account` is a confidential client with direct access grants disabled, which answered a password grant with `unauthorized_client` whichever secret was sent.
+- `auth token --raw` and `admin token --raw` redact the refresh token, see the [Migration Notes](#cmemc).
+    `--include-refresh-token` shows it.
+    This applies to all grant types.
+- The output of `auth token --raw`, `--decode --raw` and `--ttl --raw` is machine-readable and is not suppressed by `--quiet`.
+- `config eval` exports no credential for an interactive connection and points to `auth token` for tools that need one.
+    The hint is printed on stderr, since the shell evaluates everything on stdout.
+    `config eval` and `config get` do not report the secret of the default machine client for an interactive connection that names none, so `config eval` prints `unset OAUTH_CLIENT_SECRET` there.
+- The help text of the `config` command group is structured by who runs the command and names the interactive grants first.
+
+**v26.3.1 of cmemc deprecates the following functionality:**
+
+- `admin token` is deprecated in favor of `auth token`.
+    The command still works and runs `auth token`.
+- `OAUTH_GRANT_TYPE=password` is deprecated in favor of `authorization_code` and is scheduled for removal in 27.2.0.
+    A connection that uses it warns once per run, and `-q` silences the warning.
+
+**v26.3.1 of cmemc ships the following fixes:**
+
+- `graph validation inspect` and `graph validation execute --inspect` fetch the titles in the violation table with a single request, instead of one more request per distinct constraint source.
+    A blank node or empty constraint source, for example of an anonymous property shape, is shown as it is, instead of failing the whole table with a client error.
 
 **v26.3.0 of cmemc adds the following new features:**
 
@@ -808,3 +855,10 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
     Scripts that combine these options need to be adjusted.
 - `workflow execute` and `workflow io` do not start a workflow as long as an execution variable it requires has no value.
     Scripts that run such workflows need to pass the variables with `--parameter` or `--parameter-file`.
+- As of v26.3.1, `OAUTH_CLIENT_ID` defaults to `cmemc` for `OAUTH_GRANT_TYPE=password`, instead of `cmem-service-account`.
+    Connections that use the password grant with another client need to set `OAUTH_CLIENT_ID`.
+- As of v26.3.1, `admin token --raw` redacts the refresh token.
+    Scripts that read the refresh token from this output need to add `--include-refresh-token`.
+- As of v26.3.1, `admin token` and `OAUTH_GRANT_TYPE=password` are deprecated.
+    Use `auth token` in scripts.
+    Change the connection of a personal account to `OAUTH_GRANT_TYPE=authorization_code` with `OAUTH_USER`, and log in with `cmemc auth login`.

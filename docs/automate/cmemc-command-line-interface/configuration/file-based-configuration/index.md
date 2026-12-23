@@ -70,10 +70,11 @@ If you start cmemc without any command or option, it outputs a general introduct
 
     Commands:
       admin       Import bootstrap data, backup/restore workspace or get status.
+      auth        Log in, log out and inspect the authentication of a...
       config      List and edit configs as well as get config values.
       dataset     List, create, delete, inspect, up-/download or open datasets.
       graph       List, import, export, delete, count, tree or open graphs.
-      package     List, (un)install, export, create, or inspect packages.
+      package     List, (un)install, download, export, create, or inspect...
       project     List, import, export, create, delete or open projects.
       query       List, execute, get status or open SPARQL queries.
       vocabulary  List, (un-)install, import or open vocabs / manage cache.
@@ -100,7 +101,67 @@ The rules for the configuration file are similar to a Windows INI file and are e
 
 ## Examples
 
-Below is a minimal example using the `client_credentials` grant type.
+Which grant type a connection uses depends on who runs the commands.
+A person logs in interactively, through the browser or on another device.
+Automation, which has nobody to log in, uses a service account.
+
+### Log in through the browser
+
+A connection with the `authorization_code` grant type logs in a personal account through the browser.
+It needs no credential in the configuration file.
+
+!!! example
+
+    ``` ini
+    [my-cmem]
+    CMEM_BASE_URI=https://cmem.example.org/
+    OAUTH_GRANT_TYPE=authorization_code
+    OAUTH_USER=jane.doe@example.org
+    ```
+
+This creates a named section (connection identifier) `my-cmem`, which is a connection to a Corporate Memory deployment on `https://cmem.example.org/`.
+To use this connection, pass the identifier with the `--connection / -c` option or [set the default connection](../environment-based-configuration/index.md#example-set-a-default-connection) to this configuration.
+`OAUTH_USER` names the account that logs in.
+
+Log in once with the `auth login` command:
+
+``` shell-session
+cmemc -c my-cmem auth login
+```
+
+The command opens the login page of the deployment in the browser and waits for the login.
+The session is then stored on the machine, so the following commands need no browser.
+No other command opens a browser: without a stored session, a command ends with exit code `4` and names the `auth login` command to run.
+
+`auth status` shows whether a session is stored, and `auth logout` ends it.
+The [auth command group](../../command-reference/auth/index.md) reference lists all commands and options.
+
+!!! info
+
+    The interactive grant types need a deployment that allows this kind of login for the client `cmemc`.
+    Check with the administrator of the deployment before switching a connection.
+
+### Log in on another device
+
+On a machine without a browser, for example in a remote shell, use the `device_code` grant type.
+
+!!! example
+
+    ``` ini
+    [my-cmem-remote]
+    CMEM_BASE_URI=https://cmem.example.org/
+    OAUTH_GRANT_TYPE=device_code
+    OAUTH_USER=jane.doe@example.org
+    ```
+
+With this connection, `auth login` outputs an address and a code instead of opening a browser.
+Open the address on another device, for example a phone, and approve the login there.
+
+`auth login --device` logs in this way on an `authorization_code` connection as well, and `auth login --browser` uses the browser of the machine on a `device_code` connection.
+
+### Use a service account
+
+For automation, use the `client_credentials` grant type.
 
 !!! example
 
@@ -112,12 +173,17 @@ Below is a minimal example using the `client_credentials` grant type.
     OAUTH_CLIENT_SECRET=...
     ```
 
-This creates a named section (connection identifier) `my-local` which is a connection to a Corporate Memory deployment on `http://localhost/`.
-In order to use this connection, you need to use the `--connection / -c` option with this identifier or [set the default connection](../environment-based-configuration/index.md#example-set-a-default-connection) to this configuration.
-The authorization will be done with a system account `cmem-service-account` and the given client secret.
-Using this combination of configuration parameters is based on a typical installation where all components are available under the same host name.
+This creates a named section `my-local`, which is a connection to a Corporate Memory deployment on `http://localhost/`.
+The authorization is done with the system account `cmem-service-account` and the given client secret.
+This combination of configuration parameters is based on a typical installation where all components are available under the same host name.
 
-Another example using `password` grant type.
+### Use the password grant (deprecated)
+
+!!! warning
+
+    `OAUTH_GRANT_TYPE=password` is deprecated as of cmemc v26.3.1 and is scheduled for removal in 27.2.0.
+    Use the `authorization_code` grant type instead, which keeps the password out of the configuration file.
+    A connection that uses the `password` grant type outputs a deprecation note once per run, which the `-q` option silences.
 
 !!! example
 
@@ -131,7 +197,7 @@ Another example using `password` grant type.
     ```
 
 This creates a named section `my-local`, which is a connection to a Corporate Memory deployment on `http://localhost/`.
-The authorization will be done with the given `OAUTH_USER` and `OAUTH_PASSWORD`.
+The authorization is done with the given `OAUTH_USER` and `OAUTH_PASSWORD`.
 
 !!! info
 
@@ -141,7 +207,7 @@ The authorization will be done with the given `OAUTH_USER` and `OAUTH_PASSWORD`.
 
 ## Configuration Variables
 
-The above example provides access to an installation where all components (including Keycloak) are deployed with the default URL base.
+The above examples provide access to an installation where all components (including Keycloak) are deployed with the default URL base.
 However, if you need to fine-tune all locations or want to use special functionality, the following configuration parameters can be used.
 
 ### Location related
@@ -198,8 +264,16 @@ This configures the [OAuth Grant Type](https://oauth.net/2/grant-types/) used to
 Depending on the value of this variable, other authentication-related variables will become mandatory or obsolete.
 The following values can be used:
 
+- `authorization_code` - this refers to the [OAuth 2.0 Authorization Code Grant Type](https://oauth.net/2/grant-types/authorization-code/), used with PKCE.
+    The user logs in through the browser with the `auth login` command, and cmemc stores the session on the machine.
+    The mandatory variable for this grant type is `OAUTH_USER`.
+    No credential and no credential process is used.
+- `device_code` - this refers to the [OAuth 2.0 Device Authorization Grant Type](https://oauth.net/2/grant-types/device-code/).
+    The user approves the login of the `auth login` command on another device.
+    The mandatory variable for this grant type is `OAUTH_USER`.
+    No credential and no credential process is used.
 - `client_credentials` - this refers to the [OAuth 2.0 Client Credentials Grant Type](https://oauth.net/2/grant-types/client-credentials/). Mandatory variables for this grant type are `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` **or** `OAUTH_CLIENT_SECRET_PROCESS`.
-- `password` - this refers to the [OAuth 2.0 Password Grant Type](https://oauth.net/2/grant-types/password/). Mandatory variables for this grant type are `OAUTH_CLIENT_ID`, `OAUTH_USER`, `OAUTH_PASSWORD` **or** `OAUTH_PASSWORD_PROCESS`.
+- `password` (deprecated, scheduled for removal in 27.2.0) - this refers to the [OAuth 2.0 Password Grant Type](https://oauth.net/2/grant-types/password/). Mandatory variables for this grant type are `OAUTH_CLIENT_ID`, `OAUTH_USER`, `OAUTH_PASSWORD` **or** `OAUTH_PASSWORD_PROCESS`.
 - `prefetched_token` - this value can be used in case you can provide a token that was fetched outside of cmemc. Mandatory variables for this grant type are `OAUTH_ACCESS_TOKEN` **or** `OAUTH_ACCESS_TOKEN_PROCESS`.
 
 This variable defaults to `client_credentials`.
@@ -210,17 +284,18 @@ This configures the used client ID.
 Usually, the following cmemc related clients are configured in the standard Corporate Memory realm:
 
 - `cmem-service-account` is the client which is configured to be used with the `client_credentials` grant type.
-- `cmemc` is the client which is configured to be used with the `password` grant type.
+- `cmemc` is the public client which is configured to be used with the grant types that log in a person: `authorization_code`, `device_code` and `password`.
 
-You **usually** have to set this configuration variable (exception: you use the `prefetched_token` grant type).
-
-This variable defaults to `cmem-service-account`.
+This variable defaults to `cmemc` for the `authorization_code`, `device_code` and `password` grant types, and to `cmem-service-account` for the `client_credentials` grant type.
+Set it only if the deployment uses other clients.
 
 #### OAUTH_USER
 
-This variable specifies your user account.
+This variable specifies the user account.
 
-You **only** need to set this configuration variable if you use the `password` grant type, where it is mandatory.
+It is mandatory for the `authorization_code`, `device_code` and `password` grant types.
+For the `authorization_code` and `device_code` grant types, it selects the stored session and is compared with the account that logs in.
+A login as a different account is refused instead of being stored under the configured account.
 
 This variable has no default value.
 
