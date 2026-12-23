@@ -51,18 +51,22 @@ This release delivers the following component versions:
     - [eccenca Explore v26.3.0](#eccenca-explore-v2630)
     - [eccenca Marketplace v26.3.3](#eccenca-marketplace-v2633)
     - [eccenca Corporate Memory Control (cmemc) v26.3.1](#eccenca-corporate-memory-control-cmemc-v2631)
-    - eccenca Graph Insights v20.1.0
+    - eccenca Graph Insights v20.1.0-1
     - eccenca n8n Community Node v0.4.2
+    - [Docker Orchestration v26.3.0](#docker-orchestration-v2630)
+    - [Helm Chart v6.3.0](#helm-chart-v630)
     - [Migration Notes](#migration-notes)
         - [eccenca DataIntegration](#eccenca-dataintegration)
         - [eccenca Explore](#eccenca-explore)
         - [eccenca Marketplace](#eccenca-marketplace)
         - [cmemc](#cmemc)
+        - [Docker Orchestration](#docker-orchestration)
+        - [Helm Chart](#helm-chart)
 
 We tested this release with the following dependency components:
 
 - Ontotext GraphDB v11.5.3
-- Keycloak v26.7.3
+- Keycloak v26.8.2
 
 More detailed information for this release is provided in the next sections.
 
@@ -734,6 +738,220 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 - A command whose output is piped into a reader that stops reading, such as `head`, no longer reports a broken pipe as an error.
 - Shell completion no longer prints a Python traceback when the value of an earlier option is refused.
 
+## Docker Orchestration v26.3.0
+
+The Docker Orchestration is released with the overall version of Corporate Memory.
+See [Docker Orchestration](../../../deploy-and-configure/configuration/docker-orchestration/index.md) for its configuration.
+
+**v26.3.0 of the orchestration adds the following new features:**
+
+- **DataIntegration:**
+    - `DATAINTEGRATION_AI_MCP_REVIEWGATE` (default `true`) holds irreversible actions of the MCP tools back for review by a user.
+    - `DATAINTEGRATION_CHANGE_JOURNAL` selects the change journal behind the **Changes** view: `fileChangeJournal` (default), `inMemoryChangeJournal`, or `emptyChangeJournal`, which switches off the journal and the review.
+    - `DATAINTEGRATION_COMPANION_ENABLED` (default `true`) switches the Companion integration of DataIntegration on or off.
+- **Companion:**
+    - `conf/explore/application-llm.yml` configures the OpenRouter, Anthropic, OpenAI and Mistral providers at once, so Companion can switch between them at runtime.
+    - Added the language model profiles `llm-openai-gpt62sol`, `llm-anthropic-sonnet55`, `llm-openrouter-ergo10`, `llm-openrouter-gemini4neon` and `llm-mistral-large4`.
+    - `EXPLORE_COMPANION2_STORAGE` selects where the conversations are kept: `JDBC` (default) or `FILE`.
+    - `EXPLORE_AI_WEBSEARCH` (default `false`) lets the provider search the web while it answers, with the OpenRouter, Anthropic and OpenAI profiles.
+        The provider bills every search, and on OpenAI the search is not restricted per agent, see the [Migration Notes](#docker-orchestration).
+- **Marketplace:**
+    - `MARKETPLACE_KEYCLOAK_ADMIN_GROUP` names the Keycloak group of the Marketplace administrators and defaults to `AUTHORIZATION_ABOX_ADMINGROUP`.
+- **Make targets:**
+    - `make -s cmemc CMEMC_ARGS="graph list"` runs any cmemc command, and the cmemc targets are part of the distribution now.
+    - `make backup-companion` and `make restore-companion` export and import the Companion conversations.
+        Both are part of `make backup` and `make restore`.
+- **Memory:**
+    - Added `README.memory.md`, which describes how the memory profiles are sized and which one to select, and that only the `16g` and `32g` profiles are shipped.
+
+**v26.3.0 of the orchestration introduces the following changes:**
+
+- Updated the component images to Explore v26.3.0, DataIntegration v26.3.0, cmemc v26.3.0, Marketplace v26.3.3, GraphDB 11.5.3 and Tentris v1.7.0, together with the eccenca DataIntegration plugins v4.1.0 and the eccenca Marketplace packages v1.2.0.
+    The Tentris image is pulled from a mirrored location.
+- **Keycloak:**
+    - Keycloak runs from the eccenca image `eccenca-keycloak:v26.8.2-1`, which contains the login theme v2.5.2, instead of the mirrored upstream image with bind mounts.
+        The theme submodule and `conf/keycloak/healthCheck.java` are removed, and the healthcheck and `start --optimized` come from the image.
+        The truststore is mounted read-only, and the container runs with a read-only root file system and `no-new-privileges`.
+    - A `KEYCLOAK_IMAGE` that points to an upstream Keycloak image no longer starts, because the start command, the healthcheck and the login theme come from the eccenca image, see the [Migration Notes](#docker-orchestration).
+    - The `cmemc` client of the shipped Keycloak realm allows the interactive login with `cmemc auth login`: the authorization code flow with PKCE (`S256`) on the loopback callbacks `http://127.0.0.1:26362/callback` to `http://127.0.0.1:26366/callback`, and the device authorization grant.
+        Existing installations need to update the client, see the [Migration Notes](#docker-orchestration).
+    - The clients `cmem` and `graph-insights` of the shipped Keycloak realm require PKCE (`S256`) for the authorization code flow.
+    - `make restore-keycloak` removes the named volume before it recreates the container, then waits for PostgreSQL and restarts Keycloak.
+        Before, the first request of Keycloak failed with a closed connection.
+- **Backup and restore:**
+    - `make restore` and `make restore-keycloak` ask for consent, so unattended runs have to set `CO_I_KNOW_WHAT_I_DO=true`.
+        `make restore` of a backup without Companion data fails in its last step, see the [Migration Notes](#docker-orchestration).
+- **Apache httpd and HTTPS:**
+    - Apache httpd runs from the distroless image `eccenca-apache2` v2.4.72-1, which contains httpd and its modules including `mod_auth_openidc`, but no shell, see the [Migration Notes](#docker-orchestration).
+        `docker compose exec apache2` no longer works, use `docker debug` or `docker cp` instead.
+        `mod_proxy_html` and `mod_xml2enc` are removed, the healthcheck runs `httpd -t`, and the SSL make targets run openssl from `OPENSSL_IMAGE`.
+    - `make start-with-selfsigned-ssl` runs `make bootstrap` as well.
+- **DataIntegration and Explore:**
+    - `DATAINTEGRATION_AI_MCP_READONLY` defaults to `false`, so the MCP write tools of `/dataintegration/mcp` are offered behind the review gate, see the [Migration Notes](#docker-orchestration).
+    - CORS no longer allows every website (`*`), see the [Migration Notes](#docker-orchestration).
+        DataIntegration sends no CORS headers (`cors.enabled = false`), and Explore allows `DEPLOY_BASE_URL` only (`http.cors.allowedOrigins`).
+    - Explore and the Graph Insights extension configure the OAuth2 client provider with `issuer-uri` (OIDC discovery).
+        The container variable `OAUTH_ISSUER_URI` of the Graph Insights extension replaces `OAUTH_ISSUER_URL`.
+    - `conf/explore` is mounted read-only.
+- **Companion:**
+    - `EXPLORE_AI_APIKEY` is replaced by one key per provider: `EXPLORE_AI_APIKEY_OPENROUTER`, `EXPLORE_AI_APIKEY_ANTHROPIC`, `EXPLORE_AI_APIKEY_OPENAI`, `EXPLORE_AI_APIKEY_MISTRAL` and `EXPLORE_AI_APIKEY_BEDROCK`.
+        An `EXPLORE_AI_APIKEY` left in place is ignored, and the provider answers with `401`, see the [Migration Notes](#docker-orchestration).
+    - The `llm-*` profiles name only the provider and the model, and all other settings are in `application-llm.yml`.
+        A `config.env` that sets `EXPLORE_SPRING_PROFILES` has to add `llm` before the selected profile, see the [Migration Notes](#docker-orchestration).
+    - The configuration of Companion moved from `companion2.*` to `companion.*`, see the [Migration Notes](#docker-orchestration).
+    - OpenAI and OpenRouter are called through the Responses API.
+        Custom profiles have to move their keys to `spring.ai.<provider>.responses`, see the [Migration Notes](#docker-orchestration).
+    - The templates `config.env` and `config.ssl.env` use `llm-openai-gpt62sol`, which is also the fallback of `application-llm.yml`.
+        `default.env` still ships `llm-disabled`, which now also switches off Companion in DataIntegration.
+        `llm-ollama` names `qwen3.8:27b`.
+    - The README documents two pitfalls: OpenRouter answers with `402` when the credit left on the key does not cover `max-output-tokens`, and an empty `EXPLORE_AI_APIKEY_*` stops Explore at startup, even with `llm-disabled`.
+        Keep `changeme` for unused providers.
+- **Marketplace:**
+    - `MARKETPLACE_URLS` is a comma-separated list instead of a JSON array, see the [Migration Notes](#docker-orchestration).
+- **Memory:**
+    - The Java options of DataIntegration, Explore, Graph Insights and GraphDB are composed of `*_DEFAULT`, `*_MEM` and `*_APPEND`.
+        `*_JAVA_TOOL_OPTIONS` and `GRAPHDB_JAVA_OPTS` are no longer read, see the [Migration Notes](#docker-orchestration).
+    - The Java memory settings of all `config.mem.*.env` profiles are revised: fixed caps for the memory outside the heap, a container request equal to the limit, and limits rebalanced to stay below the size of the host.
+        GraphDB uses `-Xmx31g` in the `128g` profile.
+    - `/tmp` of DataIntegration, Explore, Marketplace and cmemc is a named volume instead of a tmpfs.
+        A tmpfs counts against the memory limit of the container, so a full one got the container killed for running out of memory.
+        The DataIntegration cache moves to the new volume `build_home_volume`.
+
+**v26.3.0 of the orchestration removes the following functionality:**
+
+- Removed `make installoidc`, since the Apache httpd image contains `mod_auth_openidc`.
+- Removed the language model profiles of superseded and dropped models.
+    A deployment that still names one starts and, with the `llm` profile active, falls back to `application-llm.yml`, which needs `EXPLORE_AI_APIKEY_OPENAI`.
+    The [Migration Notes](#docker-orchestration) list the replacements.
+- Removed `llm-bedrock-sonnet` without replacement, see the [Migration Notes](#docker-orchestration).
+- Removed the deprecated `authorization.access-conditions.graph` properties of Explore.
+- Removed the unused variables `PROXY_ADDRESS_FORWARDING`, `DATAINTEGRATION_BASE_FILE`, `BOOTSTRAP`, `KC_ADMIN` and `KC_ADMIN_PASSWORD`.
+    `KC_ADMIN` and `KC_ADMIN_PASSWORD` never set the password of the Keycloak admin user.
+- Removed `MARKETPLACE_CMEM_INSTALLATION_GROUP`, which Marketplace no longer reads.
+- Removed the `cadvisor` container of the `metrics` extension, so the container metrics of the Docker dashboard stay empty.
+
+**v26.3.0 of the orchestration ships the following fixes:**
+
+- The distribution archive contains `MIGRATION.md`, and the README and the changelog refer to it.
+- `config.ssl.env` and `config.ssl-letsencrypt.env` list `MARKETPLACE_SESSION_SECRET` with the other mandatory passwords, so HTTPS setups no longer keep the default `changeme`.
+- `make dhparam` referenced the undefined `APACHE2_VERSION`.
+- `make ssl-genkey` creates `key/`, `csr/` and `certs/`, so it also works for a `DEPLOYHOST` other than `docker.localhost`.
+- `make disable-extension` failed on newer `docker compose` versions with `has neither an image nor a build context specified`.
+    It now passes the base `docker-compose.yml` as well and honors `DEST`.
+- The `metrics` extension mounts the Grafana dashboards under `/etc/grafana/dashboards`, since current runc refused the nested mount and Grafana did not start.
+- The `jupyter` extension protects only `/jupyter` with `mod_auth_openidc` instead of using an exclude list, and its OIDC URLs follow `DEPLOY_BASE_URL`.
+
+## Helm Chart v6.3.0
+
+The Helm chart `cmem` deploys Corporate Memory on Kubernetes and has a version of its own.
+Version 6.3.0 of the chart ships the component images of Corporate Memory 26.3.
+See [Scenario: Kubernetes Deployment](../../../deploy-and-configure/installation/scenario-k8s-deployment/index.md) for the installation, and the `README.md` and `values.yaml` of the chart for all values.
+
+**v6.3.0 of the Helm chart adds the following new features:**
+
+- **DataIntegration:**
+    - `dataintegration.config.mcp.reviewGate` (default `true`) holds irreversible actions of the MCP tools back for review by a user.
+    - `dataintegration.config.changeJournal` selects the change journal behind the **Changes** view: `fileChangeJournal` (default), `inMemoryChangeJournal` or `emptyChangeJournal`.
+    - `dataintegration.config.companion.enabled` switches the Companion integration of DataIntegration on or off and follows `explore.companion.enabled` by default.
+    - `dataintegration.config.maxUriLength` (default `200k`) sets `akka.http.parsing.max-uri-length`.
+    - `dataintegration.config.exploreHealthWaitingTime` (default `480`) replaces the hard coded `240`.
+    - `dataintegration.config.cors.*` configures CORS for DataIntegration.
+    - `dataintegration.config.javaLoggingOptions` (default empty) takes JVM diagnostic options, such as a heap dump on `OutOfMemoryError`, see the example in `values.yaml`.
+- **Explore:**
+    - `explore.config.corsAllowedOrigins` (default `[]`) lists further origins that may send cross-origin browser requests to Explore, in addition to `DEPLOY_BASE_URL`.
+    - `explore.config.proxy.*` (`cacheSelectiveInvalidation`, `cacheInvalidationCron`, `maxCBDDepth`, `languagePreferences`) sets the label resolution of Explore, with unchanged defaults.
+    - `explore.config.logLevels` sets the log levels of Explore by logger name, with unchanged defaults.
+    - `explore.store.graphdb.useDirectTransfer` (default `true`) and `explore.store.graphdb.importDirectory` (default `/data/import`) make two settings configurable that were hard coded before.
+    - `explore.store.http.*` connects a generic SPARQL 1.1 store over HTTP as backend, for example Oxigraph or QLever, with an optional bearer token in the Explore Secret.
+    - `explore.store.tentris.*` connects Tentris as backend.
+    - `explore.config.secureCookie` (default `true`) and `explore.config.sameSite` (default `Lax`) set the session cookie of Explore.
+        Both have no effect yet, since Explore ignores the session cookie settings.
+- **Companion:**
+    - The OpenAI, Anthropic, OpenRouter and Mistral providers are configured at once from `explore.companion.providers.*`, with API key, model, timeouts and token limits, as in `application-llm.yml` of the Docker Orchestration.
+        `explore.companion.provider` names the default provider, `openai` with `gpt-6.2-sol` by default, and the API keys are stored in the Explore Secret as `EXPLORE_AI_APIKEY_*`.
+    - `explore.companion.storage` selects where the conversations are kept: `JDBC` (default) or `FILE`.
+    - `explore.companion.websearch` (default `false`) lets OpenAI, Anthropic and OpenRouter search the web while they answer.
+        The provider bills every search, and on OpenAI the search is not restricted per agent.
+    - `explore.companion.audioTranscription` switches the audio transcription, which only OpenAI serves, and `explore.companion.mcp` sets the allowed tools per MCP connection.
+- **Marketplace:**
+    - `marketplace.config.mcpReadOnly` (`ECC_MARKETPLACE_MCP_READ_ONLY`, default `true`) restricts the Marketplace MCP server to read-only tools.
+- **Ingress:**
+    - `ingress.dataintegrationMcpMetadata` (default `true`) adds a second Ingress with `ingress.className: nginx`, which routes `/.well-known/oauth-protected-resource/dataintegration/mcp` to DataIntegration instead of Explore.
+        MCP clients look up the OAuth metadata of the DataIntegration MCP endpoint there.
+- **Bootstrap, backup and restore:**
+    - `bootstrap.persistence.tempDirSize` (default `500Mi`) sizes the cache directory of the bootstrap, with `XDG_CACHE_HOME` set to `/tmp/cache`.
+    - `bootstrap.packages.*` installs Marketplace packages with `cmemc package install` during the bootstrap, disabled by default, see the `README.md` of the chart.
+    - The optional CronJob `cmemc-backup` (`backup.*`, disabled by default) exports the graphs, the DataIntegration workspace, the Companion data and the list of Graph Insights snapshots with cmemc to a separate backup PVC, and keeps the newest `backup.keep` backups.
+    - The suspended CronJob `cmemc-restore` (`restore.*`) restores the newest or a named backup, see the `README.md` of the chart.
+- **Metrics:**
+    - `dataintegration.config.metrics.serviceLabels` and `explore.config.metrics.serviceLabels` (default `{}`) set additional labels on the metrics Services, for example for monitoring stacks that discover Services by label.
+
+**v6.3.0 of the Helm chart introduces the following changes:**
+
+- Updated the component images to DataIntegration v26.3.0, Explore v26.3.0, Marketplace v26.3.3, cmemc v26.3.0 and Graph Insights v20.1.0-1, together with the eccenca DataIntegration plugins v4.1.0 and the eccenca Marketplace packages v1.2.0.
+- CORS no longer allows every website (`*`): DataIntegration (`cors.config.allowOrigins`) and Explore (`http.cors.allowedOrigins`) allow `DEPLOY_BASE_URL` only, see the [Migration Notes](#helm-chart).
+- **DataIntegration:**
+    - `dataintegration.config.mcp.readonly` defaults to `false`, so the MCP write tools of `/dataintegration/mcp` are offered behind the review gate, as in the Docker Orchestration, see the [Migration Notes](#helm-chart).
+    - CORS is disabled by default (`dataintegration.config.cors.enabled: false`), as in the Docker Orchestration, since DataIntegration is called only from its own origin behind the ingress.
+    - `dataintegration.config.maxUploadFileSize` defaults to `4096MB` instead of `1024MB`, like Explore.
+    - The MCP and Companion settings are rendered even if the Mapping Creator is disabled.
+        Before, they were dropped together with it.
+- **Explore:**
+    - The OAuth2 client provider is configured with `issuer-uri` (OIDC discovery), as in the Docker Orchestration.
+        Explore needs to reach `global.keycloakIssuerUrl` on startup, see the [Migration Notes](#helm-chart).
+    - `explore.config.marketplaceMcp` defaults to `true`: Explore registers the Marketplace MCP endpoint as soon as Marketplace is enabled and `marketplace.config.mcp` is not `false`, see the [Migration Notes](#helm-chart).
+    - The OAuth2 redirect URI and the Graph Insights data platform URL of Explore use `explore.config.backendContextPath` instead of a hard coded `/dataplatform`.
+- **Marketplace:**
+    - `marketplace.config.keycloakAdminGroup` accepts a comma-separated list of Keycloak groups, for example `elds-admins,package-publishers`.
+        A member of any one of them may publish and delete packages.
+    - `marketplace.config.keycloakAdminGroup` defaults to empty and then uses `explore.config.authorizationAboxAdminGroup`, as in the Docker Orchestration, see the [Migration Notes](#helm-chart).
+    - `marketplace.config.marketplaceUrls` is a comma-separated list instead of a JSON array.
+        An empty value configures no remote marketplace.
+    - The defaults follow the Docker Orchestration: `marketplace.config.marketplaceUrls` is `https://eccenca.market,https://marketplace.eccenca.dev`, `marketplace.config.localMarketplace` is `"true"` and `marketplace.config.mcp` is `true`, see the [Migration Notes](#helm-chart).
+    - The liveness and readiness probes of Marketplace are enabled by default, see the [Migration Notes](#helm-chart).
+    - The defaults for the persistence and the temporary files of Marketplace are raised to `1Gi`: `marketplace.persistence.resources.requests.storage`, `marketplace.persistence.emptyDirSize` and `marketplace.persistence.tempDirSize`.
+    - `marketplace.initContainer.bootstrapPackages.tempDirSize` defaults to `512Mi`, for the new Marketplace packages.
+- **Graph Insights:**
+    - Graph Insights logs at `WARN` by default, instead of `DEBUG` for the root logger, `org.springframework` and `org.springframework.security`.
+        Set log levels per logger in `graphinsights.config.logLevels`.
+    - The `emptyDir` of the CA certificates of Graph Insights uses `graphinsights.config.CACertDirectoryEmptyDirSizeLimit` like the other components.
+        Before, it was unlimited.
+
+**v6.3.0 of the Helm chart deprecates the following functionality:**
+
+- The JSON array format of `marketplace.config.marketplaceUrls` (`'["https://eccenca.market"]'`) is still accepted by Marketplace, with a startup warning, and will be removed in a future release.
+- `explore.companion.model` is replaced by `explore.companion.provider`.
+    It is still used if `provider` is left at `openai`.
+- `explore.config.applicationProxy` is replaced by `explore.config.proxy.*`.
+    Keys still set in it are merged over `explore.config.proxy` instead of replacing the whole `proxy` block, see the [Migration Notes](#helm-chart).
+
+**v6.3.0 of the Helm chart removes the following functionality:**
+
+- Removed `marketplace.config.cmemInstallationGroup`, since Marketplace no longer reads `ECC_MARKETPLACE_CMEM_INSTALLATION_GROUP`.
+- Removed the deprecated `AUTHORIZATION_ABOX_ACCESSCONDITIONS_GRAPH` of Explore, as in the Docker Orchestration.
+- Removed the `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KEYCLOAK_*` environment variables of Explore, which repeated the `application.yml`.
+
+**v6.3.0 of the Helm chart ships the following fixes:**
+
+- **DataIntegration:**
+    - `metrics.enabled` in `dataintegration.conf` followed `explore.config.metrics.enabled` instead of `dataintegration.config.metrics.enabled`, and `port`, `prefix` and `appName` of `dataintegration.config.metrics` were ignored, see the [Migration Notes](#helm-chart).
+    - `-XX:MaxMetaspaceSize=512M` was added to `JAVA_TOOL_OPTIONS` a second time, which overrode a different value in `dataintegration.config.javaToolOptions`.
+    - The `provisioning-data` init container never created the reports folder, since it checked for the plugin name `file` instead of `fileExecutionReportManager`.
+    - The `provisioning-data` init container creates the JVM temp folder (`dataintegration.temp.jvmTempFolder`).
+        Before, every Java process warned `java.io.tmpdir directory does not exist`.
+    - The `provisioning-data` init container mounts the data volume like the main container: with `dataintegration.persistence.subPath`, and not at all if `dataintegration.persistence.enabled` is `false`.
+        Before, it referenced a volume that does not exist in that case.
+    - `dataintegration.config.executionReportManager.plugin: inMemoryExecutionReportManager` renders its `retentionTime`.
+        Before, the section was written to `workspace.reportManager.inMemory` instead of `workspace.reportManager.inMemoryExecutionReportManager`, so the default retention time was used.
+    - The DataIntegration ServiceMonitor uses `dataintegration.config.metrics.ServiceMonitorLabels` like Explore, instead of the hard coded `release: kubestack`.
+    - Removed the `dir` of `workspace.provider.backend`, which the backend workspace provider does not read, and the deprecated `plugin.blacklist = "GeoLocationTypeDiscoverer"`, since the image disables this plugin by default.
+- The default Companion provider is written to `spring.ai.model.chat`.
+    `explore.companion.model` was written to `spring.ai.chat.client.model.chat`, which Spring AI does not read.
+- `timeoutSeconds` of the liveness and readiness probes of DataIntegration and Explore is rendered.
+    It was documented in `values.yaml` with the default `10` but ignored, so Kubernetes used its default of 1 second.
+- The Marketplace probe paths were prefixed with `marketplace.service.contextPath` twice (`/marketplace/marketplace/api/info`).
+    `marketplace.probes.*.path` is `/api/info` now.
+
 ## Migration Notes
 
 !!! info "Backward and Forward Compatibility"
@@ -862,3 +1080,237 @@ We are excited to announce the release of cmemc v26.3, which manages execution v
 - As of v26.3.1, `admin token` and `OAUTH_GRANT_TYPE=password` are deprecated.
     Use `auth token` in scripts.
     Change the connection of a personal account to `OAUTH_GRANT_TYPE=authorization_code` with `OAUTH_USER`, and log in with `cmemc auth login`.
+
+### Docker Orchestration
+
+- **Java options:** The single Java options variable of DataIntegration, Explore, Graph Insights and GraphDB is split into three variables, which are joined in this order:
+    - `*_DEFAULT`, the fixed options, set in `default.env`
+    - `*_MEM`, the memory options, set in `config.mem.*.env`
+    - `*_APPEND`, the additions of the deployment
+
+    For example, `EXPLORE_JAVA_TOOL_OPTIONS` becomes `EXPLORE_JAVA_TOOL_OPTIONS_DEFAULT`, `EXPLORE_JAVA_TOOL_OPTIONS_MEM` and `EXPLORE_JAVA_TOOL_OPTIONS_APPEND`, and `GRAPHDB_JAVA_OPTS` becomes `GRAPHDB_JAVA_OPTS_DEFAULT`, `GRAPHDB_JAVA_OPTS_MEM` and `GRAPHDB_JAVA_OPTS_APPEND`.
+    The JVM applies the last occurrence of an option.
+    The old variables are no longer read, so a leftover override is ignored silently.
+    Search `config.env`, copies of `config.mem.*.env` and every other environment file of the deployment for them:
+
+    ```bash
+    grep -rnE "(DATAINTEGRATION|EXPLORE|GRAPHINSIGHTS)_JAVA_TOOL_OPTIONS=|GRAPHDB_JAVA_OPTS=" .
+    ```
+
+    Move each override found this way:
+
+    - Memory sizing, such as `-Xmx`, `-XX:MaxRAMPercentage`, `-XX:MaxMetaspaceSize` or `-XX:MaxDirectMemorySize`, to `*_MEM`
+    - Any other option to `*_APPEND`
+
+    `*_APPEND` defaults to `-XX:-UseBASE64Intrinsics`, the mitigation of CVE-2026-114938.
+    Setting `*_APPEND` replaces this default, so repeat the option in the value, for example `EXPLORE_JAVA_TOOL_OPTIONS_APPEND=-XX:-UseBASE64Intrinsics -Dmy.flag=true`.
+    Options such as `-XX:+UseContainerSupport` are part of `*_DEFAULT` and need not be repeated.
+    After a make target has written the `.env` file, check the result with `docker compose config | grep -E "JAVA_TOOL_OPTIONS|GDB_JAVA_OPTS"`.
+
+- **Memory profiles:** The container limits of the memory profiles changed.
+    Graph Insights and GraphDB get less memory, so check them if the data barely fitted before, and override `*_CONTAINER_LIMIT` in the `config.mem.*.env` of the deployment if needed:
+
+    | Profile | Graph Insights | GraphDB |
+    | --- | --- | --- |
+    | `32g` | `4000M` to `2000M` | `18G` to `16G` |
+    | `48g` | `5000M` to `3000M` | `30G` to `26G` |
+    | `64g` | `5000M` to `3000M` | `43G` to `36G` |
+    | `128g` | `5000M` to `4000M` | `100G` to `93G` |
+
+- **Companion API keys:** `EXPLORE_AI_APIKEY` is no longer read.
+    Rename it to the variable of the provider the key belongs to:
+
+    - OpenRouter: `EXPLORE_AI_APIKEY_OPENROUTER`
+    - Anthropic: `EXPLORE_AI_APIKEY_ANTHROPIC`
+    - OpenAI: `EXPLORE_AI_APIKEY_OPENAI`
+    - Mistral: `EXPLORE_AI_APIKEY_MISTRAL`
+    - A gateway of the deployment, for example for Bedrock: `EXPLORE_AI_APIKEY_BEDROCK`
+
+    Do not set one of them to an empty value, since an empty key stops Explore at startup.
+    Leave out the unused ones, which default to `changeme`.
+    A custom profile that contains `${EXPLORE_AI_APIKEY}` needs the new name as well.
+
+- **Spring profiles of Companion:** The `llm-*` profiles name only the provider and the model.
+    The keys and all other settings are in `conf/explore/application-llm.yml`, the Spring profile `llm`.
+    The templates of earlier releases set `EXPLORE_SPRING_PROFILES` without it, so either remove the line from `config.env` to get the default, or add `llm`:
+
+    ```bash
+    # before
+    EXPLORE_SPRING_PROFILES=${EXPLORE_STORE},${EXPLORE_LLM_PROFILE}
+    # after
+    EXPLORE_SPRING_PROFILES=${EXPLORE_STORE},llm,${EXPLORE_LLM_PROFILE}
+    ```
+
+    - `llm` has to come before `${EXPLORE_LLM_PROFILE}`.
+        The last profile wins, so in the other order the defaults of `application-llm.yml` replace the selected model.
+    - Keep further custom profiles, for example `graphinsights`, at the end of the list.
+    - A deployment with a `conf/explore/application-llm.yml` of its own has to rename the file and its profile, since the file would replace the shipped one.
+
+    The following command lists the affected files:
+
+    ```bash
+    grep -rnE "EXPLORE_AI_APIKEY\b|EXPLORE_SPRING_PROFILES=" environments conf/explore
+    ```
+
+- **Companion configuration keys:** Companion is configured under `companion.*` instead of `companion2.*`.
+    The shipped configuration of earlier releases had no such keys, so this concerns only a custom `application*.yml` in `conf/explore`.
+    Rename the top-level key there; the keys below it stay as they are.
+    `EXPLORE_COMPANION2_STORAGE` keeps its name.
+
+- **Language model profiles:** Almost all `llm-*` profiles of 26.2 are removed, including the previously recommended `llm-openrouter-sonnet5`, and only `llm-ollama` and `llm-disabled` remain.
+    If `EXPLORE_LLM_PROFILE` names a removed profile, set it to the replacement in the table below.
+    The shipped value stays `llm-disabled`, and the recommended profile is `llm-openai-gpt62sol` (GPT 6.2 Sol, directly against the OpenAI API), which needs `EXPLORE_AI_APIKEY_OPENAI`.
+
+    A removed profile does not stop Explore: with the `llm` profile active, it starts and answers with the default of `application-llm.yml`, GPT 6.2 Sol through OpenAI.
+    If `EXPLORE_AI_APIKEY_OPENAI` is still `changeme`, Explore starts healthy and every Companion request fails with an authentication error of the provider.
+
+    | Removed profile | Replacement |
+    | --- | --- |
+    | `llm-openrouter-sonnet5`, `llm-openrouter-sonnet45` | `llm-anthropic-sonnet55` |
+    | `llm-anthropic-sonnet5`, `llm-anthropic-sonnet45` | `llm-anthropic-sonnet55` |
+    | `llm-openrouter-opus5`, `llm-openrouter-opus48` | `llm-anthropic-sonnet55` |
+    | `llm-anthropic-opus5`, `llm-anthropic-opus48` | `llm-anthropic-sonnet55` |
+    | `llm-openrouter-haiku45` | `llm-anthropic-sonnet55` |
+    | `llm-openrouter-gpt56sol`, `llm-openrouter-gpt56terra`, `llm-openrouter-gpt5` | `llm-openai-gpt62sol` |
+    | `llm-openrouter-gpt56luna`, `llm-openrouter-gpt5mini` | `llm-openai-gpt62sol` |
+    | `llm-openai-gpt56luna`, `llm-openai-gpt5mini` | `llm-openai-gpt62sol` |
+    | `llm-openrouter-qwen38-27b`, `llm-openrouter-gptoss120b` | `llm-ollama` |
+    | `llm-mistral-large2512` | `llm-mistral-large4` |
+
+    A replacement on another provider reads another key: `llm-anthropic-sonnet55` needs `EXPLORE_AI_APIKEY_ANTHROPIC`, `llm-openai-gpt62sol` needs `EXPLORE_AI_APIKEY_OPENAI`, and `llm-ollama` needs a host that runs the model.
+    Opus and Haiku no longer have a profile.
+
+    `llm-bedrock-sonnet` is removed without replacement, since it was never used with the current model generation.
+    `EXPLORE_AI_APIKEY_BEDROCK` is still passed to Explore, and `conf/explore/application-llm-ollama.yml` is a worked example of an OpenAI compatible endpoint on chat completions, so a deployment that needs Bedrock can add a profile of its own.
+
+- **Web search:** `EXPLORE_AI_WEBSEARCH` is `false` by default, but the templates `config.env` and `config.ssl.env` set it to `true`.
+    The provider bills every search.
+    On OpenAI, the search runs through `spring.ai.openai.responses.hosted-tools.web-search` instead of the Companion tool `companion.providers.*.tools.websearch`, so Companion neither lists it among the tools of OpenAI nor withholds it from an agent whose tool filter leaves it out.
+    Keep `EXPLORE_AI_WEBSEARCH` at `false` if the restriction per agent matters more than the search.
+
+- **Settings of OpenAI and OpenRouter:** A custom profile that configures `spring.ai.openai.chat` or `spring.ai.openrouter.chat` is no longer read, and the provider is then called without a model.
+    Move its keys to `spring.ai.<provider>.responses`, as the shipped profiles do, or stay on chat completions, as described in the [Explore migration notes](#eccenca-explore).
+    Remove `reasoning-effort: "none"` and `temperature: 1` from a profile that calls OpenAI directly, since they were only needed on chat completions.
+
+- **Marketplace settings:** `MARKETPLACE_URLS` is a comma-separated list instead of a JSON array.
+    Convert the value in `config.env`:
+
+    ```bash
+    # before
+    MARKETPLACE_URLS=["https://eccenca.market","https://marketplace.eccenca.dev"]
+    # after
+    MARKETPLACE_URLS=https://eccenca.market,https://marketplace.eccenca.dev
+    ```
+
+    An empty list is `MARKETPLACE_URLS=` instead of `MARKETPLACE_URLS=[]`.
+    `MARKETPLACE_CMEM_INSTALLATION_GROUP` is no longer read and can be removed.
+    The administrators of Marketplace are the members of `AUTHORIZATION_ABOX_ADMINGROUP`, as before.
+    Set `MARKETPLACE_KEYCLOAK_ADMIN_GROUP` only for another group, or for several groups separated by commas.
+
+- **Keycloak image:** Keycloak runs from `docker-registry.eccenca.com/eccenca-keycloak`, which contains the start command, the healthcheck and the login theme.
+    If `config.env` sets `KEYCLOAK_IMAGE` to an upstream Keycloak image or to a mirror of it, remove the line.
+    Otherwise, the container only prints the help of `kc.sh` and exits, and the services that wait for a healthy Keycloak do not start.
+    The mounts of `conf/keycloak/eccenca-keycloak-theme` and `conf/keycloak/healthCheck.java` are removed, and the directory of the former theme may be left over after the update and can be deleted.
+    The root file system of the container is read-only.
+
+- **Interactive cmemc login:** The [interactive login](../../../automate/cmemc-command-line-interface/configuration/file-based-configuration/index.md#log-in-through-the-browser) of cmemc v26.3.1 (`cmemc auth login`) needs the authorization code flow with PKCE or the device authorization grant on the client `cmemc`.
+    The shipped Keycloak realm carries these settings, but it is imported only into an empty PostgreSQL volume, so a new installation has them and an existing one does not.
+    The service account login and connections that do not use the interactive grant types are not affected.
+    To enable the interactive login in an existing installation, set the following on the client `cmemc` of the realm `cmem` in the Keycloak admin console:
+
+    - **Standard flow:** on
+    - **Valid redirect URIs:** `http://127.0.0.1:26362/callback` to `http://127.0.0.1:26366/callback`, five exact entries
+    - **Proof Key for Code Exchange Code Challenge Method**, under **Advanced:** `S256`
+    - **OAuth 2.0 Device Authorization Grant:** on
+
+    Alternatively, set them with `kcadm.sh` and the password of the Keycloak user `admin`:
+
+    ```bash
+    docker compose exec keycloak /opt/keycloak/bin/kcadm.sh config credentials --config /tmp/kcadm.config \
+      --server http://localhost:8080/auth --realm master --user admin
+    ID=$(docker compose exec keycloak /opt/keycloak/bin/kcadm.sh get clients --config /tmp/kcadm.config \
+      -r cmem -q clientId=cmemc --fields id --format csv --noquotes | tr -d '\r')
+    docker compose exec keycloak /opt/keycloak/bin/kcadm.sh update "clients/${ID}" --config /tmp/kcadm.config \
+      -r cmem -s standardFlowEnabled=true \
+      -s 'redirectUris=["http://127.0.0.1:26362/callback","http://127.0.0.1:26363/callback","http://127.0.0.1:26364/callback","http://127.0.0.1:26365/callback","http://127.0.0.1:26366/callback"]' \
+      -s 'attributes."pkce.code.challenge.method"=S256' \
+      -s 'attributes."oauth2.device.authorization.grant.enabled"=true'
+    docker compose exec keycloak rm /tmp/kcadm.config
+    ```
+
+- **Backup and restore:** `make restore` and `make restore-keycloak` ask for consent before they remove the PostgreSQL volume.
+
+    !!! warning
+
+        Without a terminal, the question fails and stops `make restore` after it has deleted all graphs and projects.
+        Set `CO_I_KNOW_WHAT_I_DO=true` for every unattended restore, for example in cron jobs or playbooks.
+
+    `make restore` imports the Companion conversations as its last step.
+    A backup taken before 26.3.0 has none, so this step ends with `File '/data/backups/companion/....zip' does not exist` and make reports an error.
+    Keycloak, the Python packages, the workspace and the graphs are restored at that point, and nothing has to be repeated.
+
+- **MCP write tools:** `DATAINTEGRATION_AI_MCP_READONLY` defaults to `false`, so `/dataintegration/mcp` also offers the tools that create, change and delete.
+    With `DATAINTEGRATION_AI_MCP_REVIEWGATE=true`, workflow runs wait for review by a user, and other changes are applied right away and can be reverted in the change journal.
+    Set `DATAINTEGRATION_AI_MCP_READONLY=true` in `config.env` to keep the previous behavior.
+
+- **CORS:** Browser based clients on an origin other than `DEPLOY_BASE_URL` are refused.
+    To allow such an origin:
+
+    - Explore: add the origin to `http.cors.allowedOrigins` in `conf/explore/application.yml`.
+    - DataIntegration: set `cors.enabled = true` and `cors.config.allowOrigins` to the origin in `conf/dataintegration/dataintegration.conf`.
+        It takes exactly one origin, not a list.
+
+- **Apache httpd:** The image has no shell, so scripts that call `docker compose exec apache2` fail.
+    Use `docker cp` or `docker debug` instead.
+    `mod_proxy_html` and `mod_xml2enc` are not available for a custom Apache httpd configuration.
+    `make installoidc` is removed, since `mod_auth_openidc` is part of the image.
+
+### Helm Chart
+
+- **Keycloak on startup of Explore:** The OAuth2 client provider of Explore is configured with `issuer-uri` (OIDC discovery).
+    Explore fetches `<global.keycloakIssuerUrl>/.well-known/openid-configuration` on startup and does not start if it cannot reach this URL.
+    Ensure that the Explore pod can resolve and reach the external Keycloak URL.
+
+- **Companion configured from values:** With `explore.companion.enabled`, the chart generates the whole `spring.ai` configuration from `explore.companion.provider` and `explore.companion.providers.*`, and takes the API keys from the Explore Secret (`EXPLORE_AI_APIKEY_*`).
+    `explore.companion.config` is still applied, but merged over the generated configuration.
+    Move the settings to the new values:
+
+    - Move the provider to `explore.companion.provider`, the API key to `explore.companion.providers.<provider>.apiKey` and the model to `explore.companion.providers.<provider>.model`.
+    - OpenAI and OpenRouter are called through the Responses API (`spring.ai.<provider>.responses`).
+        Settings under `spring.ai.openai.chat.options` apply only with `spring.ai.openai.chat.api: chat-completions`.
+    - OpenRouter is a provider of its own (`provider: openrouter`), no longer `openai` with an OpenRouter `base-url`.
+    - Remove `explore.companion.config` afterwards, unless a setting is needed that is not a value, for example for Ollama.
+
+    Never leave an API key empty, since an empty key stops Explore at startup, and keep `changeme` for unused providers.
+
+- **Marketplace MCP connection:** `explore.config.marketplaceMcp` defaults to `true`.
+    With Marketplace enabled, Explore registers `<marketplace.service.contextPath>/mcp` as an MCP client connection.
+    Set `explore.config.marketplaceMcp: false` or `marketplace.config.mcp: false` to keep the previous behavior.
+
+- **DataIntegration MCP write tools:** `dataintegration.config.mcp.readonly` defaults to `false`.
+    Agents, for example those of Companion, can create, change and run DataIntegration tasks through `/dataintegration/mcp`.
+    The review gate (`dataintegration.config.mcp.reviewGate`, default `true`) holds workflow runs back until a user has reviewed the changes.
+    Set `dataintegration.config.mcp.readonly: true` to keep the previous behavior.
+
+- **CORS:** DataIntegration and Explore accept cross-origin browser requests from `DEPLOY_BASE_URL` only, and `dataintegration.config.cors.enabled` defaults to `false`.
+    To allow another origin for Explore, add it to `explore.config.corsAllowedOrigins`.
+    If a browser client on another origin calls DataIntegration directly, set `dataintegration.config.cors.enabled` to `true` and name that origin in `dataintegration.config.cors.allowOrigin`, which takes a single origin.
+
+- **Marketplace serves local packages:** `marketplace.config.localMarketplace` defaults to `"true"`, and `marketplace.config.marketplaceUrls` adds `https://marketplace.eccenca.dev`, as in the Docker Orchestration.
+    Set `localMarketplace: "false"` and `marketplaceUrls: "https://eccenca.market"` to keep the previous behavior.
+
+- **Marketplace admin group:** `marketplace.config.keycloakAdminGroup` defaults to empty, which uses `explore.config.authorizationAboxAdminGroup` (default `elds-admins`).
+    A deployment that changed the Explore admin group but relied on `elds-admins` for Marketplace needs `marketplace.config.keycloakAdminGroup: elds-admins`.
+
+- **Marketplace probes:** The liveness and readiness probes on `<marketplace.service.contextPath>/api/info` are enabled by default.
+    Remove the context path from a custom `marketplace.probes.*.path`, since the template prepends `marketplace.service.contextPath`.
+
+- **DataIntegration metrics:** `metrics.enabled` in `dataintegration.conf` follows `dataintegration.config.metrics.enabled` (default `false`) instead of `explore.config.metrics.enabled`.
+    Set it to scrape the metrics of DataIntegration.
+
+- **Companion model value:** `explore.companion.model` is deprecated in favor of `explore.companion.provider` and is still used if `provider` is left at `openai`.
+    It was written to a key that Spring AI does not read, so it most likely had no effect.
+
+- **Proxy settings of Explore:** `explore.config.applicationProxy` is deprecated in favor of `explore.config.proxy`, whose settings are single values: `cacheSelectiveInvalidation`, `cacheInvalidationCron`, `maxCBDDepth` and `languagePreferences`.
+    An `applicationProxy` map still works, but it is merged over `explore.config.proxy` instead of replacing the whole `proxy` block, so keys not set there get the chart defaults.
+    Move the keys to `explore.config.proxy`.
